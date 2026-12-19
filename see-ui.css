@@ -1211,3 +1211,10 @@ h2,.lib-item{scroll-margin-top:84px}
 .see-ui .cell .unit-wrap{margin-right:8px;margin-left:8px}
 .see-ui .cell select{height:30px;border-radius:8px;background-color:var(--see-bg)!important}
 .see-ui .cell.is-locked{background:#eef0f3}
+@scope (.see-ui){
+/* 标签：上标签左对齐，字号小11/中12/大13，间距5/6/8；弹框内一律小号26+标签11 */
+.labeled .lab{justify-content:flex-start;text-align:left}
+.pop .field,.popconfirm .field{--h:26px;--r:4px;--icon:16px;--m:5px;--drag-w:29px;--step-w:12px;--step-h:8px;--chev-w:10px;--chev-h:16px;--font:13px}
+.pop .labeled,.popconfirm .labeled{--lab-font:11px;--lab-gap:5px}
+}
+.see-ui .pop-bubble .uni-field,.see-ui .pop-bubble .whinp{height:26px;border-radius:4px}
