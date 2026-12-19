@@ -175,7 +175,7 @@ function stepperHTML(){
     '<button type="button" class="down" aria-label="减少"><span class="ic">'+ICON_DOWN+'</span></button></span>';
 }
 function fieldHTML(size, type, value, variant){
-  const vc = variant==='white' ? ' white' : '';
+  const vc = variant==='white' ? ' white' : variant==='white-shadow' ? ' white-shadow' : '';
   const drag = '<span class="drag" title="按住左右拖动调节">'+ICON_DRAG+'</span>';
   if(type==='slider') return '<div class="field slider-type'+vc+'" data-size="'+size+'" data-type="slider">' +
     drag + '<input class="slider-val" value="'+value+'">' +
@@ -210,7 +210,7 @@ function labeledHTML(size, pos, label, inner, opts){
    多选点选不关菜单，框内显示“已选 N 项”；可搜索在菜单顶部过滤。 */
 const ICON_LIST = iconSVG('list');
 function selectHTML(size, variant, kind, value, state){
-  const vc = variant==='white' ? ' white' : '';
+  const vc = variant==='white' ? ' white' : variant==='white-shadow' ? ' white-shadow' : '';
   const st = state==='disabled' ? ' disabled' : state==='error' ? ' error'
     : state==='placeholder' ? ' placeholder' : '';
   const icon = kind==='icon' ? '<span class="select-icon">'+ICON_LIST+'</span>' : '';
@@ -364,7 +364,7 @@ function setupSelect(field){
 /* 演示区：主网格 / 滑杆 / 状态行，灰底与白底共用同一套生成 */
 const SIZES = [['small','小 26'],['medium','中 32'],['large','大 40']];
 function buildMainGrids(variant){
-  const suffix = variant==='white' ? '-white' : '';
+  const suffix = variant ? '-'+variant : '';
   const grid = document.getElementById('grid-main'+suffix);
   SIZES.forEach(([size,label])=>{
     grid.insertAdjacentHTML('beforeend',
@@ -383,7 +383,7 @@ function buildMainGrids(variant){
       '<div class="rowlab">'+label+'</div><div>'+fieldHTML(size,'firstpage','274.873',variant)+'</div>');
   });
   const gridLabel = document.getElementById('grid-label'+suffix);
-  SIZES.forEach(([size,label])=>{
+  if(gridLabel){SIZES.forEach(([size,label])=>{
     gridLabel.insertAdjacentHTML('beforeend',
       '<div class="rowlab">输入 '+label+'</div>'
       + '<div>'+labeledHTML(size,'top','行高',fieldHTML(size,'icon','160%',variant),{required:true})+'</div>'
@@ -398,14 +398,14 @@ function buildMainGrids(variant){
   gridLabel.insertAdjacentHTML('beforeend',
     '<div class="rowlab">首页面型 大</div>'
     + '<div>'+labeledHTML('large','top','视角',fieldHTML('large','firstpage','274.873',variant),{lock:true})+'</div>'
-    + '<div>'+labeledHTML('large','left','视角',fieldHTML('large','firstpage','274.873',variant),{lock:true,locked:true})+'</div>');
+    + '<div>'+labeledHTML('large','left','视角',fieldHTML('large','firstpage','274.873',variant),{lock:true,locked:true})+'</div>');}
   /* 状态只演示不可用：默认/移入/操作在上方输入框上直接可见，不重复摆行 */
-  const mountAttr = variant==='white' ? 'data-mount-w' : 'data-mount';
+  const mountAttr = variant==='white' ? 'data-mount-w' : variant==='white-shadow' ? 'data-mount-ws' : 'data-mount';
   document.querySelector('['+mountAttr+'="disabled"]').innerHTML =
     fieldHTML('small','icon','34%',variant);
   document.querySelector('['+mountAttr+'="disabled"] .field').classList.add('disabled');
 }
-if(document.getElementById('grid-main')){buildMainGrids('');buildMainGrids('white');}
+if(document.getElementById('grid-main')){buildMainGrids('');buildMainGrids('white');buildMainGrids('white-shadow');}
 /* lab-lock toggle：标签旁锁按钮点按切换锁定态 */
 document.addEventListener('click', e=>{
   const b=e.target.closest('.lab-lock'); if(!b) return;
@@ -1567,7 +1567,7 @@ document.querySelectorAll('.field').forEach(field=>{
   ['通用','General',[['按钮 Button','按钮'],['图标 Icon','图标 Icon'],['排版 Typography','排版 Typography'],['悬浮按钮 FloatButton','悬浮按钮'],['链接 Link','代码块'],['评论 Comment','评论 Comment'],['页头 PageHeader','页头 PageHeader'],['设计令牌 Tokens','设计令牌']]],
   ['布局','Layout',[['分割线 Divider','面包屑'],['布局 Layout','布局 Layout'],['弹性 Flex','弹性'],['栅格 Grid','栅格'],['间距 Space','弹性'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
   ['导航','Navigation',[['锚点 Anchor','顶部导航'],['面包屑 Breadcrumb','面包屑'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['顶部导航','顶部导航'],['固钉 Affix','固钉'],['回到顶部','顶部导航'],['应用栏 AppBar','应用栏'],['底部导航','底部导航'],['菜单栏 Menubar','菜单栏'],['命令栏 CommandBar','菜单栏']]],
-  ['数据录入','Data Entry',[['输入框 Input','三档'],['数字输入 InputNumber','三档'],['滑杆 Slider','滑杆型'],['首页面型 FirstPageInput','首页面型'],['标签位置 LabelPosition','标签位置'],['选择框 Select','选择框'],['勾选 Checkbox','选择框'],['单选 Radio','选择框'],['开关 Switch','选择框'],['分段 Segmented','选择框'],['搜索/密码/日期/颜色','常用补充'],['多行文本 Textarea','常用补充'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成'],['提及 Mentions','自动完成'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['时间选择 TimePicker','时间选择'],['双滑杆/刻度','时间选择'],['颜色选择 ColorPicker','时间选择'],['评分 Rate','评分 Rate'],['上传 Upload','评分 Rate'],['文件列表','文件列表'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['人员选择 PeoplePicker','人员卡']]],
+  ['数据录入','Data Entry',[['输入框 Input','三档'],['数字输入 InputNumber','三档'],['滑杆 Slider','滑杆型'],['首页面型 FirstPageInput','首页面型'],['白阴影版 WhiteShadowInput','白阴影版'],['标签位置 LabelPosition','标签位置'],['选择框 Select','选择框'],['勾选 Checkbox','选择框'],['单选 Radio','选择框'],['开关 Switch','选择框'],['分段 Segmented','选择框'],['搜索/密码/日期/颜色','常用补充'],['多行文本 Textarea','常用补充'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成'],['提及 Mentions','自动完成'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['时间选择 TimePicker','时间选择'],['双滑杆/刻度','时间选择'],['颜色选择 ColorPicker','时间选择'],['评分 Rate','评分 Rate'],['上传 Upload','评分 Rate'],['文件列表','文件列表'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['人员选择 PeoplePicker','人员卡']]],
   ['数据展示','Data Display',[['表格 Table','主表格'],['图表 Chart','指标卡'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge'],['标签 Tag','徽标 Badge'],['日历 Calendar','日历 Calendar'],['轮播 Carousel','轮播'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['空状态 Empty','骨架屏'],['图片 Image','图片 Image'],['气泡卡片 Popover','文字提示'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['文字提示 Tooltip','文字提示'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['图片画廊','图片画廊'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
   ['反馈','Feedback',[['警告 Alert','警告提示'],['抽屉 Drawer','弹框 / 抽屉'],['全局提示 Message','全局提示'],['弹框 Modal','弹框 / 抽屉'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩'],['轻提示 Toast','弹框 / 抽屉'],['异常页 403/404/500','异常页'],['倒计时','加载遮罩'],['行内加载 InlineLoading','复合按钮']]],
   ['其他进阶','Other',[['命令面板','命令面板'],['代码块 Code','代码块'],['快捷键 kbd','代码块'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效'],['应用外壳 App','边框光效'],['日志 Log','日志 Log'],['无限滚动','无限滚动'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡'],['开关按钮组 ToggleGroup','开关按钮组']]]

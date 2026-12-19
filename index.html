@@ -29,7 +29,7 @@
 <main class="docs-main">
 <section class="overview" id="directory" aria-labelledby="overview-title">
 <h1 id="overview-title">组件总览</h1>
-<p class="overview-intro">一套我们自己的组件规则：三档尺寸 <code>26 / 32 / 40</code>、圆角 <code>4 / 6 / 8</code>，灰底与白底两套环境。左侧按分类找组件，点击任意一项直接跳到对应样板；也可以用顶部搜索输入中文或英文。</p>
+<p class="overview-intro">一套我们自己的组件规则：三档尺寸 <code>26 / 32 / 40</code>、圆角 <code>4 / 6 / 8</code>，灰底、白底描边与白阴影三套环境。左侧按分类找组件，点击任意一项直接跳到对应样板；也可以用顶部搜索输入中文或英文。</p>
 <label class="overview-search"><span data-see-icon="search" data-icon-size="20" aria-hidden="true"></span><input id="overview-search" type="search" placeholder="搜索组件" aria-label="筛选组件总览" autocomplete="off"></label>
 <div id="overview-groups"></div>
 <p class="overview-empty" id="overview-empty">没有匹配的组件，换个词试试。</p>
@@ -58,6 +58,16 @@
 <div class="grid" id="grid-slider-white" style="grid-template-columns:110px 340px"></div>
 <h2>白底版 · 首页面型</h2>
 <div class="grid" id="grid-firstpage-white" style="grid-template-columns:110px 340px"></div>
+<h2 id="inputs-white-shadow">白阴影版（纯白无描边 · 移入阴影）· 三档 × 两种类型</h2>
+<div class="grid" id="grid-main-white-shadow" style="grid-template-columns:110px 220px 260px"><div></div><div class="hd">带图标</div><div class="hd">带单位选择</div></div>
+<h2>白阴影版 · 滑杆型</h2>
+<div class="grid" id="grid-slider-white-shadow" style="grid-template-columns:110px 340px"></div>
+<h2>白阴影版 · 首页面型</h2>
+<div class="grid" id="grid-firstpage-white-shadow" style="grid-template-columns:110px 340px"></div>
+<h2>白阴影版 · 状态（small）</h2>
+<div class="grid" id="grid-states-white-shadow" style="grid-template-columns:110px 220px">
+  <div class="rowlab">不可用</div><div data-mount-ws="disabled"></div>
+</div>
 <h2 id="label-pos">标签位置（上标签 / 左标签 · 输入框与下拉通用）</h2>
 <div class="grid" id="grid-label" style="grid-template-columns:110px 300px 340px">
   <div></div><div class="hd">上标签</div><div class="hd">左标签</div>
