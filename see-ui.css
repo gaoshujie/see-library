@@ -1218,3 +1218,26 @@ h2,.lib-item{scroll-margin-top:84px}
 .pop .labeled,.popconfirm .labeled{--lab-font:11px;--lab-gap:5px}
 }
 .see-ui .pop-bubble .uni-field,.see-ui .pop-bubble .whinp{height:26px;border-radius:4px}
+/* 步进+单位盒与组件库首页面型 large 白底版精确一致 */
+.see-ui .cell{background:#fff;box-shadow:inset 0 0 0 1px #d7dbe2}
+.see-ui .cell:hover{box-shadow:inset 0 0 0 1px #a8b0bf}
+.see-ui .cell:focus-within,.see-ui .cell.sliding{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
+.see-ui .cell input[type=number]::-webkit-inner-spin-button,.see-ui .cell input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.see-ui .cell input[type=number]{-moz-appearance:textfield;appearance:textfield;letter-spacing:.01em}
+.see-ui .cell .see-stepper{flex:0 0 28px;height:40px;position:relative;margin-left:0;opacity:0;pointer-events:none;transition:opacity .12s;z-index:0}
+.see-ui .cell:has(>input:hover) .see-stepper,.see-ui .cell .see-stepper:hover,.see-ui .cell:focus-within .see-stepper{opacity:1;pointer-events:auto}
+.see-ui .cell.is-locked .see-stepper{opacity:0!important;pointer-events:none!important}
+.see-ui .cell .see-stepper button{position:absolute;right:0;width:100%;height:20px;border:0;background:transparent;padding:0;cursor:pointer;display:flex;justify-content:flex-end}
+.see-ui .cell .see-stepper .up{top:0;align-items:flex-end}
+.see-ui .cell .see-stepper .down{bottom:0;align-items:flex-start}
+.see-ui .cell .see-stepper .ic{position:relative;width:16px;height:12px;margin-right:8px;display:flex;flex-shrink:0;color:var(--see-muted);z-index:0}
+.see-ui .cell .see-stepper .ic svg{width:100%;height:100%;display:block}
+.see-ui .cell .see-stepper button:hover .ic{color:var(--see-ink)}
+.see-ui .cell .see-stepper button:hover .ic::before{content:"";position:absolute;background:var(--see-stepper-hover);border-radius:1px;z-index:-1}
+.see-ui .cell .see-stepper .up:hover .ic::before{inset:-2px -2px 0 -2px}
+.see-ui .cell .see-stepper .down:hover .ic::before{inset:0 -2px -2px -2px}
+.see-ui .cell .unit-wrap{margin-left:0;margin-right:8px}
+.see-ui .cell select{height:30px;border-radius:8px;background-color:#eef1f6!important;padding:0 30px 0 12px;font-size:15px;background-position:right 10px center;background-size:16px 24px}
+.see-ui .cell select:hover{background-color:#e4e9f1!important;box-shadow:none}
+.see-ui .cell .unit-face{left:12px;font-size:15px;color:var(--see-muted)}
+.see-ui .cell:hover .unit-face{color:var(--see-ink)}

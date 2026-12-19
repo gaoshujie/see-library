@@ -1720,4 +1720,94 @@ document.querySelectorAll('.field').forEach(field=>{
  });
 })();
 
+/* ---- 宿主适配：主网页第一页 .cell .field-ico ----
+   根源：共享脚本此前只绑组件库自己的 .field .drag；主网页三字段是旧结构
+   .cell>.field-ico+input，仍走宿主旧 mousedown/clientX 拖动（无指针锁定），
+   所以只套了样式、光标拖完停在拖到的位置。此适配在 pointerdown 捕获阶段
+   接管图标拖动（preventDefault 抑制旧 mousedown），调值公式与旧逻辑一致
+   （每像素起始值 0.4%），派发 input 事件复用宿主联动；拖动用 Pointer Lock，
+   仿真光标随累计 movementX/Y 移动，松手退出锁定真光标回按下处。
+   锁定被拒（预览 iframe 等）则中止并恢复原值，不做普通拖动兜底。 */
+(function(){
+  document.querySelectorAll('.see-ui .cell').forEach(cell=>{
+    const ico=cell.querySelector('.field-ico');
+    const inp=cell.querySelector('input[type=number]');
+    if(!ico||!inp||ico.dataset.seeDrag)return;
+    ico.dataset.seeDrag='1';
+    /* 步进：与组件库首页面型一致的自定义上下箭头（原生 spin 已隐藏），±1 派发 input */
+    if(!cell.querySelector('.see-stepper')){
+      const st=document.createElement('span');st.className='see-stepper';
+      st.innerHTML='<button type="button" class="up" aria-label="增加"><span class="ic"><svg viewBox="0 0 12 8"><path d="M3 5.5L6 2L9 5.5H3Z" fill="currentColor"/></svg></span></button>'
+        +'<button type="button" class="down" aria-label="减少"><span class="ic"><svg viewBox="0 0 12 8"><path d="M3 2.5L6 6L9 2.5H3Z" fill="currentColor"/></svg></span></button>';
+      const wrap=cell.querySelector('.unit-wrap');
+      if(wrap)cell.insertBefore(st,wrap);else cell.appendChild(st);
+      st.querySelector('.up').addEventListener('click',()=>{if(cell.classList.contains('is-locked'))return;inp.value=String(parseFloat(((parseFloat(inp.value)||0)+1).toFixed(3)));inp.dispatchEvent(new Event('input',{bubbles:true}));});
+      st.querySelector('.down').addEventListener('click',()=>{if(cell.classList.contains('is-locked'))return;inp.value=String(parseFloat(Math.max(0,(parseFloat(inp.value)||0)-1).toFixed(3)));inp.dispatchEvent(new Event('input',{bubbles:true}));});
+    }
+    /* 单位盒宽度=文字宽+左12+距箭头4+箭头16+右10，与组件库 unit-box 一致 */
+    const sel=cell.querySelector('.unit-wrap select'),face=cell.querySelector('.unit-face');
+    if(sel&&face){
+      const syncW=()=>{const c=document.createElement('canvas').getContext('2d');c.font='15px system-ui';sel.style.width=Math.ceil(c.measureText(face.textContent).width+42)+'px';sel.style.minWidth=sel.style.width;sel.style.maxWidth=sel.style.width;};
+      sel.addEventListener('change',()=>setTimeout(syncW,0));syncW();
+    }
+    ico.addEventListener('pointerdown',e=>{
+      if(e.button!==0||cell.classList.contains('is-locked'))return;
+      e.preventDefault();e.stopPropagation();
+      const startX=e.clientX,startY=e.clientY;
+      const v0=parseFloat(inp.value),startVal=(isFinite(v0)&&v0>0)?v0:0;
+      let delta=0,curDX=0,curDY=0,lastX=startX,locked=false,ended=false,failed=false,moved=false;
+      let fake=document.querySelector('.see-fake-cursor');
+      if(!fake){
+        fake=document.createElement('div');fake.className='see-fake-cursor';
+        fake.setAttribute('aria-hidden','true');
+        fake.style.cssText='position:fixed;left:0;top:0;z-index:9999;pointer-events:none;display:none;transform:translate(-50%,-50%)';
+        fake.innerHTML='<svg width="22" height="14" viewBox="0 0 24 16" style="display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))"><path d="M2 8 L7 3 V6 H17 V3 L22 8 L17 13 V10 H7 V13 Z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+        document.body.appendChild(fake);
+      }
+      const showFake=()=>{fake.style.left=(startX+curDX)+'px';fake.style.top=(startY+curDY)+'px';fake.style.display='block';};
+      const apply=()=>{
+        if(!moved&&Math.abs(delta)>4){moved=true;window.getSelection().removeAllRanges();cell.classList.add('sliding');document.body.classList.add('dragging-range');}
+        if(!moved)return;
+        const nv=Math.max(0,startVal*(1+0.004*delta));
+        inp.value=String(parseFloat(nv.toFixed(3)));
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+      const mv=ev=>{
+        if(failed)return;
+        if(locked){delta+=ev.movementX||0;curDX+=ev.movementX||0;curDY+=ev.movementY||0;showFake();}
+        else{delta+=ev.clientX-lastX;lastX=ev.clientX;curDX=ev.clientX-startX;curDY=ev.clientY-startY;}
+        apply();
+      };
+      const cleanup=()=>{
+        fake.style.display='none';cell.classList.remove('sliding');document.body.classList.remove('dragging-range');
+        removeEventListener('pointermove',mv);removeEventListener('pointerup',end);
+        document.removeEventListener('pointerlockchange',lockChange);
+        document.removeEventListener('pointerlockerror',lockError);
+      };
+      const end=()=>{if(ended)return;ended=true;cleanup();
+        if(document.pointerLockElement===ico)document.exitPointerLock();};
+      const lockChange=()=>{
+        locked=document.pointerLockElement===ico;
+        if(locked&&ended){document.exitPointerLock();return;}
+        if(locked)showFake();else if(!ended)end();
+      };
+      const lockError=()=>{
+        if(ended||locked)return;failed=true;
+        inp.value=isFinite(v0)?String(v0):inp.value;
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+        console.warn('[see-ui] 指针锁定被浏览器拒绝（预览 iframe 不允许 pointer-lock，或刚退出锁定需稍等约1秒）；本次拖动已取消，请在浏览器标签页直接打开页面再试');
+        end();
+      };
+      addEventListener('pointermove',mv);addEventListener('pointerup',end);
+      document.addEventListener('pointerlockchange',lockChange);
+      document.addEventListener('pointerlockerror',lockError);
+      if(!ico.requestPointerLock){lockError();return;}
+      const tryPlain=()=>{if(ended||locked)return;
+        try{const p=ico.requestPointerLock();if(p&&p.catch)p.catch(lockError);}catch(_){lockError();}};
+      try{const p=ico.requestPointerLock({unadjustedMovement:true});
+        if(p&&p.catch)p.catch(tryPlain);}catch(_){tryPlain();}
+    },true);
+  });
+})();
+
 window.SEE_UI.iconSVG=iconSVG;
