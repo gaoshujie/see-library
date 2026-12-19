@@ -177,16 +177,16 @@ h2{font-size:20px;color:var(--see-ink);margin:44px 0 16px;padding-top:8px;scroll
    截图定版（large 40）：白框，左视角符号，数字粗体大号，
    右边单位不是通高分割线，而是内嵌的灰色圆角小盒（角分 + 窄箭头），
    盒高=框高-2×内距（small20/medium24/large30，large 与原页 30 内嵌块一致），
-   盒圆角 4/6/8，距右 5/6/8；数字字号 15/17/20、字重700。
+   盒圆角小2/中3/大4（不跟框圆角走），距右 5/6/8；数字字号 15/17/20、字重700。
    灰底环境：框灰、单位盒白；白底环境：框白+浅边框、单位盒灰。 */
-.field.firstpage{--unit-box-h:20px;--unit-inset:3px;--num-font:15px}
-.field.firstpage[data-size="medium"]{--unit-box-h:24px;--unit-inset:4px;--num-font:17px}
-.field.firstpage[data-size="large"]{--unit-box-h:30px;--unit-inset:5px;--num-font:20px}
+.field.firstpage{--unit-box-h:20px;--unit-box-r:2px;--unit-inset:3px;--num-font:15px}
+.field.firstpage[data-size="medium"]{--unit-box-h:24px;--unit-box-r:3px;--unit-inset:4px;--num-font:17px}
+.field.firstpage[data-size="large"]{--unit-box-h:30px;--unit-box-r:4px;--unit-inset:5px;--num-font:20px}
 .field.firstpage input{font-size:var(--num-font);font-weight:700;letter-spacing:.01em}
 .field.firstpage .unit-box{
   flex:0 0 auto;height:var(--unit-box-h);display:flex;align-items:center;gap:4px;
   margin:0 var(--m) 0 0;padding:0 8px 0 10px;
-  background:#fff;border:0;border-radius:var(--r);
+  background:#fff;border:0;border-radius:var(--unit-box-r);
   cursor:pointer;color:var(--see-muted);font-size:var(--font);font-family:inherit;
   white-space:nowrap;
 }
@@ -1217,14 +1217,12 @@ h2,.lib-item{scroll-margin-top:84px}
 }
 
 /* ---- 主网页第一页适配：.cell 即组件库「首页面型」大号 ---- */
-.see-ui .cell{height:40px;border-radius:8px;background:#fff;border:1.5px solid transparent;box-shadow:none}
-.see-ui .cell:hover{box-shadow:inset 0 0 0 1px var(--see-border-hover)}
-.see-ui .cell:focus-within,.see-ui .cell.sliding{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
+.see-ui .cell{height:40px;border-radius:8px;background:#fff;border:0}
 .see-ui .cell .field-ico{width:40px;color:var(--see-muted)}
 .see-ui .cell .field-ico svg{width:24px;height:24px}
 .see-ui .cell input[type=number]{font-size:20px;font-weight:700;color:var(--see-ink);font-variant-numeric:tabular-nums}
 .see-ui .cell .unit-wrap{margin-right:8px;margin-left:8px}
-.see-ui .cell select{height:30px;border-radius:8px;background-color:var(--see-bg)!important}
+.see-ui .cell select{height:30px;border-radius:4px;background-color:var(--see-bg)!important}
 .see-ui .cell.is-locked{background:#eef0f3}
 @scope (.see-ui){
 /* 标签：上标签左对齐，字号小11/中12/大13，间距5/6/8；弹框内一律小号26+标签11 */
@@ -1233,10 +1231,13 @@ h2,.lib-item{scroll-margin-top:84px}
 .pop .labeled,.popconfirm .labeled{--lab-font:11px;--lab-gap:5px}
 }
 .see-ui .pop-bubble .uni-field,.see-ui .pop-bubble .whinp{height:26px;border-radius:4px}
-/* 步进+单位盒与组件库首页面型 large 白底版精确一致 */
-.see-ui .cell{background:#fff;box-shadow:inset 0 0 0 1px #d7dbe2}
-.see-ui .cell:hover{box-shadow:inset 0 0 0 1px #a8b0bf}
-.see-ui .cell:focus-within,.see-ui .cell.sliding{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
+/* 步进+单位盒与组件库首页面型 large 白阴影版精确一致：
+   纯白无描边，默认极轻阴影，移入阴影加深，操作蓝框+阴影 */
+.see-ui .cell{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:box-shadow .15s}
+.see-ui .cell:hover{box-shadow:0 4px 14px rgba(15,23,42,.14)}
+.see-ui .cell:focus-within,.see-ui .cell.sliding{box-shadow:inset 0 0 0 1.5px var(--see-blue),0 4px 14px rgba(15,23,42,.14)}
+.see-ui .cell.is-locked{box-shadow:none}
+.see-ui .cell.is-locked:hover{box-shadow:none}
 .see-ui .cell input[type=number]::-webkit-inner-spin-button,.see-ui .cell input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .see-ui .cell input[type=number]{-moz-appearance:textfield;appearance:textfield;letter-spacing:.01em}
 .see-ui .cell .see-stepper{flex:0 0 28px;height:40px;position:relative;margin-left:0;opacity:0;pointer-events:none;transition:opacity .12s;z-index:0}
@@ -1252,7 +1253,7 @@ h2,.lib-item{scroll-margin-top:84px}
 .see-ui .cell .see-stepper .up:hover .ic::before{inset:-2px -2px 0 -2px}
 .see-ui .cell .see-stepper .down:hover .ic::before{inset:0 -2px -2px -2px}
 .see-ui .cell .unit-wrap{margin-left:0;margin-right:8px}
-.see-ui .cell select{height:30px;border-radius:8px;background-color:#eef1f6!important;padding:0 30px 0 12px;font-size:15px;background-position:right 10px center;background-size:16px 24px}
+.see-ui .cell select{height:30px;border-radius:4px;background-color:#eef1f6!important;padding:0 30px 0 12px;font-size:15px;background-position:right 10px center;background-size:16px 24px}
 .see-ui .cell select:hover{background-color:#e4e9f1!important;box-shadow:none}
 .see-ui .cell .unit-face{left:12px;font-size:15px;color:var(--see-muted)}
 .see-ui .cell:hover .unit-face{color:var(--see-ink)}
