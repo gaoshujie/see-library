@@ -119,7 +119,7 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.0.3'")&&read('package.json').includes('"version": "2.0.3"')&&read('README.md').includes('v2.0.3'));
+t('version synced pkg/js/readme',js.includes("version:'2.0.4'")&&read('package.json').includes('"version": "2.0.4"')&&read('README.md').includes('v2.0.4'));
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -654,6 +654,13 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     body.includes('无图标（百分比紧贴数字）</div><div class="hd">带图标（百分比紧贴数字）')&&
     demoJs.indexOf("fieldHTML(size,'plain','160%'")<demoJs.indexOf("fieldHTML(size,'icon','160%'")&&
     demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
+}
+
+// v2.0.4 长度/高度语义图标（与视角同组，左右/上下双向箭头）
+{
+  t('length+height icons in registry, outline+filled same contour, count 154',
+    js.includes("['length','长度','界面与工具'")&&js.includes("['height','高度','界面与工具'")&&
+    body.includes('共154个图标7类'));
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
