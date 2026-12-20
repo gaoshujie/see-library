@@ -119,7 +119,7 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.0.5'")&&read('package.json').includes('"version": "2.0.5"')&&read('README.md').includes('v2.0.5'));
+t('version synced pkg/js/readme',js.includes("version:'2.0.6'")&&read('package.json').includes('"version": "2.0.6"')&&read('README.md').includes('v2.0.6'));
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -458,7 +458,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
   t('addon whole-group three styles (no per-segment outline)',
     css.includes('.addon.white-shadow{background:var(--see-surface);box-shadow:0 1px 3px')
     &&css.includes('.addon.white{background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)}')
-    &&css.includes('.addon .adv-input{flex:1;min-width:0;border:0')
+    &&css.includes('.addon .adv-input{flex:1;min-width:0;height:var(--h);border:0')
     &&!css.includes('.addon .pre,.addon .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-subtle);border:'));
   t('btn-group/split whole-group shadow, divider only inside',
     css.includes('.btn-group.white-shadow,.btn-split.white-shadow{')
@@ -663,12 +663,27 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     body.includes('共154个图标7类'));
 }
 
-// v2.0.5 密码眼睛切换隐藏图标（核心绑定，演示不重复绑）
+// v2.0.6 密码眼睛切换隐藏图标（核心绑定，演示不重复绑）
 {
   const demoJs=read('src/demo.js');
   t('password toggle swaps eye/eye-off icon in core, demo has no duplicate binding',
     js.includes("iconSVG(show?'eye-off':'eye')")&&js.includes("querySelector('.pw-toggle')")&&
     !demoJs.includes("querySelectorAll('.pw-toggle')"));
+}
+
+// v2.0.6 输入组整框一体（标签8px分割线、无灰段）+ 手机号同理 + 双滑杆拖动
+{
+  const demoJs=read('src/demo.js');
+  t('addon whole input: label 8px divider, no grey segment (incl phone select)',
+    css.includes('.addon .pre{padding:0 8px 0 var(--pad);background-position:right center}')&&
+    css.includes('.addon .post{padding:0 var(--pad) 0 8px;background-position:left center}')&&
+    css.includes('background-size:1px var(--icon)')&&
+    !css.includes('.addon .pre,.addon .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-muted)')&&
+    !css.includes('.addon.white .pre{background:var(--see-surface-subtle)')&&
+    css.includes('.addon .addon-select{flex:0 0 auto;border:0;background-color:transparent'));
+  t('dual slider pointer drag (knob/track, capture, gap clamp)',
+    demoJs.includes("box.addEventListener('pointerdown'")&&demoJs.includes('setPointerCapture')&&
+    demoJs.includes("box.addEventListener('pointermove',move)")&&css.includes('.range2{position:relative;height:28px;touch-action:none'));
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

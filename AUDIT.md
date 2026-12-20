@@ -1,3 +1,9 @@
+## v2.0.6 输入组整框一体 + 双滑杆拖动（2026-12-20）
+- addon 前后缀/区号下拉去掉灰段底，整组一个输入框：标签距左按档位
+  8/10/12、标签后 8px 分割线（1px、高=图标 16/20/24 居中，渐变
+  背景实现）、线后 8px 输入文字；后缀镜像。时间 addon 同享。
+- 双滑杆原只有键盘方向键、指针拖不动：补 pointerdown/move/up/cancel，
+  点轨道就近旋钮跳拖，touch-action:none 防滚动抢手势。
 ## v2.0.5 密码眼睛切换隐藏图标（2026-12-20）
 - 原演示只切 input type 与 aria，图标一直是 eye。现核心 init 绑定
   .pw-toggle：show 时 innerHTML 换 eye-off、aria-label 隐藏密码；

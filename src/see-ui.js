@@ -1,5 +1,5 @@
 /* SEE UI 行为脚本：图标/字段/选择等。演示区初始化在宿主页面自动跳过（按元素存在守卫）。 */
-window.SEE_UI=window.SEE_UI||{version:'2.0.5'};
+window.SEE_UI=window.SEE_UI||{version:'2.0.6'};
 /* 生命周期：每个已绑字段登记全部监听与清理动作，SeeUI.destroy(root) 可整批解绑
    （宿主单页增删字段不残留 document/window 监听）；destroy 后可重新 init。
    不依赖 AbortController，旧浏览器同样可用。 */

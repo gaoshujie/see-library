@@ -1213,6 +1213,38 @@ document.addEventListener('keydown',e=>{
     box.nextElementSibling.nextElementSibling.textContent='双滑杆范围：'+lo+' – '+hi+'（带刻度）';
   }
 });
+/* 双滑杆指针拖动：点旋钮或轨道（就近旋钮）拖动，松手结束；
+   与键盘方向键共用限位（两旋钮至少隔 5）与范围文案 */
+document.querySelectorAll('[data-range2]').forEach(box=>{
+  const knobs=[...box.querySelectorAll('[data-range-knob]')];
+  const fill=box.querySelector('.fill');
+  const help=box.parentElement.querySelector('.form-help');
+  const set=(idx,v)=>{
+    const other=+knobs[1-idx].getAttribute('aria-valuenow');
+    v=Math.round(idx===0?Math.min(v,other-5):Math.max(v,other+5));
+    v=Math.min(100,Math.max(0,v));
+    knobs[idx].setAttribute('aria-valuenow',v);knobs[idx].style.left=v+'%';
+    const lo=+knobs[0].getAttribute('aria-valuenow'),hi=+knobs[1].getAttribute('aria-valuenow');
+    fill.style.left=lo+'%';fill.style.width=(hi-lo)+'%';
+    if(help)help.textContent='双滑杆范围：'+lo+' – '+hi+'（带刻度）';
+  };
+  box.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    const rect=box.getBoundingClientRect();if(!rect.width)return;
+    const val=x=>Math.min(100,Math.max(0,(x-rect.left)/rect.width*100));
+    const knobEl=e.target.closest('[data-range-knob]');
+    let idx=knobEl?knobs.indexOf(knobEl)
+      :(Math.abs(val(e.clientX)-+knobs[0].getAttribute('aria-valuenow'))
+        <=Math.abs(val(e.clientX)-+knobs[1].getAttribute('aria-valuenow'))?0:1);
+    e.preventDefault();knobs[idx].focus({preventScroll:true});set(idx,val(e.clientX));
+    try{box.setPointerCapture(e.pointerId);}catch(_){}
+    const move=ev=>set(idx,val(ev.clientX));
+    const end=()=>{box.removeEventListener('pointermove',move);
+      box.removeEventListener('pointerup',end);box.removeEventListener('pointercancel',end);};
+    box.addEventListener('pointermove',move);
+    box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  });
+});
 document.addEventListener('click',e=>{
   const up=e.target.closest('.upload');
   if(up){const host=document.getElementById('lib-toasts');
