@@ -119,7 +119,7 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.0.6'")&&read('package.json').includes('"version": "2.0.6"')&&read('README.md').includes('v2.0.6'));
+t('version synced pkg/js/readme',js.includes("version:'2.1.2'")&&read('package.json').includes('"version": "2.1.2"')&&read('README.md').includes('v2.1.2'));
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -552,7 +552,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     (css.match(/\.labeled\[data-size="medium"\]\{/g)||[]).length===1&&!css.includes('.sub{'));
   t('password/color/aria state sync in demo',
     js.includes("pwBtn.setAttribute('aria-pressed',show?'true':'false')")&&
-    demoJs.includes('/^#[0-9a-fA-F]{6}$/')&&demoJs.includes("pp.setAttribute('aria-pressed'"));
+    js.includes('parseColor(hexInput.value)')&&demoJs.includes("pp.setAttribute('aria-pressed'"));
 }
 
 // v2.0.0 缺失输入补齐 + 布局清晰度
@@ -656,14 +656,23 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
 }
 
-// v2.0.4 长度/高度语义图标（与视角同组，左右/上下双向箭头）
+// v2.1.2 长度/高度改封闭三角连线（用户粉笔图）；原开放箭头单独保留为拖动图标
 {
-  t('length+height icons in registry, outline+filled same contour, count 154',
+  t('length+height closed triangles connected, count 159',
     js.includes("['length','长度','界面与工具'")&&js.includes("['height','高度','界面与工具'")&&
-    body.includes('共154个图标7类'));
+    js.includes('<path d="M3 12 8.5 6.5v11zM21 12 15.5 6.5v11zM8.5 12h7"/>')&&
+    js.includes('<path d="M12 3 6.5 8.5h11zM12 21 6.5 15.5h11zM12 8.5v7"/>')&&
+    js.includes('<rect x="8.5" y="10.8" width="7" height="2.4"/>')&&
+    js.includes('<rect x="10.8" y="8.5" width="2.4" height="7"/>')&&
+    body.includes('共159个图标7类'));
+  t('open arrows kept separate as drag-horizontal/drag-vertical, not length/height',
+    js.includes("['drag-horizontal','左右拖动','操作'")&&
+    js.includes("['drag-vertical','上下拖动','操作'")&&
+    js.includes('<path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>')&&
+    js.includes('<path d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>'));
 }
 
-// v2.0.6 密码眼睛切换隐藏图标（核心绑定，演示不重复绑）
+// v2.0.8 密码眼睛切换隐藏图标（核心绑定，演示不重复绑）
 {
   const demoJs=read('src/demo.js');
   t('password toggle swaps eye/eye-off icon in core, demo has no duplicate binding',
@@ -671,19 +680,102 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     !demoJs.includes("querySelectorAll('.pw-toggle')"));
 }
 
-// v2.0.6 输入组整框一体（标签8px分割线、无灰段）+ 手机号同理 + 双滑杆拖动
+// v2.0.8 输入组无分割线：文字占图标位置，距左5/6/8、后隔8px接输入（后缀镜像）
 {
   const demoJs=read('src/demo.js');
-  t('addon whole input: label 8px divider, no grey segment (incl phone select)',
-    css.includes('.addon .pre{padding:0 8px 0 var(--pad);background-position:right center}')&&
-    css.includes('.addon .post{padding:0 var(--pad) 0 8px;background-position:left center}')&&
-    css.includes('background-size:1px var(--icon)')&&
+  t('addon whole input: no divider, label like icon (m + 8px gap, incl phone select)',
+    css.includes('.addon .pre{padding:0 8px 0 var(--m)}')&&
+    css.includes('.addon .post{padding:0 var(--m) 0 8px}')&&
+    css.includes('.addon>.adv-input:first-child{padding-left:var(--pad)}')&&
+    css.includes('.addon>.adv-input:last-child{padding-right:var(--pad)}')&&
+    css.includes('padding:0 8px 0 var(--m,6px);cursor:pointer')&&
+    !css.includes('background-size:1px var(--icon)')&&
+    !css.includes('background-size:1px var(--icon,20px)')&&
     !css.includes('.addon .pre,.addon .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-muted)')&&
-    !css.includes('.addon.white .pre{background:var(--see-surface-subtle)')&&
-    css.includes('.addon .addon-select{flex:0 0 auto;border:0;background-color:transparent'));
+    !css.includes('.addon.white .pre{background:var(--see-surface-subtle)'));
   t('dual slider pointer drag (knob/track, capture, gap clamp)',
     demoJs.includes("box.addEventListener('pointerdown'")&&demoJs.includes('setPointerCapture')&&
     demoJs.includes("box.addEventListener('pointermove',move)")&&css.includes('.range2{position:relative;height:28px;touch-action:none'));
+  t('slider drag bubble single+dual (show on drag, hide on release)',
+    css.includes('.slider-bubble{position:absolute')&&css.includes('.slider-bubble.on{opacity:1')&&
+    css.includes('.range2 .knob.dragging .slider-bubble')&&
+    js.includes("sliderBubble.className='slider-bubble'")&&
+    js.includes("sliderBubble.classList.remove('on');releaseFieldFocus")&&
+    demoJs.includes("b.className='slider-bubble'")&&demoJs.includes("classList.add('dragging')"));
+}
+// v2.0.11 时间选择自有面板：原生弹窗选中黑框改不到，改蓝底白字无黑框
+{
+  t('time picker custom panel, no native type=time, selected blue/white no black outline',
+    body.includes('data-time-picker')&&!body.includes('type="time"')&&
+    js.includes('setupTimePicker')&&js.includes("panel.className='time-panel'")&&
+    css.includes('.time-option{flex:0 0 auto;width:56px;height:var(--h);border:0;outline:none')&&
+    css.includes('.time-option.on{background:var(--see-accent-bg);color:var(--see-on-accent)')&&
+    css.includes('.time-option:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--see-blue)}')&&
+    css.includes('.time-option.on:focus-visible{box-shadow:inset 0 0 0 2px var(--see-on-accent)}'));
+  t('time picker init/destroy lifecycle + keyboard/outside close',
+    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon-select')")&&
+    js.includes("hasAttribute('data-time-picker')")&&
+    js.includes('ctx.cleanups.push(()=>{close();panel.remove')&&
+    js.includes("e.key==='ArrowDown'")&&js.includes("!field.contains(e.target)"));
+}
+// v2.0.11 手机号区号箭头间距：箭头紧贴 +86、后隔 8px 接输入（用户截图指出）
+{
+  t('phone addon-select: chevron tight to code, 8px gap to input, wrap lifecycle',
+    css.includes('.addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;')&&
+    css.includes('padding:0 calc(8px - var(--chev-w,12px)/5) 0 var(--m,6px)')&&
+    css.includes('.addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;padding:0;')&&
+    css.includes('.addon .addon-select-wrap svg{width:var(--chev-w,12px);height:var(--chev-h,20px)')&&
+    css.includes('--chev-w:10px;--chev-h:16px')&&css.includes('--chev-w:16px;--chev-h:24px')&&
+    js.includes("field.classList.contains('addon-select')")&&
+    js.includes("wrap.className='addon-select-wrap'")&&
+    js.includes("wrap.insertAdjacentHTML('beforeend',ICON_CHEV)")&&
+    js.includes('wrap.remove();')&&
+    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon-select')"));
+}
+
+// v2.1.1 颜色选择器（Figma 式）：SV/色相/透明度/吸管/四格式/预设，核心绑定
+{
+  const demoJs=read('src/demo.js');
+  t('color picker markup in demo, no native type=color or legacy swatches',
+    body.includes('data-color-picker')&&body.includes('color-trigger')&&body.includes('color-alpha')
+    &&!body.includes('type="color"')&&!body.includes('data-swatches')
+    &&demoJs.includes('data-color-picker')&&!demoJs.includes("querySelectorAll('input[type=color]')"));
+  t('color picker panel: SV+hue+alpha+eyedropper+HSB/RGB/HSL/HEX+presets',
+    js.includes('setupColorPicker')&&js.includes("panel.className='color-panel'")
+    &&js.includes('color-sv')&&js.includes('color-bar hue')&&js.includes('color-bar alpha')
+    &&js.includes('window.EyeDropper')&&js.includes("['HSB','RGB','HSL','HEX']")
+    &&js.includes('本页颜色')&&js.includes("iconSVG('pipette'")&&js.includes('builtMode===mode'));
+  t('color picker css: checker alpha, spectrum tokens, popup three styles',
+    css.includes('.color-sv{position:relative;height:216px')
+    &&css.includes('var(--see-spectrum-red)')&&css.includes('.color-bar.alpha{')
+    &&css.includes(':scope[data-env="grey"] .color-panel')
+    &&css.includes(':scope[data-env="white"] .color-panel')
+    &&css.includes(':scope[data-env="white-shadow"] .color-panel')
+    &&tokens.includes('--see-spectrum-magenta:#f0f'));
+  t('color picker lifecycle in fieldsIn/init/destroy',
+    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon-select')")
+    &&js.includes("hasAttribute('data-color-picker')")
+    &&js.includes('panel.remove&&panel.remove()'));
+  // 颜色换算真跑：#244594 -> HSV -> RGB 往返，HEX8 透明度
+  const ctx2={document:{readyState:'loading',addEventListener(){}},console,setTimeout,
+    window:{addEventListener(){},removeEventListener(){}},addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx2); new vm.Script(js).runInContext(ctx2);
+  const C=ctx2.window.SeeUI.color,p=C.parse('#244594');
+  t('color conversions round-trip + alpha hex',
+    C.rgbToHex(...C.hsvToRgb(p.h,p.s,p.v))==='#244594'
+    &&Math.round(C.parse('#24459480').a)===50
+    &&C.rgbToHex(...C.hslToRgb(0,100,50))==='#FF0000');
+}
+
+// v2.1.1 W/H 字母图标 + eye-off 改闭眼（用户参考图：弧线+三根睫毛，无斜杠）
+{
+  t('W/H letter icons in registry (width/height fields)',
+    js.includes("['w','宽度 W','界面与工具'")&&js.includes("['h','高度 H','界面与工具'")
+    &&js.includes('M2.8 5.2 6 18.8 9 7.4l3 11.4 3-11.4 3 11.4 3.2-13.6')
+    &&js.includes('M5.5 5.2v13.6M18.5 5.2v13.6M5.5 12h13'));
+  t('eye-off is closed eye arc with lashes, no slash',
+    js.includes('M3.2 9.2C5.8 14 8.8 15.8 12 15.8s6.2-1.8 8.8-6.6M6.3 13.9 5.2 16.8M12 15.8v3M17.7 13.9l1.1 2.9')
+    &&!js.includes('M4 4l16 16'));
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

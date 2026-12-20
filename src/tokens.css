@@ -22,6 +22,9 @@
   --see-danger:#dc2626; --see-danger-bg:#dc2626; --see-danger-bg-hover:#b91c1c; --see-danger-bg-active:#991b1b; --see-danger-dark:#991b1b; --see-danger-mid:#b91c1c;
   --see-danger-light:#e5484d; --see-danger-soft:#f87171; --see-danger-border:#f0b4b4;
   --see-teal:#0d9488; --see-violet:#7c3aed;
+  /* 颜色选择器色谱（内容色，不随主题变） */
+  --see-pure-black:#000; --see-spectrum-red:#f00; --see-spectrum-yellow:#ff0;
+  --see-spectrum-green:#0f0; --see-spectrum-cyan:#0ff; --see-spectrum-blue:#00f; --see-spectrum-magenta:#f0f;
   /* 禁用（底色不变、只灰字；禁用态豁免对比度，见 docs/API.md） */
   --see-disabled-text:#9aa3b2; --see-disabled-line:#a8b0bf; --see-disabled-bg:#e7ebf1;
   /* 尺寸档：26/32/40，圆角 4/6/8，图标 16/20/24 */

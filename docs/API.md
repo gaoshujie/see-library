@@ -25,11 +25,29 @@
 输入组 `.addon`、按钮组 `.btn-group`、分裂按钮 `.btn-split` 整组同三样式（类加在组容器上，组内不逐段描边）；分页/筛选片/开关组/选人/回顶同三样式。表面组件（卡片/列表/表格/导航/弹层等）随根 `data-env="grey|white|white-shadow"` 三式：灰底无边框 / 白底+边框 / 纯白无描边+轻阴影。
 按钮 `.btn.solid` 为 `.btn.primary` 别名。
 
+## 颜色选择器 ColorPicker（v2.1.0）
+标记：`.field.color-field[data-color-picker]` 内含 `.color-trigger`（色块按钮）+
+`.color-hex` 输入 + `.color-alpha-wrap>.color-alpha` 透明度输入；缺件时
+`SeeUI.init` 自动补齐。初始值 `data-value="#244594"`、`data-alpha="100"`、
+`data-format="HSB|RGB|HSL|HEX"`、`data-presets="#F24E1E,#FFFFFF,transparent"`。
+点色块开 Figma 式面板：SV 方块（饱和度×明度，方向键可调）、色相条、
+透明度条（棋盘格底）、吸管（EyeDropper API，不支持时禁用）、
+HSB/RGB/HSL/HEX 四格式数值与透明度、本页预设色（关闭时当前色自动入列）、
+复制按钮。状态以 HSVA 为唯一真源，触发框与面板互相同步；改动派发
+`input`/`change`（冒泡），当前值写回 `data-value`/`data-alpha`。
+点外/Esc/滚动/缩放关闭，destroy 移除面板与监听。
+换算工具：`SeeUI.color.parse/hsvToRgb/rgbToHsv/rgbToHsl/hslToRgb/rgbToHex`。
+
 ## 图标
 `iconSVG('search')` 默认 16 线框；`iconSVG('star',{size:24,style:'filled',weight:700})`。
 只做线框/实心；线框描边随字重 400→1.68、500→2.02、700→2.71、900→3.38（24 画布，
 按汉字「十」原粗细）；字面约占 em 框 85–90%，最小 em 16；窄字形（下拉/步进）约 0.6em 专用几何。
-语义图标不可替换：视角=角度符号、距离=左右箭头、高度=上下箭头。
+语义图标：视角=角度符号、长度/距离=左右封闭三角+中间连线（`length`）、
+高度=上下封闭三角+中间连线（`height`）；原左右/上下开放箭头是拖动图标，
+单独保留为 `drag-horizontal`/`drag-vertical`，不用于长度/高度。
+尺寸字段字母标识：`iconSVG('w')` 宽度、`iconSVG('h')` 高度（Figma 式 W/H 前缀，
+与 length/height 封闭三角并存）；`eye-off` 为闭眼弧线+三根睫毛（无斜杠），
+与 `eye` 睁眼成对，密码显隐切换用。
 
 ## 无障碍
 正文/次要文字/占位符对比度 ≥4.5:1（AA）；禁用态豁免。自定义下拉支持方向键/Esc 与

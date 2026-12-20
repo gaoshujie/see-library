@@ -1,5 +1,5 @@
 /* SEE UI 行为脚本：图标/字段/选择等。演示区初始化在宿主页面自动跳过（按元素存在守卫）。 */
-window.SEE_UI=window.SEE_UI||{version:'2.0.6'};
+window.SEE_UI=window.SEE_UI||{version:'2.1.2'};
 /* 生命周期：每个已绑字段登记全部监听与清理动作，SeeUI.destroy(root) 可整批解绑
    （宿主单页增删字段不残留 document/window 监听）；destroy 后可重新 init。
    不依赖 AbortController，旧浏览器同样可用。 */
@@ -81,7 +81,7 @@ const ICONS=[
 ['link','链接','文件与内容','网址 link url','<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>','<path d="m9.5 15.5-1.7 1.7a4.6 4.6 0 0 1-6.5-6.5l3-3a4.6 4.6 0 0 1 6.5 0l-1.7 1.7a2.2 2.2 0 0 0-3.1 0l-3 3a2.2 2.2 0 0 0 3.1 3.1zM14.5 8.5l1.7-1.7a4.6 4.6 0 0 1 6.5 6.5l-3 3a4.6 4.6 0 0 1-6.5 0l1.7-1.7a2.2 2.2 0 0 0 3.1 0l3-3a2.2 2.2 0 0 0-3.1-3.1z"/>'],
 ['code','代码','文件与内容','编程 code','<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>','<path d="M8.8 5.2 3 12l5.8 6.8 1.8-1.6L6.4 12l4.2-5.2zm6.4 0-1.8 1.6 4.2 5.2-4.2 5.2 1.8 1.6L21 12zM13.8 3h-2.4l-2.8 18H11z"/>'],
 ['eye','查看','文件与内容','眼睛 显示 eye view','<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/>','<path fill-rule="evenodd" d="M12 5c6.8 0 10.6 6 11 7-.4 1-4.2 7-11 7S1.4 13 1 12c.4-1 4.2-7 11-7Zm0 3.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/>'],
-['eye-off','隐藏','文件与内容','闭眼 eye off hide','<path d="M4 4l16 16M9.9 6.3A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.5M6.6 8A16.4 16.4 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>','<path d="M3.2 2.5 21.5 20.8l-1.7 1.7-2.9-2.9A12.6 12.6 0 0 1 12 20.6C5.2 20.6 1.4 14.6 1 13.6c.2-.5 1.4-2.7 3.7-4.7L1.5 5.7zM8.8 8.6A12 12 0 0 0 4.2 13c1.2 1.7 3.8 4.4 7.8 4.4.8 0 1.6-.1 2.3-.3l-2.5-2.5a3.6 3.6 0 0 1-3-3.6c0-.5.1-1 .3-1.4zM12 3.4c6.8 0 10.6 6 11 7-.2.5-1.2 2.3-3.1 4.1l-2.3-2.3c.9-.8 1.6-1.5 2-2-1.2-1.7-3.8-4.4-7.6-4.4-.7 0-1.3.1-1.9.2L7.7 3.6c1.3-.1 2.7-.2 4.3-.2Z"/>'],
+['eye-off','隐藏','文件与内容','闭眼 睫毛 eye off hide closed','<path d="M3.2 9.2C5.8 14 8.8 15.8 12 15.8s6.2-1.8 8.8-6.6M6.3 13.9 5.2 16.8M12 15.8v3M17.7 13.9l1.1 2.9"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2.8 8.8C5.6 14 8.7 16 12 16s6.4-2 9.2-7.2M6.1 14l-1.2 3.2M12 16v3.4M17.9 14l1.2 3.2"/>'],
 ['grid','网格','界面与工具','宫格 grid apps','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/>'],
 ['list','列表','界面与工具','清单 list','<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>','<circle cx="4" cy="6" r="1.8"/><circle cx="4" cy="12" r="1.8"/><circle cx="4" cy="18" r="1.8"/><rect x="8" y="4.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="16.8" width="13" height="2.4" rx="1.2"/>'],
 ['layout','布局','界面与工具','版式 layout','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v2.8h13.2V5.4zm0 5.2v8h2.8v-8zm5.2 0v8h7.6v-8z"/>'],
@@ -151,8 +151,12 @@ const ICONS=[
 ['box','盒子','界面与工具','包裹 box package','<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>','<path fill-rule="evenodd" d="M12 2.5 21 7.5v9l-9 5-9-5v-9zm0 2.8L6.2 8.5 12 11.7l5.8-3.2zm-6.6 5.2v4.7L10.8 18v-4.7zm13.2 0-5.4 3V18l5.4-2.8z"/>'],
 ['wrench','工具','界面与工具','维修 wrench tool','<path d="M15 4a5 5 0 0 0-6.3 6.3L3 16a2.4 2.4 0 1 0 3.4 3.4l5.7-5.7A5 5 0 0 0 18.4 7.4l-3.2 3.2-2.7-.7-.7-2.7z"/>','<path d="M15.5 2.8a6 6 0 0 0-7.5 7.5L2.4 15.9a3.2 3.2 0 1 0 4.5 4.5l5.6-5.6a6 6 0 0 0 7.5-7.5l-3.8 3.8-3.2-.9-.9-3.2z"/>'],
 ['angle','视角','界面与工具','角度 视角 angle view','<path d="M20 5 5 12l15 7"/><path d="M12.6 8.3a7.6 7.6 0 0 1 0 7.4"/>','<path d="M21 3.2 3 12l18 8.8v-4.2L9.4 12 21 7.4z"/>'],
-['length','长度','界面与工具','长度 距离 左右 length distance width','<path d="M3 12l5-5v3.6h8V7l5 5-5 5v-3.6H8V17z"/>','<path d="M3 12l5-5v3.6h8V7l5 5-5 5v-3.6H8V17z"/>'],
-['height','高度','界面与工具','高度 上下 height vertical','<path d="M12 3l5 5h-3.6v8H17l-5 5-5-5h3.6V8H7z"/>','<path d="M12 3l5 5h-3.6v8H17l-5 5-5-5h3.6V8H7z"/>'],
+['length','长度','界面与工具','长度 距离 length distance width','<path d="M3 12 8.5 6.5v11zM21 12 15.5 6.5v11zM8.5 12h7"/>','<path d="M3 12 8.5 6.5v11zM21 12 15.5 6.5v11z"/><rect x="8.5" y="10.8" width="7" height="2.4"/>'],
+['height','高度','界面与工具','高度 height vertical','<path d="M12 3 6.5 8.5h11zM12 21 6.5 15.5h11zM12 8.5v7"/>','<path d="M12 3 6.5 8.5h11zM12 21 6.5 15.5h11z"/><rect x="10.8" y="8.5" width="2.4" height="7"/>'],
+['drag-horizontal','左右拖动','操作','左右拖动 横向拖动 drag horizontal scrub','<path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>'],
+['drag-vertical','上下拖动','操作','上下拖动 纵向拖动 drag vertical scrub','<path d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>'],
+['w','宽度 W','界面与工具','宽度 W width 尺寸','<path d="M2.8 5.2 6 18.8 9 7.4l3 11.4 3-11.4 3 11.4 3.2-13.6"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" d="M2.8 5.2 6 18.8 9 7.4l3 11.4 3-11.4 3 11.4 3.2-13.6"/>'],
+['h','高度 H','界面与工具','高度 H height 尺寸','<path d="M5.5 5.2v13.6M18.5 5.2v13.6M5.5 12h13"/>','<rect x="4.3" y="5" width="2.4" height="14"/><rect x="17.3" y="5" width="2.4" height="14"/><rect x="4.3" y="10.8" width="15.4" height="2.4"/>'],
 ['calculator','计算器','界面与工具','计算 calculator','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01M9 19h.01M12 19h.01M15 19h.01"/>','<path fill-rule="evenodd" d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2.5 4v3h7V6zm.2 6.2h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6z"/>'],
 ['text-size','字号','界面与工具','文字大小 font size','<path d="M3 19 9 5l6 14M5.2 14h7.6M15.5 19l3-7 3 7M16.8 16.5h3.4"/>','<path d="M9 3l6.5 18h-2.9l-1.2-3.4H6.6L5.4 21H2.5zm0 5.4L7.4 15h3.2zm9.5 4.6 3.7 8h-2.2l-.7-1.8h-3.6L15 21h-2.2z"/>'],
 ['bold','加粗','界面与工具','粗体 bold','<path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z"/>','<path fill-rule="evenodd" d="M5 2h8a5 5 0 0 1 3.4 8.6A5.5 5.5 0 0 1 14 22H5zm3 3v5h4.5a2.5 2.5 0 0 0 0-5zm0 8v6h5.5a3 3 0 0 0 0-6z"/>'],
@@ -163,6 +167,7 @@ const ICONS=[
 ['quote','引用','界面与工具','引号 quote','<path d="M5 17c-1.7 0-3-1.3-3-3V7h7v7c0 3.3-2.2 5.5-5 6M16 17c-1.7 0-3-1.3-3-3V7h7v7c0 3.3-2.2 5.5-5 6"/>','<path d="M2 7h8v7.5C10 18 7.8 20.4 4.5 21L4 18.6c1.6-.4 2.7-1.4 3-3H2zm12 0h8v7.5c0 3.5-2.2 5.9-5.5 6.5L16 18.6c1.6-.4 2.7-1.4 3-3h-5z"/>'],
 ['eraser','橡皮','操作','擦除 eraser','<path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 17.8M7 20h13"/>','<path d="M13.4 2.6a2.4 2.4 0 0 1 3.4 0l4.6 4.6a2.4 2.4 0 0 1 0 3.4l-7.6 7.6H8.2l-5-5a2.4 2.4 0 0 1 0-3.4zM7 20h14v2.4H7z"/>'],
 ['paintbrush','画笔','操作','刷子 paint brush','<path d="m14.5 5.5 4 4L10 18H6v-4zM13 4l1.5-1.5a2.1 2.1 0 0 1 3 0l4 4a2.1 2.1 0 0 1 0 3L20 11M4 21c2.5 0 4-1 4.5-3L6 15.5C4.5 17 4 19 4 21z"/>','<path d="M21.4 3.6a2.3 2.3 0 0 0-3.3 0L13 8.7l3.3 3.3 5.1-5.1a2.3 2.3 0 0 0 0-3.3zM11.6 10.1 4 17.7V20h2.3l7.6-7.6zM2.6 22c3.2-.2 5.2-1.8 5.8-4.4l-2.8-2.8C3.4 16.4 2.7 19 2.6 22z"/>'],
+['pipette','吸管','界面与工具','吸色 取色 pipette eyedropper color picker','<path d="m14.5 3.5 6 6M13 5l6 6-8.5 8.5H6V15zM4 20l2.5-.5L5 17z"/>','<path d="M15.8 2.2a2.3 2.3 0 0 1 3.2 0l2.8 2.8a2.3 2.3 0 0 1 0 3.2l-1.4 1.4-6-6zM12.6 5.4l6 6-8.2 8.2H5v-5.4zM2.5 21.5l1-3.5 2.5 2.5z"/>'],
 ['droplet','水滴','界面与工具','颜色 droplet','<path d="M12 3.5s6.5 7 6.5 11a6.5 6.5 0 0 1-13 0c0-4 6.5-11 6.5-11z"/>','<path d="M12 2s8 8.6 8 13a8 8 0 0 1-16 0c0-4.4 8-13 8-13z"/>'],
 ['contrast','对比度','界面与工具','明暗 contrast','<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z"/>','<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3v14a7 7 0 0 1 0-14z"/>'],
 ['scan','扫描','界面与工具','扫码 scan','<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>','<path d="M2 8V4a2 2 0 0 1 2-2h4v3H5v3zm14-6h4a2 2 0 0 1 2 2v4h-3V5h-3zM2 16h3v3h3v3H4a2 2 0 0 1-2-2zm17 0h3v4a2 2 0 0 1-2 2h-4v-3h3zm-17-5.2h20v2.4H2z"/>'],
@@ -465,11 +470,373 @@ function parseNum(v){ const n = parseFloat(String(v).replace('%','')); return is
    直接 querySelectorAll 绑定（那样后生成的字段拖动/步进/下拉全是死的）。
    改为：DOM 就绪后自动 init 一次；动态新增字段宿主调用 SeeUI.init(root)。
    幂等：已绑字段跳过，重复 init 不会双绑。 */
+
+/* 时间选择（自有面板）：原生 type=time 的弹窗在浏览器内部，选中项的
+   黑色焦点框页面样式改不到（用户截图指出），故不用原生弹窗。
+   时/分两列，选中蓝底白字、无黑框；可直接输入 HH:MM，失焦规范化。 */
+function setupTimePicker(field,ctx){
+  const input=field.querySelector('input');
+  const toggle=field.querySelector('.time-toggle');
+  if(!input||!toggle) return;
+  const pad=n=>String(n).padStart(2,'0');
+  const parse=v=>{const m=/^(\d{1,2}):(\d{1,2})$/.exec(String(v||'').trim());
+    if(!m) return null;
+    const h=+m[1],min=+m[2];
+    return (h<=23&&min<=59)?[h,min]:null;};
+  let cur=parse(input.value)||[9,30];
+  input.value=pad(cur[0])+':'+pad(cur[1]);
+  const panel=document.createElement('div');
+  panel.className='time-panel';panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-label','选择时间');
+  const cols=[0,1].map(part=>{
+    const col=document.createElement('div');col.className='time-col';
+    col.setAttribute('role','listbox');
+    col.setAttribute('aria-label',part?'分钟':'小时');
+    const max=part?59:23;
+    for(let n=0;n<=max;n++){
+      const b=document.createElement('button');
+      b.type='button';b.className='time-option';b.textContent=pad(n);
+      b.dataset.part=String(part);b.dataset.value=String(n);
+      b.setAttribute('role','option');
+      col.appendChild(b);
+    }
+    panel.appendChild(col);return col;
+  });
+  field.appendChild(panel);
+  const opts=[...panel.querySelectorAll('.time-option')];
+  const sync=()=>{
+    input.value=pad(cur[0])+':'+pad(cur[1]);
+    opts.forEach(b=>{
+      const on=+b.dataset.value===cur[+b.dataset.part];
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+  };
+  const setExpanded=v=>{
+    input.setAttribute('aria-expanded',v?'true':'false');
+    toggle.setAttribute('aria-expanded',v?'true':'false');
+  };
+  const place=()=>{
+    panel.dataset.size=field.dataset.size||'medium';
+    const r=field.getBoundingClientRect();
+    const ph=panel.offsetHeight||260,pw=panel.offsetWidth||128;
+    let top=r.bottom+6;
+    if(top+ph>window.innerHeight-8&&r.top-ph-6>=8) top=r.top-ph-6;
+    panel.style.left=Math.max(8,Math.min(r.left,window.innerWidth-pw-8))+'px';
+    panel.style.top=top+'px';
+  };
+  const isOpen=()=>panel.classList.contains('open');
+  const close=()=>{panel.classList.remove('open');field.classList.remove('open');setExpanded(false);};
+  const open=focusPart=>{
+    if(field.classList.contains('disabled')||input.disabled||toggle.disabled) return;
+    const v=parse(input.value); if(v) cur=v;
+    sync();panel.classList.add('open');field.classList.add('open');setExpanded(true);place();
+    cols.forEach((col,part)=>{
+      const on=col.querySelector('.time-option.on');
+      if(on) col.scrollTop=Math.max(0,on.offsetTop-col.clientHeight/2+on.offsetHeight/2);
+    });
+    if(focusPart!=null){
+      const on=cols[focusPart].querySelector('.time-option.on');
+      if(on) on.focus();
+    }
+  };
+  sync();
+  listen(ctx,toggle,'click',()=>{ isOpen()?close():open(); });
+  listen(ctx,input,'click',()=>{ if(!isOpen()) open(); });
+  listen(ctx,input,'keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();open(0);}
+    else if(e.key==='Enter'){const v=parse(input.value);if(v)cur=v;sync();close();input.blur();}
+    else if(e.key==='Escape'&&isOpen()){e.preventDefault();close();}
+  });
+  listen(ctx,input,'blur',()=>{const v=parse(input.value);if(v)cur=v;sync();});
+  listen(ctx,panel,'click',e=>{
+    const b=e.target.closest&&e.target.closest('.time-option');if(!b) return;
+    cur[+b.dataset.part]=+b.dataset.value;sync();
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  listen(ctx,panel,'keydown',e=>{
+    const b=e.target.closest&&e.target.closest('.time-option');if(!b) return;
+    const part=+b.dataset.part,val=+b.dataset.value,max=part?59:23;
+    const focusOpt=(p,v)=>{const t=cols[p].querySelector('[data-value="'+v+'"]');if(t)t.focus();};
+    if(e.key==='ArrowDown'){e.preventDefault();focusOpt(part,Math.min(max,val+1));}
+    else if(e.key==='ArrowUp'){e.preventDefault();focusOpt(part,Math.max(0,val-1));}
+    else if(e.key==='ArrowRight'){e.preventDefault();focusOpt(1,cur[1]);}
+    else if(e.key==='ArrowLeft'){e.preventDefault();focusOpt(0,cur[0]);}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();b.click();}
+    else if(e.key==='Escape'){e.preventDefault();close();input.focus();}
+    else if(e.key==='Tab'){close();}
+  });
+  listen(ctx,document,'click',e=>{
+    if(isOpen()&&!field.contains(e.target)) close();
+  });
+  listen(ctx,window,'resize',close);
+  listen(ctx,document,'scroll',e=>{
+    if(isOpen()&&!panel.contains(e.target)) close();
+  },true);
+  ctx.cleanups.push(()=>{close();panel.remove&&panel.remove();});
+}
+
+
+/* 颜色选择器（Figma 式）：SV 方块 + 色相/透明度条 + 吸管 +
+   HSB/RGB/HSL/HEX 四格式 + 本页预设色。状态以 HSVA 为唯一真源，
+   触发框 HEX 与透明度、面板各格式都由它派生，不各存一份。
+   宿主标记：.field.color-field[data-color-picker] 内含色块按钮 +
+   .color-hex 输入 + .color-alpha 输入；缺件时 init 自动补齐。 */
+const colorClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function hsvToRgb(h,s,v){h=((h%360)+360)%360;s=colorClamp(s,0,100)/100;v=colorClamp(v,0,100)/100;
+  const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;
+  const t=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return t.map(n=>Math.round((n+m)*255));}
+function rgbToHsv(r,g,b){r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  let h=0; if(d){h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);}
+  return [((h%360)+360)%360,mx?d/mx*100:0,mx*100];}
+function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;
+  let h=0; if(d){h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);}
+  return [((h%360)+360)%360,d?d/(1-Math.abs(2*l-1))*100:0,l*100];}
+function hslToRgb(h,s,l){h=((h%360)+360)%360;s=colorClamp(s,0,100)/100;l=colorClamp(l,0,100)/100;
+  const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const t=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return t.map(n=>Math.round((n+m)*255));}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(n=>colorClamp(Math.round(n),0,255)
+  .toString(16).padStart(2,'0')).join('').toUpperCase();}
+function parseColor(v){
+  v=String(v||'').trim();
+  let m=/^#?([0-9a-f]{3,8})$/i.exec(v);
+  if(m&&[3,4,6,8].includes(m[1].length)){
+    let s=m[1]; if(s.length<6)s=[...s].map(c=>c+c).join('');
+    const r=parseInt(s.slice(0,2),16),g=parseInt(s.slice(2,4),16),b=parseInt(s.slice(4,6),16);
+    const a=s.length===8?parseInt(s.slice(6,8),16)/255*100:100;
+    const[h,sv,val]=rgbToHsv(r,g,b); return{h,s:sv,v:val,a};}
+  m=/^rgba?\(([^)]+)\)$/i.exec(v);
+  if(m){const p=m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    if(p.length>=3&&p.slice(0,3).every(n=>isFinite(n))){
+      const[h,s,val]=rgbToHsv(...p.slice(0,3).map(n=>colorClamp(n,0,255)));
+      return{h,s,v:val,a:p.length>3?colorClamp(p[3]<=1?p[3]*100:p[3],0,100):100};}}
+  m=/^hsla?\(([^)]+)\)$/i.exec(v);
+  if(m){const p=m[1].replace(/%/g,'').split(/[\s,/]+/).filter(Boolean).map(Number);
+    if(p.length>=3&&p.slice(0,3).every(n=>isFinite(n))){
+      const[h,s,val]=rgbToHsv(...hslToRgb(p[0],p[1],p[2]));
+      return{h,s,v:val,a:p.length>3?colorClamp(p[3]<=1?p[3]*100:p[3],0,100):100};}}
+  return null;
+}
+function setupColorPicker(field,ctx){
+  let trigger=field.querySelector('.color-trigger');
+  let hexInput=field.querySelector('.color-hex');
+  let alphaInput=field.querySelector('.color-alpha');
+  if(!trigger){trigger=document.createElement('button');trigger.type='button';
+    trigger.className='color-trigger';trigger.innerHTML='<span class="color-chip"><i></i></span>';
+    field.insertBefore(trigger,field.firstChild);}
+  if(!hexInput){hexInput=document.createElement('input');hexInput.className='color-hex';field.appendChild(hexInput);}
+  if(!alphaInput){const w=document.createElement('span');w.className='color-alpha-wrap';
+    w.innerHTML='<input class="color-alpha" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span>';
+    field.appendChild(w);alphaInput=w.querySelector('.color-alpha');}
+  const chip=trigger.querySelector('.color-chip i')||trigger;
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-expanded','false');
+  if(!trigger.getAttribute('aria-label'))trigger.setAttribute('aria-label','选择颜色');
+  hexInput.setAttribute('aria-label',hexInput.getAttribute('aria-label')||'颜色十六进制值');
+  hexInput.setAttribute('autocomplete','off');hexInput.setAttribute('spellcheck','false');
+  let cur=parseColor(field.dataset.value||hexInput.value)||{h:222,s:84,v:58,a:100};
+  if(field.dataset.alpha!=null&&isFinite(+field.dataset.alpha))cur.a=colorClamp(+field.dataset.alpha,0,100);
+  let mode=field.dataset.format||'HSB'; if(!['HSB','RGB','HSL','HEX'].includes(mode))mode='HSB';
+  const presets=(field.dataset.presets?field.dataset.presets.split(',')
+    :['#F24E1E','#FF7262','#A259FF','#1ABCFE','#0FA968','#1257F5','#111827','#FFFFFF','#D9D9D9','transparent'])
+    .map(x=>x.trim()).filter(Boolean);
+  const panel=document.createElement('div');
+  panel.className='color-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','颜色选择');
+  panel.innerHTML=
+    '<div class="color-sv" tabindex="0" role="slider" aria-label="饱和度与明度" aria-valuemin="0" aria-valuemax="100">'
+    +'<span class="color-thumb"></span></div>'
+    +'<div class="color-sliders"><button type="button" class="color-eyedropper" aria-label="吸管取色" title="吸管取色">'
+    +iconSVG('pipette',{size:18})+'</button><div class="color-bars">'
+    +'<div class="color-bar hue" tabindex="0" role="slider" aria-label="色相" aria-valuemin="0" aria-valuemax="360"><span class="color-thumb"></span></div>'
+    +'<div class="color-bar alpha" tabindex="0" role="slider" aria-label="透明度" aria-valuemin="0" aria-valuemax="100"><i></i><span class="color-thumb"></span></div>'
+    +'</div></div>'
+    +'<div class="color-values"><select class="color-format" aria-label="颜色格式">'
+    +['HSB','RGB','HSL','HEX'].map(x=>'<option'+(x===mode?' selected':'')+'>'+x+'</option>').join('')
+    +'</select><div class="color-fields"></div></div>'
+    +'<div class="color-presets"><div class="color-presets-head"><span>本页颜色</span>'
+    +'<button type="button" class="color-copy">复制</button></div><div class="color-preset-row"></div></div>';
+  field.appendChild(panel);
+  const sv=panel.querySelector('.color-sv'),svThumb=sv.querySelector('.color-thumb');
+  const hueBar=panel.querySelector('.color-bar.hue'),hueThumb=hueBar.querySelector('.color-thumb');
+  const alphaBar=panel.querySelector('.color-bar.alpha'),alphaFill=alphaBar.querySelector('i'),alphaThumb=alphaBar.querySelector('.color-thumb');
+  const formatSel=panel.querySelector('.color-format'),fieldsBox=panel.querySelector('.color-fields');
+  const presetRow=panel.querySelector('.color-preset-row');
+  const eyedropperBtn=panel.querySelector('.color-eyedropper');
+  if(!window.EyeDropper){eyedropperBtn.disabled=true;eyedropperBtn.title='当前浏览器不支持吸管取色';}
+  const rgb=()=>hsvToRgb(cur.h,cur.s,cur.v);
+  const hex=()=>rgbToHex(...rgb());
+  const rgba=()=>{const[r,g,b]=rgb();return 'rgba('+r+', '+g+', '+b+', '+(Math.round(cur.a)/100)+')';};
+  const emit=()=>{hexInput.dispatchEvent(new Event('input',{bubbles:true}));
+    hexInput.dispatchEvent(new Event('change',{bubbles:true}));};
+  let builtMode=null;
+  function buildFields(){
+    const[r,g,b]=rgb(),hsl=rgbToHsl(r,g,b);
+    const vals=mode==='HSB'?[Math.round(cur.h),Math.round(cur.s),Math.round(cur.v)]
+      :mode==='RGB'?[r,g,b]:mode==='HSL'?hsl.map(Math.round):[hex().slice(1)];
+    const labels=mode==='HSB'?['色相','饱和度','明度']:mode==='RGB'?['红','绿','蓝']
+      :mode==='HSL'?['色相','饱和度','亮度']:['十六进制'];
+    /* 同格式只更新值不重建节点：拖动每帧 sync，重建会累积监听与丢焦点 */
+    if(builtMode===mode&&fieldsBox.querySelectorAll('input').length===vals.length+1){
+      fieldsBox.querySelectorAll('input').forEach((inp,i)=>{
+        if(document.activeElement!==inp)inp.value=i<vals.length?vals[i]:Math.round(cur.a);});
+      return;}
+    builtMode=mode;
+    fieldsBox.innerHTML=vals.map((v,i)=>'<input data-part="'+i+'" value="'+v+'" aria-label="'+labels[i]
+      +'" autocomplete="off" spellcheck="false">').join('')
+      +'<input data-part="a" value="'+Math.round(cur.a)+'" aria-label="透明度" inputmode="numeric">'
+      +'<span class="color-pct" aria-hidden="true">%</span>';
+    fieldsBox.querySelectorAll('input').forEach(inp=>{
+      listen(ctx,inp,'input',()=>{
+        if(inp.dataset.part==='a'){const n=parseFloat(inp.value);
+          if(isFinite(n)){cur.a=colorClamp(n,0,100);sync('panel');emit();}return;}
+        const parts=[...fieldsBox.querySelectorAll('input:not([data-part="a"])')].map(x=>x.value.trim());
+        if(mode==='HEX'){const p=parseColor(parts[0]);
+          if(p){const a=cur.a;cur=p;cur.a=a;sync('panel');emit();}return;}
+        const nums=parts.map(Number); if(!nums.every(isFinite))return;
+        if(mode==='HSB')cur={h:((nums[0]%360)+360)%360,s:colorClamp(nums[1],0,100),v:colorClamp(nums[2],0,100),a:cur.a};
+        else if(mode==='RGB'){const[h,s,v]=rgbToHsv(...nums.map(n=>colorClamp(n,0,255)));cur={h,s,v,a:cur.a};}
+        else{const[h,s,v]=rgbToHsv(...hslToRgb(nums[0],nums[1],nums[2]));cur={h,s,v,a:cur.a};}
+        sync('panel');emit();
+      });
+      listen(ctx,inp,'blur',()=>sync());
+      listen(ctx,inp,'keydown',e=>{if(e.key==='Enter'){e.preventDefault();sync();inp.blur();}
+        else if(e.key==='Escape'){e.preventDefault();close();trigger.focus();}});
+    });
+  }
+  function buildPresets(){
+    presetRow.innerHTML='';
+    presets.forEach(p=>{
+      const parsed=p==='transparent'?{h:0,s:0,v:100,a:0}:parseColor(p); if(!parsed)return;
+      const[r,g,b]=hsvToRgb(parsed.h,parsed.s,parsed.v);
+      const btn=document.createElement('button');btn.type='button';btn.className='color-preset';
+      btn.dataset.value=p;btn.setAttribute('aria-label','预设颜色 '+p);btn.title=p;
+      btn.innerHTML='<i style="background:rgba('+r+','+g+','+b+','+(parsed.a/100)+')"></i>';
+      listen(ctx,btn,'click',()=>{if(field.classList.contains('disabled'))return;cur={...parsed};sync();emit();});
+      presetRow.appendChild(btn);
+    });
+  }
+  function sync(source){
+    const[r,g,b]=rgb(),hx=hex();
+    field.dataset.value=hx;field.dataset.alpha=String(Math.round(cur.a));
+    chip.style.background='rgba('+r+','+g+','+b+','+(cur.a/100)+')';
+    if(source!=='hex')hexInput.value=hx;
+    if(source!=='alpha')alphaInput.value=String(Math.round(cur.a));
+    sv.style.setProperty('--hue-color','hsl('+Math.round(cur.h)+',100%,50%)');
+    svThumb.style.left=cur.s+'%';svThumb.style.top=(100-cur.v)+'%';
+    svThumb.style.background=hx;
+    sv.setAttribute('aria-valuenow',String(Math.round(cur.s)));
+    sv.setAttribute('aria-valuetext','饱和度 '+Math.round(cur.s)+'%，明度 '+Math.round(cur.v)+'%');
+    hueThumb.style.left=(cur.h/360*100)+'%';hueThumb.style.background='hsl('+Math.round(cur.h)+',100%,50%)';
+    hueBar.setAttribute('aria-valuenow',String(Math.round(cur.h)));
+    alphaFill.style.background='linear-gradient(to right,rgba('+r+','+g+','+b+',0),rgb('+r+','+g+','+b+'))';
+    alphaThumb.style.left=cur.a+'%';alphaThumb.style.background=hx;
+    alphaBar.setAttribute('aria-valuenow',String(Math.round(cur.a)));
+    if(source!=='panel')buildFields();
+    presetRow.querySelectorAll('.color-preset').forEach(btn=>{
+      const p=btn.dataset.value==='transparent'?{a:0}:parseColor(btn.dataset.value);
+      const on=p&&Math.round(p.a)===Math.round(cur.a)
+        &&(p.a===0||rgbToHex(...hsvToRgb(p.h,p.s,p.v))===hx);
+      btn.classList.toggle('on',!!on);btn.setAttribute('aria-pressed',on?'true':'false');});
+  }
+  const place=()=>{
+    panel.dataset.size=field.dataset.size||'medium';
+    const r=field.getBoundingClientRect(),pw=panel.offsetWidth||264,ph=panel.offsetHeight||430;
+    let top=r.bottom+8;
+    if(top+ph>window.innerHeight-8&&r.top-ph-8>=8)top=r.top-ph-8;
+    panel.style.left=Math.max(8,Math.min(r.left,window.innerWidth-pw-8))+'px';
+    panel.style.top=Math.max(8,top)+'px';
+  };
+  const isOpen=()=>panel.classList.contains('open');
+  const remember=()=>{const hx=hex();
+    if(!presets.some(p=>p.toUpperCase()===hx)){presets.unshift(hx);presets.length=Math.min(presets.length,12);buildPresets();sync();}};
+  const close=()=>{if(isOpen())remember();
+    panel.classList.remove('open');field.classList.remove('open');trigger.setAttribute('aria-expanded','false');};
+  const open=()=>{if(field.classList.contains('disabled')||trigger.disabled)return;
+    sync();panel.classList.add('open');field.classList.add('open');
+    trigger.setAttribute('aria-expanded','true');place();};
+  buildPresets();sync();
+  listen(ctx,trigger,'click',()=>{isOpen()?close():open();});
+  listen(ctx,hexInput,'input',()=>{const p=parseColor(hexInput.value);
+    if(p&&/^#?[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hexInput.value.trim())){
+      const a=hexInput.value.trim().replace('#','').length===8?p.a:cur.a;cur=p;cur.a=a;sync('hex');emit();}});
+  listen(ctx,hexInput,'blur',()=>sync());
+  listen(ctx,hexInput,'keydown',e=>{if(e.key==='Enter'){e.preventDefault();sync();hexInput.blur();}
+    else if(e.key==='ArrowDown'){e.preventDefault();open();sv.focus();}});
+  listen(ctx,alphaInput,'input',()=>{const n=parseFloat(alphaInput.value);
+    if(isFinite(n)){cur.a=colorClamp(n,0,100);sync('alpha');emit();}});
+  listen(ctx,alphaInput,'blur',()=>sync());
+  listen(ctx,alphaInput,'keydown',e=>{if(e.key==='Enter'){e.preventDefault();sync();alphaInput.blur();}});
+  listen(ctx,formatSel,'change',()=>{mode=formatSel.value;field.dataset.format=mode;buildFields();});
+  const drag=(el,fn)=>{
+    listen(ctx,el,'pointerdown',e=>{if(field.classList.contains('disabled'))return;
+      e.preventDefault();el.focus();el.setPointerCapture&&el.setPointerCapture(e.pointerId);fn(e);
+      const move=ev=>fn(ev);
+      const up=()=>{el.removeEventListener('pointermove',move);
+        el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);emit();};
+      el.addEventListener('pointermove',move);
+      el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);});
+  };
+  const ratio=(e,el)=>{const r=el.getBoundingClientRect();
+    return[colorClamp((e.clientX-r.left)/r.width,0,1),colorClamp((e.clientY-r.top)/r.height,0,1)];};
+  drag(sv,e=>{const[x,y]=ratio(e,sv);cur.s=x*100;cur.v=(1-y)*100;sync();});
+  drag(hueBar,e=>{cur.h=ratio(e,hueBar)[0]*360;sync();});
+  drag(alphaBar,e=>{cur.a=ratio(e,alphaBar)[0]*100;sync();});
+  const keyBar=(el,get,set,max)=>{
+    listen(ctx,el,'keydown',e=>{const step=e.shiftKey?10:1;let v=get();
+      if(e.key==='ArrowRight'||e.key==='ArrowUp')v+=step;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowDown')v-=step;
+      else if(e.key==='Home')v=0;else if(e.key==='End')v=max;
+      else if(e.key==='Escape'){e.preventDefault();close();trigger.focus();return;}
+      else return;
+      e.preventDefault();set(colorClamp(v,0,max));sync();emit();});};
+  keyBar(hueBar,()=>cur.h,v=>cur.h=v,360);
+  keyBar(alphaBar,()=>cur.a,v=>cur.a=v,100);
+  listen(ctx,sv,'keydown',e=>{const step=e.shiftKey?10:1;
+    if(e.key==='ArrowRight')cur.s+=step;else if(e.key==='ArrowLeft')cur.s-=step;
+    else if(e.key==='ArrowUp')cur.v+=step;else if(e.key==='ArrowDown')cur.v-=step;
+    else if(e.key==='Escape'){e.preventDefault();close();trigger.focus();return;}
+    else return;
+    e.preventDefault();cur.s=colorClamp(cur.s,0,100);cur.v=colorClamp(cur.v,0,100);sync();emit();});
+  listen(ctx,eyedropperBtn,'click',async()=>{
+    if(!window.EyeDropper||eyedropperBtn.disabled)return;
+    try{const res=await new window.EyeDropper().open();
+      const p=parseColor(res&&res.sRGBHex);if(p){const a=cur.a;cur=p;cur.a=a;sync();emit();}}catch(_){}});
+  listen(ctx,panel.querySelector('.color-copy'),'click',async e=>{
+    const btn=e.currentTarget;let ok=false;
+    try{await navigator.clipboard.writeText(cur.a<100?rgba():hex());ok=true;}catch(_){}
+    btn.textContent=ok?'已复制':'复制失败';setTimeout(()=>btn.textContent='复制',1200);});
+  listen(ctx,document,'click',e=>{if(isOpen()&&!field.contains(e.target))close();});
+  listen(ctx,document,'keydown',e=>{if(e.key==='Escape'&&isOpen())close();});
+  listen(ctx,window,'resize',close);
+  listen(ctx,document,'scroll',e=>{if(isOpen()&&!panel.contains(e.target))close();},true);
+  ctx.cleanups.push(()=>{panel.classList.remove('open');field.classList.remove('open');
+    trigger.setAttribute('aria-expanded','false');panel.remove&&panel.remove();});
+}
+
 function initField(field){
   if(field.dataset.seeInit) return;
   field.dataset.seeInit = '1';
   const ctx={listeners:[],cleanups:[]};
   boundFields.set(field,ctx);
+  /* 区号下拉：套窄箭头 wrap（箭头紧贴区号、后隔 8px 接输入，见 CSS）。
+     宿主已自带 wrap 时不重复套、destroy 也不拆宿主的 wrap。 */
+  if(field.classList.contains('addon-select')){
+    const parent=field.parentElement;
+    if(parent&&!parent.classList.contains('addon-select-wrap')){
+      const wrap=document.createElement('span');
+      wrap.className='addon-select-wrap';
+      parent.insertBefore(wrap,field);
+      wrap.appendChild(field);
+      wrap.insertAdjacentHTML('beforeend',ICON_CHEV);
+      ctx.cleanups.push(()=>{ if(wrap.parentElement) wrap.parentElement.insertBefore(field,wrap); wrap.remove(); });
+    }
+    return;
+  }
   const input = field.querySelector('input:not(.slider)');
   /* 不可用：控件全部禁用且不绑任何行为，移入/点击/键盘都无反应 */
   if(field.classList.contains('disabled')){
@@ -481,6 +848,8 @@ function initField(field){
     /* 不提前 return：行为照常绑定但各入口守卫 disabled，
        这样动态加/去 .disabled 不会留下半绑状态 */
   }
+  if(field.hasAttribute&&field.hasAttribute('data-time-picker')){ setupTimePicker(field,ctx); return; }
+  if(field.hasAttribute&&field.hasAttribute('data-color-picker')){ setupColorPicker(field,ctx); return; }
   const type = field.dataset.type;
   if(type === 'select'){ setupSelect(field,ctx); return; }
   /* 通用 .field（搜索/密码/日期/颜色/只读/多行等无 data-type，或无数值 input）：
@@ -515,11 +884,21 @@ function initField(field){
     return Math.max(0, v);
   }
   const sliderEl = field.querySelector('input.slider');
+  /* 拖动气泡：旋钮上方小标签显示当前百分比，拖动/键盘调节时出现、松手消失 */
+  let sliderBubble=null;
+  if(sliderEl){
+    sliderBubble=document.createElement('span');
+    sliderBubble.className='slider-bubble';sliderBubble.setAttribute('aria-hidden','true');
+    sliderEl.parentElement.appendChild(sliderBubble);
+    ctx.cleanups.push(()=>sliderBubble.remove());
+  }
   function syncSlider(v){
     if(!sliderEl) return;
     sliderEl.value = v;
     sliderEl.style.background =
       'linear-gradient(to right,var(--see-blue) '+v+'%,var(--see-line) '+v+'%)';
+    if(sliderBubble){sliderBubble.textContent=Math.round(v)+'%';
+      sliderBubble.style.setProperty('--pct',String(Math.min(100,Math.max(0,v))/100));}
   }
   /* 选择状态记账（显式记录，不靠按下前实际选区推断）：
      null 未进入 / 'all' 全选 / 'caret' 只有光标 / 'partial' 局部高亮。
@@ -557,8 +936,12 @@ function initField(field){
   }
   if(sliderEl){
     syncSlider(parseNum(input.value));
-    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled) show(parseFloat(sliderEl.value)); });
-    listen(ctx,sliderEl,'pointerup', ()=>releaseFieldFocus(field)); /* 拖完松手退回 hover/default，键盘调保留焦点 */
+    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){show(parseFloat(sliderEl.value));sliderBubble.classList.add('on');} });
+    listen(ctx,sliderEl,'pointerdown', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled) sliderBubble.classList.add('on'); });
+    listen(ctx,sliderEl,'keydown', e=>{ if(e.key.startsWith('Arrow')) sliderBubble.classList.add('on'); });
+    listen(ctx,sliderEl,'blur', ()=>sliderBubble.classList.remove('on'));
+    listen(ctx,sliderEl,'pointercancel', ()=>sliderBubble.classList.remove('on'));
+    listen(ctx,sliderEl,'pointerup', ()=>{sliderBubble.classList.remove('on');releaseFieldFocus(field);}); /* 拖完松手气泡消失、退回 hover/default，键盘调保留焦点 */
   }
   /* 百分比与文字选择（现行规则）：
      · % 一直显示（上下键/步进/拖动都保留）；局部改一位 % 不消失
@@ -998,8 +1381,8 @@ function initField(field){
 }
 function fieldsIn(root){
   if(!root) return [...boundFields.keys()];
-  const list=[...(root.querySelectorAll?root.querySelectorAll('.field'):[])];
-  if(root.classList&&root.classList.contains('field')) list.unshift(root);
+  const list=[...(root.querySelectorAll?root.querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon-select'):[])];
+  if(root.classList&&(root.classList.contains('field')||root.classList.contains('addon-select')||root.hasAttribute&&(root.hasAttribute('data-time-picker')||root.hasAttribute('data-color-picker')))) list.unshift(root);
   return list;
 }
 function initSeeUI(root){
@@ -1026,7 +1409,8 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.0.2', iconSVG, fieldHTML, selectHTML, labeledHTML};
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.1.2', iconSVG, fieldHTML, selectHTML, labeledHTML,
+  color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
 else initSeeUI();

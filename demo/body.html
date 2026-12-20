@@ -665,14 +665,13 @@
  <div><textarea class="adv-input" maxlength="100" data-count placeholder="多行输入…"></textarea><div class="char-count" data-count-text>0 / 100</div></div></div></div>
 <div class="lib-item"><p class="lib-lab">时间选择 / 双滑杆 / 刻度</p>
  <div class="lib-col">
-  <div class="addon"><span class="pre">时间</span><input class="adv-input" type="time" value="09:30" aria-label="时间"></div>
+  <div class="addon time-picker" data-time-picker><span class="pre">时间</span><input class="adv-input" value="09:30" inputmode="numeric" autocomplete="off" aria-label="时间" aria-haspopup="dialog" aria-expanded="false"><button type="button" class="time-toggle" aria-label="选择时间" aria-haspopup="dialog" aria-expanded="false"><span data-see-icon="clock" aria-hidden="true"></span></button></div>
   <div><div class="range2" data-range2><div class="track"></div><div class="fill" style="left:20%;width:50%"></div><span class="knob" style="left:20%" data-range-knob tabindex="0" role="slider" aria-label="范围下限" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"></span><span class="knob" style="left:70%" data-range-knob tabindex="0" role="slider" aria-label="范围上限" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"></span></div>
   <div class="marks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
   <div class="form-help">双滑杆范围：20 – 70（带刻度）</div></div>
-  <div><div class="lib-lab" style="margin-bottom:6px">颜色选择 Color</div>
-  <div class="swatches" data-swatches>
-   <button type="button" class="on" style="background:var(--see-chart-1)" aria-label="蓝" aria-pressed="true"></button><button type="button" style="background:var(--see-chart-2)" aria-label="青" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-4)" aria-label="绿" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-3)" aria-label="橙" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-5)" aria-label="红" aria-pressed="false"></button><button type="button" style="background:var(--see-ink)" aria-label="黑" aria-pressed="false"></button>
-  </div></div>
+  <div><div class="lib-lab" style="margin-bottom:6px">颜色选择 ColorPicker（点色块开面板）</div>
+  <div class="field color-field" data-size="large" data-color-picker data-value="#244594"><button type="button" class="color-trigger" aria-label="选择颜色"><span class="color-chip"><i></i></span></button><input class="color-hex" value="#244594" aria-label="颜色十六进制值"><span class="color-alpha-wrap"><input class="color-alpha" value="100" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span></span></div>
+  <div class="form-help">SV 方块、色相/透明度条、吸管、HSB/RGB/HSL/HEX 与本页预设色。</div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀）</p>
  <div class="lib-col">
@@ -979,7 +978,7 @@ field.height = size;</div>
   百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；单位分割线高=图标尺寸（16/20/24）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
   <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
-<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共154个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
+<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共159个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
 <b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
 <b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>
 <b>进阶补全</b>：设计令牌、表单校验四态、自动完成/提及、标签输入、验证码、密码强度、级联、穿梭框、日历日期范围、双滑杆刻度、颜色选择、侧边/顶部/锚点导航、轮播、画廊、通知、气泡确认、命令面板、文件列表、异常页403/404/500、代码块、加载遮罩、水印、倒计时、看板、虚拟列表、输入组；正文只摆一份，交互可点。<br>

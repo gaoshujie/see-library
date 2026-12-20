@@ -254,7 +254,7 @@ document.addEventListener('click', e=>{
   ['密码','<div class="field" data-size="SIZE"><input type="password" value="123456"><button type="button" class="icon-btn pw-toggle" aria-label="显示密码" aria-pressed="false">'+eye+'</button></div>'],
   ['前后缀','<div class="field" data-size="SIZE"><span class="affix">¥</span><input value="100"><span class="affix suffix">元</span></div>'],
   ['日期/时间','<div class="field" data-size="SIZE"><input type="date" value="2026-12-19"></div>'],
-  ['颜色','<div class="field" data-size="SIZE"><input type="color" value="#1257f5"><input class="hex" value="#1257F5"></div>'],
+  ['颜色','<div class="field color-field" data-size="SIZE" data-color-picker data-value="#244594"><button type="button" class="color-trigger" aria-label="选择颜色"><span class="color-chip"><i></i></span></button><input class="color-hex" value="#244594" aria-label="颜色十六进制值"><span class="color-alpha-wrap"><input class="color-alpha" value="100" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span></span></div>'],
   ['只读/复制','<div class="field readonly" data-size="SIZE"><input value="只读内容" readonly><button type="button" class="text-btn copy-btn">复制</button></div>'],
   ['错误状态','<div><div class="field error" data-size="SIZE"><input value="abc"></div><div class="err">请输入数字</div></div>'],
  ];
@@ -269,7 +269,7 @@ document.addEventListener('click', e=>{
  document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(b.previousElementSibling.value);ok=true;}catch(e){}b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制',1200);});
  document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});
  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});}));
- document.querySelectorAll('input[type=color]').forEach(c=>{const hex=c.nextElementSibling;c.addEventListener('input',()=>{hex.value=c.value.toUpperCase();});hex.addEventListener('change',()=>{const v=hex.value.trim();if(/^#[0-9a-fA-F]{6}$/.test(v)){c.value=v.toLowerCase();hex.value=v.toUpperCase();}else hex.value=c.value.toUpperCase();});});
+ /* 颜色选择器由核心 SeeUI.init 绑定（Figma 式面板），演示不再重复绑 */
 })();
 
 /* 按钮整套：每种类型一行，尺寸随顶部全局变量 */
@@ -631,8 +631,6 @@ document.addEventListener('click', e=>{
      cal.querySelectorAll('[data-day]').forEach(b=>b.classList.remove('on','range'));
      day.classList.add('on');
      cal.querySelector('[data-cal-text]').textContent='已选：'+(cal._calLabel?cal._calLabel():'')+' '+day.dataset.day+' 日';return;}
-   const sw=e.target.closest('[data-swatches] button');
-   if(sw){sw.parentElement.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===sw);b.setAttribute('aria-pressed',b===sw?'true':'false');});return;}
    const nav=e.target.closest('[data-side-nav] button,[data-top-nav] button');
    if(nav){nav.parentElement.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===nav);if(b===nav)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});return;}
    const car=e.target.closest('[data-car]');
@@ -1208,6 +1206,7 @@ document.addEventListener('keydown',e=>{
     const other=+knobs[1-knobs.indexOf(knob)].getAttribute('aria-valuenow');
     v=knobs.indexOf(knob)===0?Math.min(v,other-5):Math.max(v,other+5);
     v=Math.min(100,Math.max(0,v));knob.setAttribute('aria-valuenow',v);knob.style.left=v+'%';
+    const kb=knob.querySelector('.slider-bubble');if(kb)kb.textContent=v;
     const fill=box.querySelector('.fill'),lo=+knobs[0].getAttribute('aria-valuenow'),hi=+knobs[1].getAttribute('aria-valuenow');
     fill.style.left=lo+'%';fill.style.width=(hi-lo)+'%';
     box.nextElementSibling.nextElementSibling.textContent='双滑杆范围：'+lo+' – '+hi+'（带刻度）';
@@ -1219,11 +1218,15 @@ document.querySelectorAll('[data-range2]').forEach(box=>{
   const knobs=[...box.querySelectorAll('[data-range-knob]')];
   const fill=box.querySelector('.fill');
   const help=box.parentElement.querySelector('.form-help');
+  /* 双滑杆拖动气泡：每旋钮上方小标签，拖动/键盘聚焦时显示当前数字 */
+  knobs.forEach(k=>{const b=document.createElement('span');b.className='slider-bubble';
+    b.setAttribute('aria-hidden','true');b.textContent=k.getAttribute('aria-valuenow');k.appendChild(b);});
   const set=(idx,v)=>{
     const other=+knobs[1-idx].getAttribute('aria-valuenow');
     v=Math.round(idx===0?Math.min(v,other-5):Math.max(v,other+5));
     v=Math.min(100,Math.max(0,v));
     knobs[idx].setAttribute('aria-valuenow',v);knobs[idx].style.left=v+'%';
+    const bub=knobs[idx].querySelector('.slider-bubble');if(bub)bub.textContent=v;
     const lo=+knobs[0].getAttribute('aria-valuenow'),hi=+knobs[1].getAttribute('aria-valuenow');
     fill.style.left=lo+'%';fill.style.width=(hi-lo)+'%';
     if(help)help.textContent='双滑杆范围：'+lo+' – '+hi+'（带刻度）';
@@ -1236,10 +1239,10 @@ document.querySelectorAll('[data-range2]').forEach(box=>{
     let idx=knobEl?knobs.indexOf(knobEl)
       :(Math.abs(val(e.clientX)-+knobs[0].getAttribute('aria-valuenow'))
         <=Math.abs(val(e.clientX)-+knobs[1].getAttribute('aria-valuenow'))?0:1);
-    e.preventDefault();knobs[idx].focus({preventScroll:true});set(idx,val(e.clientX));
+    e.preventDefault();knobs[idx].focus({preventScroll:true});knobs[idx].classList.add('dragging');set(idx,val(e.clientX));
     try{box.setPointerCapture(e.pointerId);}catch(_){}
     const move=ev=>set(idx,val(ev.clientX));
-    const end=()=>{box.removeEventListener('pointermove',move);
+    const end=()=>{knobs[idx].classList.remove('dragging');box.removeEventListener('pointermove',move);
       box.removeEventListener('pointerup',end);box.removeEventListener('pointercancel',end);};
     box.addEventListener('pointermove',move);
     box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
