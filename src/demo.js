@@ -1,4 +1,6 @@
-/* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。 */
+/* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。
+   核心已包 IIFE，演示也只经 SeeUI 出口取函数/图标注册表，不吃全局。 */
+const {iconSVG,fieldHTML,selectHTML,labeledHTML,icons:ICONS}=window.SeeUI;
 /* 演示区：每种类型只摆一行，尺寸由顶部全局变量统一控制，不再小/中/大各摆一份 */
 function buildMainGrids(){
   const size='large';
@@ -180,7 +182,9 @@ document.addEventListener('click', e=>{
   const on=b.classList.toggle('on');
   b.setAttribute('aria-pressed', on);
   b.setAttribute('aria-label', on?'已锁定，点击解锁':'未锁定，点击锁定');
-  b.innerHTML=iconSVG(on?'lock':'unlock');
+  b.innerHTML=iconSVG(on?'lock':'unlock',{weight:400});
+  const field=b.closest('.labeled')?.querySelector('.field');
+  if(field) setFieldLocked(field,on);
 });
 
 /* 选择框演示区：每种类型一行，尺寸随顶部全局变量 */
@@ -206,6 +210,11 @@ document.addEventListener('click', e=>{
       +'<button type="button" class="switch on" data-size="'+size+'" role="switch" aria-checked="true" aria-label="开"></button>'
       +'<button type="button" class="switch on" data-size="'+size+'" role="switch" aria-checked="true" aria-label="禁用" disabled></button></div>';
   }
+  function segRadioHTML(size){
+    return '<div class="seg" data-size="'+size+'" role="radiogroup" aria-label="分段单选">'
+      +'<label class="on"><input type="radio" name="seg-radio-demo" checked>电子媒介</label>'
+      +'<label><input type="radio" name="seg-radio-demo">印刷媒介</label></div>';
+  }
   function segHTML(size,disabled){
     return '<div class="seg'+(disabled?' disabled':'')+'" data-size="'+size+'" role="group" aria-label="分段选择">'
       +'<button type="button" class="on" aria-pressed="true"'+(disabled?' disabled':'')+'>左</button>'
@@ -229,6 +238,7 @@ document.addEventListener('click', e=>{
       +row('开关',switchRow(size))
       +row('分段选择',segHTML(size,false))
       +row('分段状态',segHTML(size,true))
+      +row('分段单选',segRadioHTML(size))
       +row('勾选组','<div class="choice-row" role="group" aria-label="勾选组">'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox" checked>选项一</label>'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox">选项二</label>'
@@ -246,8 +256,8 @@ document.addEventListener('click', e=>{
 /* 常用类型（输入框区内） */
 (function(){
  const g=document.getElementById('grid-common'); if(!g) return;
- const eye=iconSVG('eye');
- const search=iconSVG('search');
+ const eye=iconSVG('eye',{weight:400});
+ const search=iconSVG('search',{weight:400});
  const rows=[
   ['基础文本','<div class="field" data-size="SIZE"><input value="普通文本" aria-label="基础文本"></div>'],
   ['搜索','<div class="field" data-size="SIZE"><span class="drag" style="cursor:default">'+search+'</span><input placeholder="搜索…"></div>'],
@@ -268,15 +278,16 @@ document.addEventListener('click', e=>{
  /* 密码显隐由核心 SeeUI.init 绑定（图标 eye/eye-off 同步切换），演示不再重复绑 */
  document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(b.previousElementSibling.value);ok=true;}catch(e){}b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制',1200);});
  document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});
+ document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('change',e=>{const l=e.target.closest('label');if(!l)return;seg.querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));}));
  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});}));
  /* 颜色选择器由核心 SeeUI.init 绑定（Figma 式面板），演示不再重复绑 */
 })();
 
 /* 按钮整套：每种类型一行，尺寸随顶部全局变量 */
 (function(){
- const plus=iconSVG('plus');
- const trash=iconSVG('trash');
- const chev=ICON_CHEV.replace('<svg','<svg class="chev-ic"');
+ const plus=iconSVG('plus',{weight:500});
+ const trash=iconSVG('trash',{weight:500});
+ const chev=iconSVG('chevron-down-narrow',{weight:500,class:'chev-ic'});
  function build(){
   const B=(cls,size,label,extra='')=>'<button type="button" class="btn '+cls+'" data-size="'+size+'" '+extra+'>'+label+'</button>';
   let out='';
@@ -298,6 +309,7 @@ document.addEventListener('click', e=>{
    +B('secondary',size,'不可用','disabled')+B('outline',size,'不可用','disabled')
    +B('text',size,'不可用','disabled')+B('danger',size,'不可用','disabled')
    +B('icon-only secondary',size,plus,'disabled aria-label="添加"')
+   +B('icon-only secondary on',size,plus,'aria-pressed="true" aria-label="已展开" title="已展开（开关态）"')
    +'</div>';
   out+='<div class="rowlab">加载中</div><div class="btn-row">'
    +B('primary loading',size,'<span class="spinner" aria-hidden="true"></span>保存中…','aria-busy="true" aria-disabled="true" tabindex="-1"')
@@ -348,7 +360,7 @@ document.addEventListener('click', e=>{
      pg.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===pg));return;}
    const star=e.target.closest('.rate button');
    if(star){const bs=[...star.parentElement.children];const i=bs.indexOf(star);
-     bs.forEach((b,j)=>{b.classList.toggle('on',j<=i);b.setAttribute('aria-checked',j===i?'true':'false');});return;}
+     bs.forEach((b,j)=>{b.classList.toggle('on',j<=i);b.setAttribute('aria-checked',j===i?'true':'false');b.innerHTML=iconSVG('star',{size:20,weight:400,style:j<=i?'filled':'outline'});});return;}
    const tagX=e.target.closest('.tag button');
    if(tagX){tagX.closest('.tag').remove();return;}
    const alertX=e.target.closest('.alert .x');
@@ -369,9 +381,9 @@ document.addEventListener('click', e=>{
    if(e.target.closest('[data-open-drawer]')){openDlg(drawer,'[data-close-drawer]');return;}
    if(e.target.closest('[data-close-drawer]')){closeDlg(drawer);return;}
    const ok=e.target.closest('[data-toast]');
-   if(ok){toast('✓ '+ok.dataset.toast,'ok');return;}
+   if(ok){toast(ok.dataset.toast,'ok');return;}
    const err=e.target.closest('[data-toast-err]');
-   if(err){toast('✕ '+err.dataset.toastErr,'err2');return;}
+   if(err){toast(err.dataset.toastErr,'err2');return;}
  });
  document.addEventListener('keydown',e=>{
    const wrap=modal.classList.contains('open')?modal:drawer.classList.contains('open')?drawer:null;
@@ -420,9 +432,9 @@ document.addEventListener('click', e=>{
    root.querySelector('[data-page-info]').textContent=
      '共 '+matched.length+' 条 · 第 '+page+' / '+pages+' 页';
    const pager=root.querySelector('[data-pager]');
-   pager.innerHTML='<button type="button" data-page-btn="prev" '+(page<=1?'disabled':'')+' aria-label="上一页">‹</button>'
+   pager.innerHTML='<button type="button" data-page-btn="prev" '+(page<=1?'disabled':'')+' aria-label="上一页">'+iconSVG('chevron-left',{size:16,weight:400})+'</button>'
      +Array.from({length:pages},(_,i)=>'<button type="button" data-page-btn="'+(i+1)+'" class="'+(i+1===page?'on':'')+'">'+(i+1)+'</button>').join('')
-     +'<button type="button" data-page-btn="next" '+(page>=pages?'disabled':'')+' aria-label="下一页">›</button>';
+     +'<button type="button" data-page-btn="next" '+(page>=pages?'disabled':'')+' aria-label="下一页">'+iconSVG('chevron-right',{size:16,weight:400})+'</button>';
    updateSelection(root);
    const total=mainRows(root).reduce((sum,r)=>sum+(+r.querySelector('[data-sort-val]').dataset.sortVal||0),0);
    root.querySelector('[data-total]').textContent=total.toLocaleString('zh-CN');
@@ -459,9 +471,9 @@ document.addEventListener('click', e=>{
    const cur=th.getAttribute('aria-sort');
    const next=cur==='ascending'?'descending':cur==='descending'?'none':'ascending';
    root.querySelectorAll('th.sortable').forEach(h=>{
-     h.setAttribute('aria-sort','none');h.querySelector('.sort-ic').textContent='↕';});
+     h.setAttribute('aria-sort','none');h.querySelector('.sort-ic').innerHTML=iconSVG('sort',{size:16,weight:500});});
    th.setAttribute('aria-sort',next);
-   th.querySelector('.sort-ic').textContent=next==='ascending'?'↑':next==='descending'?'↓':'↕';
+   th.querySelector('.sort-ic').innerHTML=iconSVG(next==='ascending'?'arrow-up':next==='descending'?'arrow-down':'sort',{size:16,weight:500});
    if(next==='none'){const tb=root.querySelector('tbody');
      mainRows(root).sort((a,b)=>a.dataset.orig-b.dataset.orig)
        .forEach(r=>{tb.appendChild(r);const d=detailOf(r);if(d)tb.appendChild(d);});
@@ -499,12 +511,12 @@ document.addEventListener('click', e=>{
        const tr=document.createElement('tr');
        tr.dataset.row='';tr.dataset.orig=1000+n;tr.dataset.status='待处理';tr.dataset.name='新区域'+n;
        tr.innerHTML='<td><input type="checkbox" class="tbl-check row-check" aria-label="选择新区域'+n+'"></td>'
-        +'<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false">›</button></td>'
+        +'<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false">'+iconSVG('chevron-right',{size:16,weight:400})+'</button></td>'
         +'<td><div class="cell-main"><span class="avatar sm">新</span><span>新区域'+n+'<div class="cell-sub">刚新增</div></span></div></td>'
         +'<td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>'
         +'<td class="num" data-sort-val="100">100</td>'
         +'<td><span class="mini-progress"><i style="width:10%"></i></span>10%</td>'
-        +'<td class="num trend-up">↑ +0.0%</td><td class="editable" title="双击编辑备注">新备注</td>'
+        +'<td class="num trend-up">'+iconSVG('arrow-up',{size:16,weight:500})+' +0.0%</td><td class="editable" title="双击编辑备注">新备注</td>'
         +'<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td>';
        const det=document.createElement('tr');det.className='tbl-detail';det.hidden=true;
        det.innerHTML='<td colspan="9">新区域'+n+'详情。</td>';
@@ -613,12 +625,12 @@ document.addEventListener('click', e=>{
  }
  document.addEventListener('click',e=>{
    const toastBtn=e.target.closest('[data-adv-toast]');
-   if(toastBtn){const t=document.createElement('div');t.className='toast ok';t.textContent='✓ '+toastBtn.dataset.advToast;
+   if(toastBtn){const t=document.createElement('div');t.className='toast ok';t.textContent=toastBtn.dataset.advToast;
      const host=document.getElementById('lib-toasts');if(host){host.appendChild(t);setTimeout(()=>t.remove(),2600);}return;}
    const cas=e.target.closest('[data-cas]');
    if(cas){const root=cas.closest('[data-cascader]');
      cas.closest('ul').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===cas));
-     const path=[...root.querySelectorAll('ul')].map(ul=>{const on=ul.querySelector('button.on');return on?on.textContent.replace('›','').trim():'';}).filter(Boolean);
+     const path=[...root.querySelectorAll('ul')].map(ul=>{const on=ul.querySelector('button.on');return on?on.textContent.trim():'';}).filter(Boolean);
      root.parentElement.querySelector('[data-cas-path]').textContent='已选：'+path.join(' / ');return;}
    const move=e.target.closest('[data-move]');
    if(move){const root=move.closest('[data-transfer]');
@@ -680,7 +692,7 @@ document.addEventListener('click', e=>{
      e.preventDefault();const v=tagIn.value.trim();if(!v)return;
      const tag=document.createElement('span');tag.className='tag';
      tag.textContent=v;
-     const x=document.createElement('button');x.type='button';x.textContent='×';
+     const x=document.createElement('button');x.type='button';x.innerHTML=iconSVG('close',{size:16,weight:400});
      x.setAttribute('aria-label','移除'+v);tag.appendChild(x);
      tagIn.before(tag);tagIn.value='';return;}
  });
@@ -714,19 +726,19 @@ document.addEventListener('click', e=>{
    document.querySelectorAll('[data-icon-usage]').forEach(host=>{
      host.innerHTML='<div class="field" data-size="large">'
        +'<span class="drag" style="cursor:default" aria-hidden="true">'
-       +iconSVG('search',{size:24})+'</span>'
+       +iconSVG('search',{size:24,weight:400})+'</span>'
        +'<input value="搜索关键词" readonly tabindex="-1" aria-label="图标用法样板">'
        +'<span class="icon-btn" style="cursor:default" aria-hidden="true">'
-       +iconSVG('close',{size:24})+'</span></div>'
+       +iconSVG('close',{size:24,weight:400})+'</span></div>'
      +'<div class="lib-row">'
      +'<button type="button" class="btn outline" data-size="large">'
      +iconSVG('plus',{size:24,weight:500})+'新建</button>'
      +'<button type="button" class="btn primary" data-size="large">'
      +iconSVG('check',{size:24,weight:500})+'保存</button>'
      +'<button type="button" class="btn icon-only secondary" data-size="large" aria-label="已收藏" title="已收藏（实心）">'
-     +iconSVG('star',{size:24,style:'filled'})+'</button>'
+     +iconSVG('star',{size:24,style:'filled',weight:500})+'</button>'
      +'<span style="font-size:13px;color:var(--see-muted)">文字同基线 '
-     +iconSVG('info',{size:16})+' 说明</span></div>';
+     +iconSVG('info',{size:16,weight:400})+' 说明</span></div>';
    });
 
    const weightsHost=document.querySelector('[data-icon-weights]');
@@ -816,7 +828,7 @@ document.addEventListener('click', e=>{
  })();
  document.addEventListener('click',e=>{
    const fl=e.target.closest('[data-float]');
-   if(fl){const a=fl.parentElement.querySelector('[data-float-actions]');const open=a.classList.toggle('open');fl.setAttribute('aria-expanded',open);fl.textContent=open?'✕':'＋';return;}
+   if(fl){const a=fl.parentElement.querySelector('[data-float-actions]');const open=a.classList.toggle('open');fl.setAttribute('aria-expanded',open);fl.innerHTML=iconSVG(open?'close':'plus',{size:20,weight:500});return;}
    const dd=e.target.closest('[data-dropdown]');
    document.querySelectorAll('.dd-menu.open').forEach(m=>{if(!dd||m!==dd.nextElementSibling){m.classList.remove('open');const b=m.previousElementSibling;if(b)b.setAttribute('aria-expanded','false');}});
    if(dd){const m=dd.nextElementSibling;const open=m.classList.toggle('open');dd.setAttribute('aria-expanded',open);return;}
@@ -824,7 +836,7 @@ document.addEventListener('click', e=>{
    if(ts){const panel=ts.parentElement.querySelector('[data-tree-panel]');panel.hidden=!panel.hidden;ts.setAttribute('aria-expanded',!panel.hidden);return;}
    const pick=e.target.closest('[data-tree-pick]');
    if(pick){const item=pick.closest('.lib-item');item.querySelectorAll('[data-tree-pick]').forEach(x=>{x.classList.toggle('on',x===pick);x.setAttribute('aria-pressed',x===pick?'true':'false');});
-     item.querySelector('[data-treeselect]').textContent=pick.textContent+' ▾';item.querySelector('[data-tree-panel]').hidden=true;return;}
+     item.querySelector('[data-treeselect]').innerHTML=pick.textContent+' '+iconSVG('chevron-down-narrow',{weight:400});item.querySelector('[data-tree-panel]').hidden=true;return;}
    const tn=e.target.closest('[data-tour-next]');
    if(tn){const box=tn.closest('.tour-box');const step=+(box.dataset.step||1);
      if(step>=3){box.querySelector('.tour-pop').hidden=true;box.dataset.step=0;return;}
@@ -865,7 +877,7 @@ document.addEventListener('click', e=>{
  });
  document.addEventListener('click',e=>{
    const like=e.target.closest('[data-like]');
-   if(like){like.textContent='♥ 已赞 13';like.style.color='var(--see-danger)';return;}
+   if(like){like.innerHTML=iconSVG('heart',{size:16,style:'filled',weight:400})+' 已赞 13';like.style.color='var(--see-danger)';return;}
    const add=e.target.closest('[data-dyn-add]');
    if(add){const row=document.createElement('div');row.className='dyn-row';
      row.innerHTML='<input class="adv-input" placeholder="新的一项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button>';
@@ -891,7 +903,7 @@ document.addEventListener('click', e=>{
    const tg=e.target.closest('[data-toggle-group] button');
    if(tg){tg.parentElement.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===tg);b.setAttribute('aria-pressed',b===tg);});return;}
    const pp=e.target.closest('[data-people] button');
-   if(pp){const on=pp.classList.toggle('on');pp.setAttribute('aria-pressed',on?'true':'false');return;}
+   if(pp){const on=pp.classList.toggle('on');pp.setAttribute('aria-pressed',on?'true':'false');const nm=pp.dataset.name||pp.textContent.trim();pp.dataset.name=nm;pp.innerHTML=nm+(on?' '+iconSVG('check',{size:16,weight:700}):'');return;}
    const tile=e.target.closest('[data-tiles] .tile');
    if(tile){tile.parentElement.querySelectorAll('.tile').forEach(t=>{t.classList.toggle('on',t===tile);t.setAttribute('aria-pressed',t===tile?'true':'false');});return;}
    if(!e.target.closest('[data-context]'))
@@ -952,7 +964,7 @@ document.addEventListener('click', e=>{
  CATS.forEach(([cat,en,slug,items])=>{
    total+=items.length;
    const sideCat=document.createElement('div');sideCat.className='side-cat';
-   sideCat.innerHTML='<a href="#'+slug+'"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">▾</button>';sideGroups.appendChild(sideCat);
+   sideCat.innerHTML='<a href="#'+slug+'"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">'+iconSVG('chevron-down-narrow',{weight:400})+'</button>';sideGroups.appendChild(sideCat);
    const section=document.createElement('section');section.className='overview-cat';section.dataset.cat=cat;
    section.innerHTML='<h2><a href="#'+slug+'">'+cat+'</a><span>'+new Set(items.map(i=>i[1])).size+'</span></h2>';
    const grid=document.createElement('div');grid.className='overview-grid';
@@ -976,7 +988,7 @@ document.addEventListener('click', e=>{
  sideGroups.querySelectorAll('.side-toggle').forEach(btn=>btn.addEventListener('click',()=>{
    const cat=btn.closest('.side-cat').querySelector('b').textContent;
    const open=btn.getAttribute('aria-expanded')!=='true';
-   btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'▾':'▸';
+   btn.setAttribute('aria-expanded',open?'true':'false');btn.innerHTML=iconSVG(open?'chevron-down-narrow':'chevron-right',{size:16,weight:400});
    sideItems.forEach(b=>{if(b.dataset.cat===cat)b.hidden=!open;});
  }));
  document.querySelector('[data-side-overview]').addEventListener('click',()=>setActiveSide(null));
@@ -1251,7 +1263,7 @@ document.querySelectorAll('[data-range2]').forEach(box=>{
 document.addEventListener('click',e=>{
   const up=e.target.closest('.upload');
   if(up){const host=document.getElementById('lib-toasts');
-    if(host){const t=document.createElement('div');t.className='toast ok';t.textContent='✓ 上传入口（演示，未真选文件）';
+    if(host){const t=document.createElement('div');t.className='toast ok';t.textContent='上传入口（演示，未真选文件）';
       host.appendChild(t);setTimeout(()=>t.remove(),2600);}return;}
   const cmd=e.target.closest('[data-cmdk-list] .item');
   if(cmd){cmd.parentElement.querySelectorAll('.item').forEach(x=>x.classList.toggle('on',x===cmd));return;}

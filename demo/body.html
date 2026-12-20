@@ -135,13 +135,13 @@
   <tbody data-icon-weights></tbody>
  </table>
  <p class="icon-usage-note">字重只管线框描边；实心没有描边、不分字重。判断标准是与旁边同字重汉字「十」的笔画同粗，不再加粗（Regular 约 0.07em，其余按「十」字重比例缩放）：正文 Regular 用 400，按钮 Medium 用 500，标题 Bold 用 700，900 只给极强调或大标题旁。同一组、同一行不混字重。</p>
- <p class="icon-usage-note">窄字形：下拉箭头宽 10 / 12 / 16（约 0.6em），步进箭头宽 12 / 14 / 16、每个半高；高和基线与方 em 一致，间距从窄字宽边缘量。</p>
+ <p class="icon-usage-note">窄字形：下拉箭头宽 10 / 12 / 12（大号封顶中号，高 16 / 20 / 20），步进箭头宽 12 / 14 / 16、每个半高；高和基线与方 em 一致，间距从窄字宽边缘量。</p>
  <div class="icon-usage">
   <div class="icon-usage-card"><h3>用法（随顶部样式切换）</h3><div class="icon-usage-rows" data-icon-usage></div>
    <p class="icon-usage-note">图标尺寸和间距不随样式变；默认次要灰，拖动或操作时图标/外框变蓝。样式只改组件，页面框架固定。</p></div>
  </div>
  <div class="icon-toolbar">
-  <label class="icon-search"><span data-see-icon="search" data-icon-size="16"></span>
+  <label class="icon-search"><span data-see-icon="search" data-icon-size="16" data-icon-weight="400"></span>
    <input id="icon-search" type="search" placeholder="搜索图标：中文、英文或用途，如 删除 / trash / 日历" aria-label="搜索图标" autocomplete="off"></label>
   <span class="icon-tool-lab">风格</span>
   <span class="seg" data-icon-style-switch role="group" aria-label="图标风格">
@@ -269,88 +269,88 @@
   <div class="tbl-wrap"><table class="tbl" data-size="medium" data-table>
    <thead><tr>
     <th><input type="checkbox" class="tbl-check" data-check-all aria-label="全选本页"></th><th aria-label="展开"></th>
-    <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">名称<span class="sort-ic">↕</span></th>
+    <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">名称<span class="sort-ic"><span data-see-icon="sort" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></span></th>
     <th data-col="status">状态</th>
-    <th class="num sortable" tabindex="0" data-sort="value" aria-sort="none">数值<span class="sort-ic">↕</span></th>
+    <th class="num sortable" tabindex="0" data-sort="value" aria-sort="none">数值<span class="sort-ic"><span data-see-icon="sort" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></span></th>
     <th>进度</th><th class="num">环比</th><th>备注（双击编辑）</th><th>操作</th>
    </tr></thead><tbody><tr data-row data-status="正常" data-name="华东一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">东</span><span>华东一区<div class="cell-sub">区域 #01</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="1280">1,280</td>
 <td><span class="mini-progress"><i style="width:72%"></i></span>72%</td>
-<td class="num trend-up">↑ +8.2%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +8.2%</td>
 <td class="editable" title="双击编辑备注">备注1</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华东一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="华东二区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东二区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东二区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东二区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">东</span><span>华东二区<div class="cell-sub">区域 #02</div></span></div></td>
 <td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
 <td class="num" data-sort-val="640">640</td>
 <td><span class="mini-progress"><i style="width:45%"></i></span>45%</td>
-<td class="num trend-down">↓ -2.1%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -2.1%</td>
 <td class="editable" title="双击编辑备注">备注2</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华东二区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华南一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华南一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华南一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华南一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">南</span><span>华南一区<div class="cell-sub">区域 #03</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="980">980</td>
 <td><span class="mini-progress"><i style="width:63%"></i></span>63%</td>
-<td class="num trend-up">↑ +5.6%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +5.6%</td>
 <td class="editable" title="双击编辑备注">备注3</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="异常" data-name="华北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>华北一区<div class="cell-sub">区域 #04</div></span></div></td>
 <td data-col="status"><span class="badge red"><span class="dot"></span>异常</span></td>
 <td class="num" data-sort-val="320">320</td>
 <td><span class="mini-progress"><i style="width:28%"></i></span>28%</td>
-<td class="num trend-down">↓ -9.4%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -9.4%</td>
 <td class="editable" title="双击编辑备注">备注4</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="西南一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择西南一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西南一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西南一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">南</span><span>西南一区<div class="cell-sub">区域 #05</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="760">760</td>
 <td><span class="mini-progress"><i style="width:58%"></i></span>58%</td>
-<td class="num trend-up">↑ +3.3%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +3.3%</td>
 <td class="editable" title="双击编辑备注">备注5</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">西南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="西北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择西北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>西北一区<div class="cell-sub">区域 #06</div></span></div></td>
 <td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
 <td class="num" data-sort-val="410">410</td>
 <td><span class="mini-progress"><i style="width:39%"></i></span>39%</td>
-<td class="num trend-up">↑ +1.2%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +1.2%</td>
 <td class="editable" title="双击编辑备注">备注6</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">西北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="东北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择东北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开东北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开东北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>东北一区<div class="cell-sub">区域 #07</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="540">540</td>
 <td><span class="mini-progress"><i style="width:51%"></i></span>51%</td>
-<td class="num trend-down">↓ -0.8%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -0.8%</td>
 <td class="editable" title="双击编辑备注">备注7</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">东北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华中一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华中一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华中一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华中一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">中</span><span>华中一区<div class="cell-sub">区域 #08</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="890">890</td>
 <td><span class="mini-progress"><i style="width:67%"></i></span>67%</td>
-<td class="num trend-up">↑ +6.9%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +6.9%</td>
 <td class="editable" title="双击编辑备注">备注8</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华中一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr></tbody>
@@ -359,11 +359,11 @@
   <div class="tbl-foot"><span data-page-info>共 8 条</span><span class="sp" style="flex:1"></span>
    <label>每页 <select class="tbl-select" data-page-size aria-label="每页条数"><option value="4" selected>4</option><option value="8">8</option><option value="20">20</option></select> 条</label>
    <span class="pager" data-size="small" data-pager></span></div>
-  <p class="tbl-note">点表头排序（升→降→取消）；搜索与状态筛选叠加；勾选出现批量条（全选含半选）；› 展开详情；备注双击或点“编辑”改名，回车保存、Esc 取消。</p>
+  <p class="tbl-note">点表头排序（升→降→取消）；搜索与状态筛选叠加；勾选出现批量条（全选含半选）；点展开图标看详情；备注双击或点“编辑”改名，回车保存、Esc 取消。</p>
  </div></div>
 
 <div class="lib-item"><p class="lib-lab">空状态 Empty（无数据 / 筛选无结果）</p>
- <div class="tbl-wrap tbl-state"><div class="empty"><div class="ic">◇</div>暂无数据<br>
+ <div class="tbl-wrap tbl-state"><div class="empty"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<br>
  <span style="font-size:12px">当前筛选条件下没有结果</span>
  <div style="margin-top:10px"><button type="button" class="btn outline" data-size="small" data-state-action="已清除筛选">清除筛选</button></div></div></div></div>
 
@@ -410,7 +410,7 @@
 <div class="lib-item"><p class="lib-lab">树形表格 Tree Table</p>
  <div class="tbl-wrap"><table class="tbl" data-size="medium"><thead><tr><th>节点</th><th class="num">数量</th></tr></thead>
  <tbody>
-  <tr><td><button type="button" class="icon-act expand-btn open" data-tree-toggle aria-expanded="true">›</button><b>全部</b></td><td class="num">1,280</td></tr>
+  <tr><td><button type="button" class="icon-act expand-btn open" data-tree-toggle aria-expanded="true"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><b>全部</b></td><td class="num">1,280</td></tr>
   <tr data-tree-child><td><span class="tree-indent"></span>子项一</td><td class="num">760</td></tr>
   <tr data-tree-child><td><span class="tree-indent"></span>子项二</td><td class="num">520</td></tr>
   <tr><td><span class="tree-indent"></span><span class="tree-indent"></span>叶子节点</td><td class="num">128</td></tr>
@@ -423,9 +423,9 @@
 <template id="chart-template">
 <div class="lib-item wide"><p class="lib-lab">指标卡 + 迷你趋势 Sparkline</p>
  <div class="kpi-row">
-  <div class="kpi"><div class="lab">总访问</div><div class="val">12,480</div><div class="delta-up">↑ 8.2% 较昨日</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-  <div class="kpi"><div class="lab">转化率</div><div class="val">4.6%</div><div class="delta-up">↑ 0.4pt</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-  <div class="kpi"><div class="lab">跳出率</div><div class="val">31%</div><div class="delta-down">↑ 2.1% 变差</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">总访问</div><div class="val">12,480</div><div class="delta-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 8.2% 较昨日</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">转化率</div><div class="val">4.6%</div><div class="delta-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 0.4pt</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">跳出率</div><div class="val">31%</div><div class="delta-down"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 2.1% 变差</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
  </div></div>
 
 <div class="lib-item wide"><div class="chart-card" data-chart>
@@ -511,7 +511,7 @@
 
 <div class="lib-item"><div class="chart-card">
  <div class="chart-head"><h3>图表空状态 Empty</h3></div>
- <div class="chart-state"><div class="ic">◇</div>暂无数据<br><span style="font-size:12px">换个时间范围试试</span></div>
+ <div class="chart-state"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<br><span style="font-size:12px">换个时间范围试试</span></div>
 </div></div>
 
 <div class="lib-item"><div class="chart-card" aria-busy="true">
@@ -531,20 +531,20 @@
  <div class="adv-card typo"><h1>一级标题</h1><h2>二级标题</h2><p>正文段落，<mark>标记文字</mark>、<s>删除线</s>、<u>下划线</u>、<code>code</code>。</p><p class="small">辅助小字 · 12px · 次要颜色</p></div></div>
 <div class="lib-item"><p class="lib-lab">图标 Icon（SEE SVG 系统 · 16/20/24 三档）</p>
  <div class="adv-card"><div class="lib-row" style="color:var(--see-muted)">
-  <span data-see-icon="home" data-icon-size="20"></span><span data-see-icon="search" data-icon-size="20"></span>
-  <span data-see-icon="edit" data-icon-size="20"></span><span data-see-icon="trash" data-icon-size="20"></span>
-  <span data-see-icon="settings" data-icon-size="20"></span><span data-see-icon="star" data-icon-size="20"></span>
+  <span data-see-icon="home" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="search" data-icon-size="20" data-icon-weight="400"></span>
+  <span data-see-icon="edit" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="trash" data-icon-size="20" data-icon-weight="400"></span>
+  <span data-see-icon="settings" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="star" data-icon-size="20" data-icon-weight="400"></span>
  </div><p class="tbl-note" style="margin:10px 0">完整目录、尺寸、描边和间距规则已独立成区。</p>
  <a class="btn outline" data-size="medium" href="#icons">查看图标系统</a></div></div>
 <div class="lib-item"><p class="lib-lab">悬浮按钮 FloatButton / SpeedDial（点开子操作）</p>
- <div class="float-demo"><div class="float-actions" data-float-actions><button type="button" aria-label="新增">＋</button><button type="button" aria-label="编辑">✎</button><button type="button" aria-label="分享">↗</button></div><button type="button" class="float-btn" data-float aria-label="展开悬浮操作" aria-expanded="false">＋</button></div></div>
+ <div class="float-demo"><div class="float-actions" data-float-actions><button type="button" aria-label="新增"><span data-see-icon="plus" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" aria-label="编辑"><span data-see-icon="edit" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" aria-label="分享"><span data-see-icon="share" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button></div><button type="button" class="float-btn" data-float aria-label="展开悬浮操作" aria-expanded="false"><span data-see-icon="plus" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button></div></div>
 <div class="lib-item wide"><p class="lib-lab">评论 Comment / 动态项 ActivityItem（Arco · Fluent）</p>
  <div class="adv-card"><div class="comment"><span class="avatar">乐</span><div class="body"><div class="who">乐乐姐姐<span class="when">2 小时前</span></div><p>这一版输入框的拖动回位很好用，百分比局部改字也不丢 % 了。</p>
- <div class="acts"><button type="button" data-like>♥ 赞 12</button><button type="button">回复</button><button type="button">分享</button></div></div></div>
+ <div class="acts"><button type="button" data-like><span data-see-icon="heart" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span> 赞 12</button><button type="button">回复</button><button type="button">分享</button></div></div></div>
  <div class="comment reply"><span class="avatar sm grey">回</span><div class="body"><div class="who">回复者<span class="when">1 小时前</span></div><p>同感，目录搜索也方便。</p></div></div></div></div>
 <div class="lib-item wide"><p class="lib-lab">页头 PageHeader（Element：返回 / 标题 / 操作）</p>
  <div class="page-head"><div class="crumb" style="margin-bottom:8px"><a href="#directory">组件</a><span class="sep">/</span><span class="cur">表格</span></div>
- <div class="row"><button type="button" class="btn text" data-size="medium">← 返回</button><h3>表格全状态</h3><span class="badge blue">已发布</span>
+ <div class="row"><button type="button" class="btn text" data-size="medium"><span data-see-icon="arrow-left" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 返回</button><h3>表格全状态</h3><span class="badge blue">已发布</span>
  <button type="button" class="btn outline" data-size="medium">导出</button><button type="button" class="btn solid" data-size="medium">新建</button></div>
  <p>页头把面包屑、标题、状态和主操作放在一起，详情页常用。</p></div></div>
 <div class="lib-item"><p class="lib-lab">复合按钮 CompoundButton / 行内加载 InlineLoading（Fluent · Carbon）</p>
@@ -590,7 +590,7 @@
   <nav class="top-nav" data-top-nav aria-label="顶部导航"><span class="logo">SEE</span><button type="button" class="on">首页</button><button type="button">组件</button><button type="button">文档</button><span class="sp"></span><span class="avatar sm">乐</span></nav>
   <div style="display:flex;gap:22px;align-items:flex-start">
    <nav class="anchor-nav" aria-label="锚点"><a href="#advanced" class="on">表单</a><a href="#advanced">日历</a><a href="#advanced">导航</a></nav>
-   <button type="button" class="backtop" data-backtop aria-label="回到顶部">↑</button>
+   <button type="button" class="backtop" data-backtop aria-label="回到顶部"><span data-see-icon="arrow-up" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button>
   </div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">面包屑 Breadcrumb / 分割线 Divider</p>
@@ -601,7 +601,7 @@
   <div style="font-size:13px">左 <span class="divider-v"></span> 右（竖分割线）</div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">下拉菜单 Dropdown（触发器 + 菜单）</p>
- <div class="dd-wrap"><button type="button" class="btn outline" data-size="medium" data-dropdown aria-haspopup="menu" aria-expanded="false">更多操作 ▾</button>
+ <div class="dd-wrap"><button type="button" class="btn outline" data-size="medium" data-dropdown aria-haspopup="menu" aria-expanded="false">更多操作 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></button>
  <div class="menu dd-menu" role="menu"><button type="button">编辑</button><button type="button">复制</button><div class="menu-sep"></div><button type="button" class="danger">删除</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">菜单 Menu</p>
  <div class="menu" role="menu">
@@ -613,10 +613,10 @@
   <button type="button" class="danger" role="menuitem">删除</button>
  </div></div>
 <div class="lib-item wide"><p class="lib-lab">分页 Pagination</p>
- <div class="pager" data-size="large"><button type="button" disabled>‹</button><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button">›</button></div></div>
+ <div class="pager" data-size="large"><button type="button" disabled><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div></div>
 <div class="lib-item wide"><p class="lib-lab">步骤条 Steps</p>
  <div class="steps">
-  <span class="step done"><span class="n">✓</span>已完成<span class="line"></span></span>
+  <span class="step done"><span class="n"><span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></span>已完成<span class="line"></span></span>
   <span class="step cur"><span class="n">2</span>进行中<span class="line"></span></span>
   <span class="step"><span class="n">3</span>待处理</span>
  </div></div>
@@ -626,23 +626,23 @@
  <div class="tab-pane">当前标签页内容。</div></div>
 <div class="lib-item"><p class="lib-lab">侧边导航 Sidebar</p>
  <nav class="side-nav" data-side-nav aria-label="侧边导航">
-  <button type="button" class="on">⌂ 概览</button><button type="button">▦ 组件<span class="badge blue cnt">12</span></button>
-  <button type="button">▤ 表格</button><button type="button">◔ 图表</button><button type="button">⚙ 设置</button>
+  <button type="button" class="on"><span data-see-icon="home" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 概览</button><button type="button"><span data-see-icon="grid" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 组件<span class="badge blue cnt">12</span></button>
+  <button type="button"><span data-see-icon="file" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 表格</button><button type="button"><span data-see-icon="chart" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 图表</button><button type="button"><span data-see-icon="settings" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 设置</button>
  </nav></div>
 <div class="lib-item"><p class="lib-lab">固钉 Affix（滚动时吸顶）</p>
- <div class="affix-demo"><div class="pin">📌 吸顶工具条（滚动此框试试）</div><p>内容一<br>内容二<br>内容三<br>内容四<br>内容五<br>内容六</p></div></div>
+ <div class="affix-demo"><div class="pin"><span data-see-icon="pin" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 吸顶工具条（滚动此框试试）</div><p>内容一<br>内容二<br>内容三<br>内容四<br>内容五<br>内容六</p></div></div>
 <div class="lib-item"><p class="lib-lab">应用栏 / 底部导航 AppBar · BottomNavigation</p>
- <div class="appbar"><span>☰</span><b style="flex:1">应用标题</b><span>⌕</span><span>⋮</span></div>
- <div class="bottom-nav" data-bottom-nav><button type="button" class="on"><b>⌂</b>首页</button><button type="button"><b>▦</b>组件</button><button type="button"><b>★</b>收藏</button><button type="button"><b>☺</b>我的</button></div></div>
+ <div class="appbar"><span><span data-see-icon="menu" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><b style="flex:1">应用标题</b><span><span data-see-icon="search" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span><span data-see-icon="more" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span></div>
+ <div class="bottom-nav" data-bottom-nav><button type="button" class="on"><b><span data-see-icon="home" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>首页</button><button type="button"><b><span data-see-icon="grid" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>组件</button><button type="button"><b><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>收藏</button><button type="button"><b><span data-see-icon="user" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>我的</button></div></div>
 <div class="lib-item wide"><p class="lib-lab">菜单栏 Menubar / 命令栏 CommandBar（Radix · Fluent · Carbon）</p>
  <div class="menubar" data-menubar><button type="button" class="on">文件</button><button type="button">编辑</button><button type="button">视图</button><button type="button">插入</button><button type="button">帮助</button></div>
- <div class="cmdbar"><button type="button" class="btn solid" data-size="small">＋ 新建</button><button type="button" class="btn outline" data-size="small">上传</button><button type="button" class="btn outline" data-size="small">分享</button><span style="flex:1"></span><button type="button" class="btn text" data-size="small">筛选 ▾</button><button type="button" class="btn text" data-size="small">⋯ 更多</button></div></div>
+ <div class="cmdbar"><button type="button" class="btn solid" data-size="small"><span data-see-icon="plus" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 新建</button><button type="button" class="btn outline" data-size="small">上传</button><button type="button" class="btn outline" data-size="small">分享</button><span style="flex:1"></span><button type="button" class="btn text" data-size="small">筛选 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" class="btn text" data-size="small"><span data-see-icon="more" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 更多</button></div></div>
 </template>
 <template id="tpl-inputs">
 <div class="lib-item wide"><p class="lib-lab">表单 Form（标签 / 必填 / 帮助 / 校验四态）</p>
  <div class="adv-card">
   <div class="form-row"><label for="form-name"><span class="req" aria-hidden="true">*</span>名称</label><div><input id="form-name" class="adv-input err" value="" placeholder="请输入名称" aria-invalid="true" aria-describedby="form-name-msg" required><div class="form-msg err" id="form-name-msg">名称不能为空</div></div></div>
-  <div class="form-row"><label for="form-email">邮箱</label><div><input id="form-email" class="adv-input ok" type="email" value="a@example.com" aria-describedby="form-email-msg"><div class="form-msg ok" id="form-email-msg">✓ 格式正确</div></div></div>
+  <div class="form-row"><label for="form-email">邮箱</label><div><input id="form-email" class="adv-input ok" type="email" value="a@example.com" aria-describedby="form-email-msg"><div class="form-msg ok" id="form-email-msg"><span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span> 格式正确</div></div></div>
   <div class="form-row"><label for="form-note">备注</label><div><input id="form-note" class="adv-input warn" value="接近上限" aria-describedby="form-note-msg"><div class="form-msg warn" id="form-note-msg">内容较长，请确认</div></div></div>
   <div class="form-row"><label for="form-disabled">禁用</label><div><input id="form-disabled" class="adv-input" value="不可编辑" disabled><div class="form-help">帮助文字：说明填写规则。</div></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" data-size="medium">取消</button><button type="button" class="btn primary" data-size="medium" data-adv-toast="已提交（演示）">提交</button></div>
@@ -655,8 +655,8 @@
   <button type="button">@乐乐姐姐<span class="meta">提及</span></button>
  </div></div></div>
 <div class="lib-item"><p class="lib-lab">标签输入 Tags Input（回车添加）</p>
- <div class="tag-input" data-tag-input><span class="tag">设计<button type="button" aria-label="移除">×</button></span><span class="tag">前端<button type="button" aria-label="移除">×</button></span><input placeholder="输入后回车" aria-label="添加标签"></div>
- <div class="form-help">点 × 移除；输入框内回车新增。</div></div>
+ <div class="tag-input" data-tag-input><span class="tag">设计<button type="button" aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">前端<button type="button" aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><input placeholder="输入后回车" aria-label="添加标签"></div>
+ <div class="form-help">点关闭图标移除；输入框内回车新增。</div></div>
 <div class="lib-item"><p class="lib-lab">验证码 OTP（自动跳格）</p>
  <div class="otp" data-otp><input maxlength="1" inputmode="numeric" aria-label="第1位"><input maxlength="1" inputmode="numeric" aria-label="第2位"><input maxlength="1" inputmode="numeric" aria-label="第3位"><input maxlength="1" inputmode="numeric" aria-label="第4位"><input maxlength="1" inputmode="numeric" aria-label="第5位"><input maxlength="1" inputmode="numeric" aria-label="第6位"></div>
  <div class="form-help">输入后自动跳下一格，退格回上一格。</div></div>
@@ -678,16 +678,19 @@
   <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
   <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
   <div class="addon"><input class="adv-input" placeholder="域名" aria-label="域名"><span class="post">.com</span></div>
+  <div class="addon" data-size="small"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="2560" min="1" aria-label="宽度（移入显示步进）"></div>
+  <div class="addon" data-size="small"><span class="pre"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1600" readonly aria-label="高度只读"></div>
+  <div class="addon select-only"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">动态输入 DynamicInput（Naive：增删行）</p>
  <div class="adv-card" data-dynamic><div class="dyn-row"><input class="adv-input" value="第一项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
  <div class="dyn-row"><input class="adv-input" value="第二项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
- <button type="button" class="btn dashed outline" data-size="medium" data-dyn-add style="width:100%">＋ 添加一项</button></div></div>
+ <button type="button" class="btn dashed outline" data-size="medium" data-dyn-add style="width:100%"><span data-see-icon="plus" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 添加一项</button></div></div>
 <div class="lib-item"><p class="lib-lab">可清除 / 搜索按钮 Clearable · Search</p>
  <div class="lib-col">
   <div class="field" data-size="large" data-clearable><input value="可一键清除的内容" aria-label="可清除输入框"><button type="button" class="icon-btn clear-btn" aria-label="清除内容"><span data-see-icon="close" aria-hidden="true"></span></button></div>
   <div class="field" data-size="large"><input placeholder="输入关键词" aria-label="带按钮搜索" data-search-action-input><button type="button" class="field-action" data-search-action>搜索</button></div>
-  <div class="form-help">有内容才显示清除 ×；搜索按钮与框同高、贴右缘。</div>
+  <div class="form-help">有内容才显示清除图标；搜索按钮与框同高、贴右缘。</div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">数字范围 / 金额格式化 Range · Amount</p>
  <div class="lib-col">
@@ -714,23 +717,23 @@
 <template id="tpl-entry">
 <div class="lib-item wide"><p class="lib-lab">级联选择 Cascader（点选逐级展开）</p>
  <div class="cascader" data-cascader>
-  <ul><li><button type="button" class="on" data-cas="0">华东<span>›</span></button></li><li><button type="button" data-cas="0">华北<span>›</span></button></li><li><button type="button" data-cas="0">华南<span>›</span></button></li></ul>
-  <ul><li><button type="button" class="on" data-cas="1">上海<span>›</span></button></li><li><button type="button" data-cas="1">江苏<span>›</span></button></li><li><button type="button" data-cas="1">浙江<span>›</span></button></li></ul>
+  <ul><li><button type="button" class="on" data-cas="0">华东<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="0">华北<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="0">华南<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li></ul>
+  <ul><li><button type="button" class="on" data-cas="1">上海<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="1">江苏<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="1">浙江<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li></ul>
   <ul><li><button type="button" data-cas="2">浦东新区</button></li><li><button type="button" class="on" data-cas="2">徐汇区</button></li><li><button type="button" data-cas="2">静安区</button></li></ul>
  </div><div class="form-help" data-cas-path>已选：华东 / 上海 / 徐汇区</div></div>
 <div class="lib-item"><p class="lib-lab">树选择 TreeSelect（下拉里选树节点）</p>
- <div class="adv-card"><button type="button" class="adv-input" data-treeselect aria-expanded="false" style="text-align:left;cursor:pointer">请选择部门 ▾</button>
+ <div class="adv-card"><button type="button" class="adv-input" data-treeselect aria-expanded="false" style="text-align:left;cursor:pointer">请选择部门 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
  <div class="tree" data-tree-panel hidden style="margin-top:8px"><ul><li><button type="button" class="tn on" data-tree-pick aria-pressed="true">总部</button><ul><li><button type="button" class="tn" data-tree-pick aria-pressed="false">设计部</button></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">开发部</button></li></ul></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">分公司</button></li></ul></div></div></div>
 <div class="lib-item wide"><p class="lib-lab">穿梭框 Transfer（勾选后移动）</p>
  <div class="transfer" data-transfer>
   <div class="box"><h4>待选</h4><div data-from>
    <label><input type="checkbox" class="tbl-check">选项一</label><label><input type="checkbox" class="tbl-check">选项二</label><label><input type="checkbox" class="tbl-check">选项三</label></div></div>
-  <div class="mid"><button type="button" class="btn outline" data-size="small" data-move="right" aria-label="右移">›</button><button type="button" class="btn outline" data-size="small" data-move="left" aria-label="左移">‹</button></div>
+  <div class="mid"><button type="button" class="btn outline" data-size="small" data-move="right" aria-label="右移"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><button type="button" class="btn outline" data-size="small" data-move="left" aria-label="左移"><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="box"><h4>已选</h4><div data-to><label><input type="checkbox" class="tbl-check">选项四</label></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">日历 Calendar / 日期范围</p>
  <div class="calendar" data-calendar>
-  <div class="cal-head"><button type="button" class="icon-act" aria-label="上月" data-cal-prev>‹</button><span data-cal-head>2026 年 12 月</span><button type="button" class="icon-act" aria-label="下月" data-cal-next>›</button></div>
+  <div class="cal-head"><button type="button" class="icon-act" aria-label="上月" data-cal-prev><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><span data-cal-head>2026 年 12 月</span><button type="button" class="icon-act" aria-label="下月" data-cal-next><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="cal-grid"><span class="dow">一</span><span class="dow">二</span><span class="dow">三</span><span class="dow">四</span><span class="dow">五</span><span class="dow">六</span><span class="dow">日</span></div>
   <div class="cal-grid" data-cal-days></div>
   <div class="form-help" data-cal-text>已选范围：12 月 10 日 – 16 日</div>
@@ -738,21 +741,21 @@
 <div class="lib-item"><p class="lib-lab">评分 Rate / 上传 Upload</p>
  <div class="lib-col">
   <div class="rate" role="radiogroup" aria-label="评分">
-   <button type="button" class="on" role="radio" aria-checked="false" aria-label="1 星">★</button><button type="button" class="on" role="radio" aria-checked="false" aria-label="2 星">★</button>
-   <button type="button" class="on" role="radio" aria-checked="true" aria-label="3 星">★</button><button type="button" role="radio" aria-checked="false" aria-label="4 星">★</button>
-   <button type="button" role="radio" aria-checked="false" aria-label="5 星">★</button>
+   <button type="button" class="on" role="radio" aria-checked="false" aria-label="1 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button><button type="button" class="on" role="radio" aria-checked="false" aria-label="2 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button>
+   <button type="button" class="on" role="radio" aria-checked="true" aria-label="3 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button><button type="button" role="radio" aria-checked="false" aria-label="4 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></button>
+   <button type="button" role="radio" aria-checked="false" aria-label="5 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></button>
   </div>
   <div class="upload" role="button" tabindex="0">点击或拖拽文件到这里上传</div>
  </div></div>
 <div class="lib-item wide"><p class="lib-lab">文件列表 Upload List（进度 / 失败重试 / 移除）</p>
  <div class="file-list" data-file-list>
-  <div class="file-item"><span>▤</span><span class="grow">报告.pdf<div class="progress sm" style="margin-top:5px"><i style="width:72%"></i></div></span><span class="meta">72%</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
-  <div class="file-item"><span>▦</span><span class="grow">数据.xlsx<div class="meta">上传完成 · 2.4 MB</div></span><span class="badge green">完成</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
-  <div class="file-item err2"><span>▧</span><span class="grow">图片.png<div class="meta" style="color:var(--see-chart-5)">上传失败</div></span><button type="button" class="btn text" data-size="small" data-adv-toast="重试中（演示）">重试</button><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
+  <div class="file-item"><span><span data-see-icon="file" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">报告.pdf<div class="progress sm" style="margin-top:5px"><i style="width:72%"></i></div></span><span class="meta">72%</span><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="file-item"><span><span data-see-icon="grid" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">数据.xlsx<div class="meta">上传完成 · 2.4 MB</div></span><span class="badge green">完成</span><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="file-item err2"><span><span data-see-icon="image" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">图片.png<div class="meta" style="color:var(--see-chart-5)">上传失败</div></span><button type="button" class="btn text" data-size="small" data-adv-toast="重试中（演示）">重试</button><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">人员卡 Persona / 人员选择 PeoplePicker（Fluent）</p>
  <div class="adv-card"><div class="persona"><span class="avatar">乐</span><span><b>乐乐姐姐</b><span>在线 · 创作者</span></span><span class="badge green" style="margin-left:auto"><span class="dot"></span>在线</span></div>
- <div class="people-pick" data-people><button type="button" class="on">乐乐姐姐 ✓</button><button type="button">设计师</button><button type="button">开发</button><button type="button">运营</button></div></div></div>
+ <div class="people-pick" data-people><button type="button" class="on">乐乐姐姐 <span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></button><button type="button">设计师</button><button type="button">开发</button><button type="button">运营</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">开关按钮组 ToggleGroup / 内容切换 ContentSwitcher（Radix · Carbon）</p>
  <div class="toggle-group" data-toggle-group><button type="button" class="on" aria-pressed="true">列表</button><button type="button" aria-pressed="false">卡片</button><button type="button" aria-pressed="false">图表</button></div>
  <p class="tbl-note">和分段选择的区别：可多选开关、图标按钮组也归这类</p></div>
@@ -772,13 +775,13 @@
 <div class="lib-item"><p class="lib-lab">徽标 Badge / 标签 Tag</p>
  <div class="lib-col">
   <div class="lib-row"><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span></div>
-  <div class="lib-row"><span class="tag">标签一<button type="button" aria-label="移除标签一">×</button></span><span class="tag">标签二<button type="button" aria-label="移除标签二">×</button></span></div>
+  <div class="lib-row"><span class="tag">标签一<button type="button" aria-label="移除标签一"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">标签二<button type="button" aria-label="移除标签二"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">轮播 Carousel</p>
  <div class="carousel" data-carousel>
-  <button type="button" class="arrow" style="left:10px" data-car="-1" aria-label="上一张">‹</button>
+  <button type="button" class="arrow" style="left:10px" data-car="-1" aria-label="上一张"><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
   <div class="slide"><h3 data-car-title>第一张</h3><p data-car-text>轮播说明文字</p></div>
-  <button type="button" class="arrow" style="right:10px" data-car="1" aria-label="下一张">›</button>
+  <button type="button" class="arrow" style="right:10px" data-car="1" aria-label="下一张"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
   <div class="dots" data-car-dots></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">图片画廊 / 预览 Gallery</p>
@@ -788,8 +791,8 @@
  </div><div class="form-help" data-gallery-text>预览：图一（点选切换）</div></div>
 <div class="lib-item"><p class="lib-lab">折叠面板 Accordion</p>
  <div class="acc">
-  <details open><summary>第一项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
-  <details><summary>第二项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
+  <details open><summary>第一项<span><span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></summary><div class="acc-body">展开内容。</div></details>
+  <details><summary>第二项<span><span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></summary><div class="acc-body">展开内容。</div></details>
  </div></div>
 <div class="lib-item"><p class="lib-lab">描述列表 Descriptions</p>
  <dl class="desc"><dt>名称</dt><dd>示例</dd><dt>状态</dt><dd>正常</dd><dt>更新</dt><dd>2026-12-19</dd></dl></div>
@@ -805,7 +808,7 @@
 <div class="lib-item"><p class="lib-lab">二维码 QRCode（状态 / 刷新）</p>
  <div class="lib-row"><div class="qr" role="img" aria-label="二维码演示"></div><div><p style="font-size:13px;color:var(--see-muted);margin:0 0 8px">扫码打开页面</p><button type="button" class="btn outline" data-size="small" data-toast="二维码已刷新">刷新</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">统计数值 Statistic</p>
- <div class="stat"><div class="lab">总访问量</div><div class="val">12,480</div><div class="delta">↑ 较昨日 +8.2%</div></div></div>
+ <div class="stat"><div class="lab">总访问量</div><div class="val">12,480</div><div class="delta"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 较昨日 +8.2%</div></div></div>
 <div class="lib-item"><p class="lib-lab">时间轴 Timeline</p>
  <ul class="timeline">
   <li class="done">已提交<div class="t">09:00</div></li>
@@ -826,7 +829,7 @@
  <div class="kanban">
   <div class="col"><h4>待处理 · 2</h4><div class="kcard">整理组件清单</div><div class="kcard">补日历状态</div></div>
   <div class="col"><h4>进行中 · 1</h4><div class="kcard">组件库精进<span class="badge blue" style="margin-left:6px">高优先</span></div></div>
-  <div class="col"><h4>已完成 · 1</h4><div class="kcard">表格全状态 ✓</div></div>
+  <div class="col"><h4>已完成 · 1</h4><div class="kcard">表格全状态 <span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">虚拟列表 Virtual List（长列表滚动）</p>
  <div class="vlist" data-vlist tabindex="0" aria-label="长列表"></div>
@@ -849,10 +852,10 @@
 <template id="tpl-feedback">
 <div class="lib-item wide"><p class="lib-lab">警告提示 Alert</p>
  <div class="lib-col">
-  <div class="alert info"><span><b>提示</b>　这是一条信息提示。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert ok"><span><b>成功</b>　操作已完成。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert warn"><span><b>警告</b>　请检查输入。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert err2"><span><b>错误</b>　操作失败。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+  <div class="alert info"><span><b>提示</b>　这是一条信息提示。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert ok"><span><b>成功</b>　操作已完成。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert warn"><span><b>警告</b>　请检查输入。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert err2"><span><b>错误</b>　操作失败。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">弹框 / 抽屉 / 轻提示</p>
  <div class="lib-row">
@@ -888,13 +891,13 @@
   <div class="ring" role="img" aria-label="进度 72%"><span>72%</span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">结果页 Result</p>
- <div class="result"><div class="ric">✓</div><h3>提交成功</h3><p>结果说明文字。</p>
+ <div class="result"><div class="ric"><span data-see-icon="check" data-icon-size="24" data-icon-weight="700" aria-hidden="true"></span></div><h3>提交成功</h3><p>结果说明文字。</p>
  <button type="button" class="btn primary" data-size="medium">返回</button></div></div>
 <div class="lib-item"><p class="lib-lab">骨架屏 Skeleton / 空状态 Empty</p>
  <div class="lib-col">
   <div class="lib-row"><div class="skel" style="width:40px;height:40px;border-radius:50%"></div>
   <div style="flex:1"><div class="skel" style="height:14px;width:60%;margin-bottom:8px"></div><div class="skel" style="height:14px;width:90%"></div></div></div>
-  <div class="empty"><div class="ic">◇</div>暂无数据<div style="margin-top:10px"><button type="button" class="btn outline" data-size="small">刷新</button></div></div>
+  <div class="empty"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<div style="margin-top:10px"><button type="button" class="btn outline" data-size="small">刷新</button></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">加载中 Spin（小 / 中 / 大 + 遮罩）</p>
  <div class="lib-row" style="gap:22px"><span class="spin" style="width:16px;height:16px;border-width:2px"></span><span class="spin"></span><span class="spin" style="width:38px;height:38px;border-width:4px"></span><span style="font-size:13px;color:var(--see-muted)">加载中…</span></div></div>
@@ -952,7 +955,7 @@ field.height = size;</div>
 
 <div class="overlay" id="lib-modal" role="dialog" aria-modal="true" aria-labelledby="lib-modal-title">
  <div class="modal">
-  <div class="m-head"><h3 id="lib-modal-title">弹框标题</h3><button type="button" class="x-btn" data-close aria-label="关闭">×</button></div>
+  <div class="m-head"><h3 id="lib-modal-title">弹框标题</h3><button type="button" class="x-btn" data-close aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="m-body">弹框正文。点击遮罩、关闭按钮或按 Esc 关闭。</div>
   <div class="m-foot"><button type="button" class="btn secondary" data-size="medium" data-close>取消</button>
   <button type="button" class="btn primary" data-size="medium" data-close>确定</button></div>
@@ -962,7 +965,7 @@ field.height = size;</div>
  <div class="drawer-bg" data-close-drawer></div>
  <aside class="drawer" role="dialog" aria-modal="true" aria-label="抽屉">
   <div style="display:flex;justify-content:space-between;align-items:center">
-   <h3>抽屉标题</h3><button type="button" class="x-btn" data-close-drawer aria-label="关闭">×</button></div>
+   <h3>抽屉标题</h3><button type="button" class="x-btn" data-close-drawer aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <p>抽屉正文。点击遮罩、关闭按钮或按 Esc 关闭。</p>
  </aside>
 </div>
@@ -972,13 +975,13 @@ field.height = size;</div>
   <b>几何（算出来的，不是估的）</b><br>
   拖动区：small 图标16、上下左右距5、图标到文字8 → 区宽29；medium 图标20、距6 → 区宽34；large 图标24、距8 → 区宽40。<br>
   上下箭头：每图标 8×12（用户 SVG），上下相接合并 16×12，距右5/上5/下5；可操作区上下各 21×13，右贴框缘；hover 灰底 16×10、圆角1、贴中线互不越界。<br>
-  下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 24×16 距右8。<br>
+  下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 封顶中号 20×12 距右8（大号框不放大箭头）。<br>
   默认灰底；hover 只显示稍深的外框、底色不变；操作中外框变蓝；移入拖动区只图标变蓝；内层输入无边框（去嵌套）。不可用时底色不变，只文字和图标变灰，移入/点击都无反应。<br>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
   百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；单位分割线高=图标尺寸（16/20/24）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
   <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
-<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共159个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
+<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
 <b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
 <b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>
 <b>进阶补全</b>：设计令牌、表单校验四态、自动完成/提及、标签输入、验证码、密码强度、级联、穿梭框、日历日期范围、双滑杆刻度、颜色选择、侧边/顶部/锚点导航、轮播、画廊、通知、气泡确认、命令面板、文件列表、异常页403/404/500、代码块、加载遮罩、水印、倒计时、看板、虚拟列表、输入组；正文只摆一份，交互可点。<br>

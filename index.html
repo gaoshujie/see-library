@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v2.1.2</title>
+<title>SEE 组件库 v2.1.14</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -41,8 +41,9 @@
   --see-label-small:11px; --see-label-medium:12px; --see-label-large:13px;
   /* 层级表（禁止随手写大数字；0–4 为组件内局部堆叠） */
   --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
-  --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110; --see-z-toast:120;
-  --see-z-overlay:200; --see-z-command:300; --see-z-drag-cursor:9999;
+  --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110;
+  --see-z-overlay:var(--see-z-modal); /* 遮罩与模态同层：.overlay 是含模态的容器 */
+  --see-z-command:130; --see-z-toast:140; --see-z-drag-cursor:9999;
 }
 
 /* 暗色：宿主在 .see-ui 上加 data-theme="dark" 启用；data-theme="auto" 跟随系统。
@@ -113,16 +114,19 @@
      每图标高=图标/2，宽 small12/medium14/large16，距右=左距
    下拉箭头（窄图标）: small 16高×10宽距右5
                        medium 20高×12宽距右6
-                       large 24高×16宽距右8
+                       large 封顶中号 20高×12宽距右8（大号框不放大下拉箭头）
    ============================================================ */
 *,*::before,*::after{box-sizing:border-box}
 :scope{margin:0;background:var(--see-surface);color:var(--see-ink);
   font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+/* 浮层传送根：挂 body 直下，避开宿主祖先 transform/filter/perspective
+   成为 fixed 包含块；只承载浮层，不占版面、不刷底色 */
+:scope.see-portal{background:transparent}
 
 /* ---------- 组件本体：一层框，内层无边框无背景（去嵌套） ---------- */
 .field{
   --h:var(--see-size-small); --r:var(--see-radius-small); --icon:var(--see-icon-small); --m:5px; --drag-w:29px; --icon-gap:8px;
-  --step-w:12px; --step-h:8px; --chev-w:10px; --chev-h:16px;
+  --step-w:12px; --step-h:8px; --chev-w:10px; --chev-h:16px; --chev-dy:.5px;
   --font:13px;
   position:relative;display:flex;align-items:center;
   height:var(--h);border-radius:var(--r);background:var(--see-bg);
@@ -130,11 +134,11 @@
 }
 .field[data-size="medium"]{
   --h:var(--see-size-medium);--r:var(--see-radius-medium);--icon:var(--see-icon-medium);--m:6px;--drag-w:34px;
-  --step-w:14px;--step-h:10px;--chev-w:12px;--chev-h:20px;--font:14px;
+  --step-w:14px;--step-h:10px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--font:14px;
 }
 .field[data-size="large"]{
   --h:var(--see-size-large);--r:var(--see-radius-large);--icon:var(--see-icon-large);--m:8px;--drag-w:40px;
-  --step-w:16px;--step-h:12px;--chev-w:16px;--chev-h:24px;--font:15px;
+  --step-w:16px;--step-h:12px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--font:15px;
 }
 /* 默认灰底；hover 只显示稍深的外框，底色不变 */
 .field:hover{box-shadow:inset 0 0 0 1px var(--see-border-hover)}
@@ -165,15 +169,19 @@
   cursor:ew-resize;color:var(--see-muted);user-select:none;-webkit-user-select:none;
   touch-action:none;
 }
-.field .drag svg{width:var(--icon);height:var(--icon);flex-shrink:0}
+/* 左图标按框高几何居中：占位 span 与 svg 都脱离文字基线，
+   否则 .see-icon 的 vertical-align:-.125em + 宿主 line-height 会把图标顶偏，
+   上下间距不等（大号 40 框 24 图标应上下各 8） */
+.field .drag>[data-see-icon]{display:flex;align-items:center;line-height:0}
+.field .drag svg{display:block;width:var(--icon)!important;height:var(--icon)!important;flex-shrink:0;vertical-align:0} /* !important:iconSVG 内联宽高不得压过档位几何（步进/窄箭头同理） */
 /* 移入拖动区：只让图标变蓝，底色不变（不拆框） */
 .field .drag:hover,.field .drag.dragging{color:var(--see-blue)}
 
 /* 文字区：无边框、无背景、无外框 —— 它本身就是输入状态 */
 .field input{
-  flex:1;min-width:0;height:100%;
-  border:0;outline:none;background:transparent;box-shadow:none;
-  padding:0;font-size:var(--font);color:var(--see-ink);
+  flex:1;min-width:0;height:100%;min-height:0;
+  border:0;outline:none;background:transparent;box-shadow:none;transition:none;
+  padding:0;font:inherit;font-size:var(--font);color:var(--see-ink);
   font-variant-numeric:tabular-nums;
 }
 ::placeholder{color:var(--see-muted);opacity:1}
@@ -187,7 +195,7 @@
 
 /* ---------- 上下调节 ---------- */
 /* 容器只占图标合并宽+距右；按钮可操作区向左多伸4px、右贴框缘 */
-.field .stepper{
+.field .stepper,.addon .stepper{
   flex:0 0 calc(var(--step-w) + var(--m) + 4px);
   height:var(--h);position:relative;margin-left:auto;
   opacity:0;transition:opacity .12s;z-index:0;
@@ -202,28 +210,40 @@
 .field:has(>input:hover) .stepper,
 .field .stepper:hover,
 .field:has(>input:focus) .stepper,
-.field .stepper:focus-within{opacity:1;pointer-events:auto}
-.field .stepper button{
+.field .stepper:focus-within,
+.addon:has(>.adv-input:hover) .stepper,
+.addon .stepper:hover,
+.addon:has(>.adv-input:focus) .stepper,
+.addon .stepper:focus-within{opacity:1;pointer-events:auto}
+.field .stepper button,.addon .stepper button{
   position:absolute;right:0;width:100%;height:calc(var(--h)/2);
   border:0;background:transparent;padding:0;cursor:pointer;
   display:flex;justify-content:flex-end;
 }
-.field .stepper .up{top:0;align-items:flex-end}      /* 上图标底贴中线 */
-.field .stepper .down{bottom:0;align-items:flex-start} /* 下图标顶贴中线 */
-.field .stepper .ic{
+.field .stepper .up,.addon .stepper .up{top:0;align-items:flex-end}      /* 上图标底贴中线 */
+.field .stepper .down,.addon .stepper .down{bottom:0;align-items:flex-start} /* 下图标顶贴中线 */
+.field .stepper .ic,.addon .stepper .ic{
   position:relative;width:var(--step-w);height:var(--step-h);
   margin-right:var(--m);display:flex;flex-shrink:0;color:var(--see-muted);z-index:0;
 }
-.field .stepper .ic svg{width:100%;height:100%;display:block}
+.field .stepper .ic>[data-see-icon],.addon .stepper .ic>[data-see-icon]{display:flex;width:100%;height:100%;line-height:0}
+.field .stepper .ic svg,.addon .stepper .ic svg{width:100%!important;height:100%!important;display:block}
 /* hover 灰底：图标四周各扩2（16×10@small），圆角1，不越中线 */
-.field .stepper button:hover .ic{color:var(--see-ink)}
-.field .stepper button:hover .ic::before{
+.field .stepper button:hover .ic,.addon .stepper button:hover .ic,
+.field .stepper button:focus-visible .ic,.addon .stepper button:focus-visible .ic{color:var(--see-ink)}
+/* 步进按钮键盘焦点：整框已有蓝框指示，按钮自身不再叠浏览器默认外圈，
+   只给图标同 hover 的灰底（与单位盒/选择按钮同规则） */
+.field .stepper button:focus-visible,.addon .stepper button:focus-visible{outline:none}
+.field .stepper button:hover .ic::before,.addon .stepper button:hover .ic::before,
+.field .stepper button:focus-visible .ic::before,.addon .stepper button:focus-visible .ic::before{
   content:"";position:absolute;
   background:var(--see-stepper-hover);border-radius:1px;z-index:-1;
 }
 /* 上灰底向上扩2、底贴中线（y3–13）；下灰底向下扩2、顶贴中线（y13–23） */
-.field .stepper .up:hover .ic::before{inset:-2px -2px 0 -2px}
-.field .stepper .down:hover .ic::before{inset:0 -2px -2px -2px}
+.field .stepper .up:hover .ic::before,.addon .stepper .up:hover .ic::before,
+.field .stepper .up:focus-visible .ic::before,.addon .stepper .up:focus-visible .ic::before{inset:-2px -2px 0 -2px}
+.field .stepper .down:hover .ic::before,.addon .stepper .down:hover .ic::before,
+.field .stepper .down:focus-visible .ic::before,.addon .stepper .down:focus-visible .ic::before{inset:0 -2px -2px -2px}
 
 /* ---------- 下拉箭头（窄图标区） ---------- */
 .field .chev{
@@ -232,7 +252,7 @@
   height:var(--h);display:flex;align-items:center;justify-content:flex-start;
   cursor:pointer;color:var(--see-muted);margin-left:auto;
 }
-.field .chev svg{width:var(--chev-w);height:var(--chev-h);display:block;transition:transform .15s}
+.field .chev svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy));transition:transform .15s} /* 箭头光学中心略低于几何中心 */
 .field .chev:hover{color:var(--see-ink)}
 
 /* ---------- 单位选择（仅段间距这类多单位字段） ---------- */
@@ -248,8 +268,9 @@
   content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
   width:1px;height:var(--icon);background:var(--see-line-strong);
 }
-.field .unit svg{width:var(--chev-w);height:var(--chev-h);display:block}
+.field .unit svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy))}
 .field .unit:hover{color:var(--see-ink)}
+.field .unit:focus-visible,.field .unit-box:focus-visible{outline:none} /* 整框蓝框已指示焦点，不叠默认外圈 */
 /* 单位弹框 */
 .unit-menu{
   position:fixed;left:0;top:0;z-index:var(--see-z-dropdown);min-width:88px;
@@ -262,8 +283,16 @@
   border:0;background:transparent;padding:5px 8px;border-radius:4px;
   font-size:13px;color:var(--see-ink);cursor:pointer;font-family:inherit;text-align:left;
 }
-.unit-menu button:hover,.unit-menu [role="option"]:hover{background:var(--see-bg)}
+.unit-menu button:hover,.unit-menu [role="option"]:hover,
+.unit-menu button:focus-visible,.unit-menu [role="option"]:focus-visible{background:var(--see-bg);outline:none}
 .unit-menu button.on,.unit-menu [role="option"].on{color:var(--see-blue);font-weight:600}
+/* 分组单位菜单：小标题只作分类，不可点/不可聚焦；组间细线分隔 */
+.unit-menu-group{padding:2px 0}
+.unit-menu-group+.unit-menu-group{border-top:1px solid var(--see-line);margin-top:4px;padding-top:6px}
+.unit-menu-heading{
+  padding:4px 8px 3px;font-size:11px;line-height:1.35;font-weight:600;
+  letter-spacing:.04em;color:var(--see-muted);cursor:default;user-select:none;
+}
 
 /* ---------- 首页面型（第一页主数值框）：左语义图标 + 粗数字 + 右单位盒 ----------
    截图定版（large 40）：白框，左视角符号，数字粗体大号，
@@ -283,11 +312,11 @@
   white-space:nowrap;
 }
 .field.firstpage[data-size="large"] .unit-box{padding:0 10px 0 12px}
-.field.firstpage .unit-box svg{width:var(--chev-w);height:var(--chev-h);display:block}
+.field.firstpage .unit-box svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy))}
 .field.firstpage .unit-box:hover{color:var(--see-ink)}
 .field.white.firstpage .unit-box{background:var(--see-surface-muted)}
 .field.white.firstpage .unit-box:hover{background:var(--see-unit-hover);color:var(--see-ink)}
-.field.firstpage.disabled .unit-box{color:var(--see-disabled-text)}
+.field.firstpage.disabled .unit-box{background:var(--see-surface-subtle);color:var(--see-disabled-text);cursor:default}
 /* 单位盒前不要分割线（unit 通用规则的 ::before 在此去掉） */
 .field.firstpage .unit-box::before{content:none}
 /* 步进箭头间距与上面已应用标准同步，不另定数值：
@@ -309,10 +338,17 @@
 .labeled[data-size="large"]{--lab-font:var(--see-label-large);--lab-gap:8px}
 .labeled .lab{font-size:var(--lab-font);color:var(--see-muted);line-height:1.4;display:flex;align-items:center;gap:6px}
 .labeled .lab .req{color:var(--see-danger)}
-.labeled .lab-lock{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;color:var(--see-muted);display:inline-flex;align-items:center;justify-content:center;border-radius:4px}
-.labeled .lab-lock svg{width:16px;height:16px}
-.labeled .lab-lock:hover{color:var(--see-ink)}
-.labeled .lab-lock.on{color:var(--see-blue)}
+/* 锁（第一页定版）：24×24 纯线框无背景，锁定蓝底白图标；宿主可只挂
+   .lab-lock 用在标签行任意位置（不依赖 .labeled 包裹） */
+.lab-lock{width:24px;height:24px;border:1.5px solid var(--see-border-hover);background:transparent;padding:0;cursor:pointer;color:var(--see-muted-light);display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:0 0 auto}
+.lab-lock svg{width:16px;height:16px;display:block}
+.lab-lock:hover{border-color:var(--see-muted-light);color:var(--see-muted)}
+.lab-lock.on{background:var(--see-blue);border-color:var(--see-blue);color:var(--see-on-accent)}
+.lab-lock:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
+/* 宿主预置开/闭两图标时按 .on 切换显示（单图标宿主自行换图，不受影响） */
+.lab-lock .ic-lock{display:none}
+.lab-lock.on .ic-unlock{display:none}
+.lab-lock.on .ic-lock{display:block}
 .labeled .field{flex:1;min-width:0}
 .labeled.left{flex-direction:row;align-items:center;gap:12px}
 .labeled.left .lab{flex:0 0 64px;justify-content:flex-end;text-align:right}
@@ -367,7 +403,8 @@
   position:fixed;left:0;top:0;z-index:var(--see-z-drag-cursor);pointer-events:none;display:none;
   transform:translate(-50%,-50%);
 }
-.fake-cursor svg{display:block;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--see-black) 35%,transparent))}
+.fake-cursor{color:var(--see-black)}
+.fake-cursor svg{display:block;filter:drop-shadow(0 0 1px var(--see-white)) drop-shadow(0 1px 1px color-mix(in srgb,var(--see-black) 35%,transparent))}
 
 /* ---------- 描边样式：同操作，靠边框区分 ----------
    默认白底+1px浅边框；hover边框加深、底色不变；
@@ -402,14 +439,21 @@
 .field .affix.suffix{padding:0 var(--m) 0 var(--icon-gap);margin-left:auto}
 .field .icon-btn{flex:0 0 calc(var(--icon-gap) + var(--icon) + var(--m));height:var(--h);border:0;background:transparent;color:var(--see-muted);cursor:pointer;display:flex;align-items:center;justify-content:flex-start;padding:0 var(--m) 0 var(--icon-gap);margin-left:auto}
 .field .icon-btn:hover{color:var(--see-blue)}
-.field .icon-btn svg{width:var(--icon);height:var(--icon)}
+.field .icon-btn>[data-see-icon]{display:flex;align-items:center;line-height:0}
+.field .icon-btn svg{display:block;width:var(--icon)!important;height:var(--icon)!important;vertical-align:0}
 .field textarea{flex:1;border:0;outline:none;background:transparent;resize:vertical;font:inherit;font-size:var(--font);padding:6px 8px;min-height:64px}
 .field.textarea{height:auto;align-items:stretch}
 .field.error{box-shadow:inset 0 0 0 1.5px var(--see-danger)}
 .field.white-shadow.error{box-shadow:inset 0 0 0 1.5px var(--see-danger),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
 .field.white-shadow.error.disabled{box-shadow:none}
 .err{color:var(--see-danger-mid);font-size:12px;margin-top:4px}
-.field.readonly input{color:var(--see-muted)}
+.field.readonly input,.field.readonly input[readonly]{color:var(--see-muted);-webkit-text-fill-color:var(--see-muted)}
+/* 只读字段：步进不显示、拖动图标不蓝不变拖动光标，与输入组只读同规则。
+   锁定量不用只读，改走 .disabled 不可用态（见 SeeUI.setLocked）：整框灰字、
+   无阴影/无反应，单位盒一并不可用；只有标签旁锁按钮可点解锁。 */
+.field:has(>input[readonly]) .stepper{opacity:0!important;pointer-events:none}
+.field:has(>input[readonly]) .drag{cursor:default}
+.field:has(>input[readonly]) .drag:hover{color:var(--see-muted)}
 /* 可清除：× 只在有内容时出现（演示脚本切换 hidden），位置同右侧图标区 */
 .field .clear-btn{font-size:18px;line-height:1;justify-content:center;padding:0 var(--m) 0 var(--icon-gap)}
 .field .clear-btn[hidden]{display:none}
@@ -429,15 +473,33 @@
    区号距左按档位 5/6/8，箭头紧贴区号（字形左内距=chev-w/5 即 2/2.4/3.2，
    gap 归零不再叠加），箭头字形后隔 8px 接输入文字
    （wrap 右内距=8px-字形右内距，输入左内距为 0 不叠加）。 */
-.addon .addon-select{flex:0 0 auto;border:0;background:transparent;color:var(--see-ink);
+/* 内层 select 恒无框：宿主 select 的边框/圆角/聚焦阴影不进组件，
+   整组只有一层外框（用户截图：设备下拉里多一层内框）。
+   select 向右伸到箭头底下（右内距给文字让位、负右边距抵消总宽，
+   箭头位置不变）：点箭头就是点 select 本身，原生菜单照常打开
+   （用户截图：屏幕尺寸单位点箭头选不了——箭头原是独立图标不在点击区）。 */
+.addon .addon-select{flex:0 0 auto;max-width:none;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--see-ink);
   font:inherit;font-size:var(--font,13px);padding:0 8px 0 var(--m,6px);cursor:pointer;outline:none}
-.addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;
+.addon .addon-select:focus{border:0;box-shadow:none;outline:none}
+.addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;cursor:pointer;
   padding:0 calc(8px - var(--chev-w,12px)/5) 0 var(--m,6px);color:var(--see-muted)}
 .addon .addon-select-wrap:hover{color:var(--see-ink)}
-.addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;padding:0;height:var(--h,32px)}
-.addon .addon-select-wrap svg{width:var(--chev-w,12px);height:var(--chev-h,20px);display:block;flex:0 0 auto;pointer-events:none}
+.addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);
+  padding:0 calc(var(--chev-w,12px) + 8px) 0 0;
+  margin-right:calc(-1*(var(--chev-w,12px) + 8px - var(--chev-w,12px)/5))}
+.addon .addon-select-wrap svg{width:var(--chev-w,12px)!important;height:var(--chev-h,20px)!important;display:block;flex:0 0 auto;position:relative;z-index:1;pointer-events:none;transform:translateY(var(--chev-dy,1px))}
 .addon .addon-select:disabled{color:var(--see-disabled-text);cursor:default}
 .addon .addon-select:disabled~svg{color:var(--see-disabled-text)}
+/* 整框下拉（设备选择/DPR 等宿主原生 select）：整组一层框，select 占满，
+   窄箭头距右=左距档位（字形右内距扣除），文字左内距按档位 8/10/12。
+   与前置区号下拉共用 addon-select-wrap 套箭头逻辑，宿主 id/options/change 不变。 */
+.addon.select-only .addon-select-wrap{flex:1;min-width:0;padding:0 calc(var(--m) - var(--chev-w)/5) 0 0}
+.addon.select-only .addon-select{flex:1;min-width:0;
+  padding:0 calc(var(--chev-w) + var(--m)) 0 var(--pad);
+  margin-right:calc(-1*(var(--chev-w) + var(--m) - var(--chev-w)/5))}
+/* 输入组前缀图标（W/H/长度等）：同 field 左图标几何居中，不吃文字基线 */
+.addon .pre>[data-see-icon]{display:flex;align-items:center;line-height:0}
+.addon .pre svg{display:block;width:var(--icon)!important;height:var(--icon)!important;vertical-align:0}
 .field input[type=datetime-local],.field input[type=month]{padding-right:var(--m)}
 
 /* ---------- 选择框：下拉 / 勾选 / 单选 / 开关 / 分段（整块定版） ----------
@@ -458,10 +520,11 @@
 .field.select-field.has-icon .select-value{padding-left:0}
 .field .select-icon{flex:0 0 var(--drag-w);height:var(--h);display:flex;align-items:center;
   padding-left:var(--m);color:var(--see-muted)}
-.field .select-icon svg{width:var(--icon);height:var(--icon)}
+.field .select-icon>[data-see-icon]{display:flex;align-items:center;line-height:0}
+.field .select-icon svg{display:block;width:var(--icon)!important;height:var(--icon)!important;vertical-align:0}
 .field.select-field.placeholder .select-value{color:var(--see-muted)}
 .field.select-field.open .chev{color:var(--see-blue)}
-.field.select-field.open .chev svg{transform:rotate(180deg)}
+.field.select-field.open .chev svg{transform:translateY(var(--chev-dy)) rotate(180deg)}
 .field.disabled .select-btn{color:var(--see-disabled-text);cursor:default}
 .field.disabled .select-icon{color:var(--see-disabled-text)}
 .select-menu{position:fixed;left:0;top:0;z-index:var(--see-z-dropdown);
@@ -479,7 +542,7 @@
   font:inherit;font-size:var(--font);color:var(--see-ink);cursor:pointer;text-align:left}
 .select-menu .select-option:hover,.select-menu .select-option:focus-visible{background:var(--see-bg);outline:none}
 .select-menu .select-option .opt-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.select-menu .select-option .opt-check{flex:0 0 16px;width:16px;text-align:center;color:var(--see-blue);font-weight:700;visibility:hidden}
+.select-menu .select-option .opt-check{flex:0 0 16px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;color:var(--see-blue);visibility:hidden}
 .select-menu .select-option.selected{color:var(--see-blue);font-weight:600}
 .select-menu .select-option.selected .opt-check{visibility:visible}
 .select-menu .select-option:disabled,.select-menu .select-option.disabled{color:var(--see-disabled-text);cursor:default;background:transparent}
@@ -488,8 +551,8 @@
   color:var(--see-on-accent);font-size:11px;line-height:1}
 .select-menu .select-option.selected .opt-box{background:var(--see-accent-bg);border-color:var(--see-blue)}
 .select-menu .select-empty{padding:8px;font-size:13px;color:var(--see-muted)}
-/* 分段选择：三档同输入框高；灰底选中白块，白底选中灰块 */
-.seg{display:flex;background:var(--see-bg);border-radius:4px;height:26px;padding:3px;gap:2px;width:220px}
+/* 分段选择：三档同输入框高；灰底无描边无阴影、选中白块，描边/白阴影选中灰块 */
+.seg{display:flex;background:var(--see-bg);border:0;box-shadow:none;border-radius:4px;height:26px;padding:3px;gap:2px;width:220px}
 .seg[data-size="medium"]{height:32px;border-radius:6px;padding:3px}
 .seg[data-size="large"]{height:40px;border-radius:8px;padding:4px}
 .seg button{flex:1;border:0;background:transparent;border-radius:3px;cursor:pointer;
@@ -503,20 +566,30 @@
 .seg:not(.disabled) button:active:not(:disabled):not(.on){background:var(--see-line-hover);color:var(--see-ink)}
 .seg button:focus-visible{outline:2px solid var(--see-blue);outline-offset:1px}
 .seg button.on{background:var(--see-surface);color:var(--see-ink);box-shadow:0 1px 3px color-mix(in srgb,var(--see-black) 12%,transparent);font-weight:600}
+/* 分段单选（label+radio 语义版，如电子/印刷媒介）：同 button 几何，radio 隐藏但可聚焦 */
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;border-radius:3px;cursor:pointer;
+  font-size:13px;color:var(--see-muted);position:relative;user-select:none}
+.seg[data-size="medium"] label{font-size:14px;border-radius:4px}
+.seg[data-size="large"] label{font-size:15px;border-radius:5px}
+.seg label input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.seg:not(.disabled) label:hover:not(.on){background:var(--see-surface-hover);color:var(--see-ink)}
+.seg:not(.disabled) label:active:not(.on){background:var(--see-line-hover);color:var(--see-ink)}
+.seg label.on{background:var(--see-surface);color:var(--see-ink);box-shadow:0 1px 3px color-mix(in srgb,var(--see-black) 12%,transparent);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--see-blue);outline-offset:1px}
 .seg.white{background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)}
 .seg.white:hover{box-shadow:inset 0 0 0 1px var(--see-disabled-line)}
-.seg.white button.on{background:var(--see-surface-muted);box-shadow:none}
-.seg.disabled button,.seg button:disabled{color:var(--see-disabled-text);cursor:default}
-.seg.disabled button.on{background:var(--see-surface);color:var(--see-disabled-text);box-shadow:none}
+.seg.white button.on,.seg.white label.on{background:var(--see-surface-muted);box-shadow:none}
+.seg.disabled button,.seg button:disabled,.seg.disabled label{color:var(--see-disabled-text);cursor:default}
+.seg.disabled button.on,.seg.disabled label.on{background:var(--see-surface);color:var(--see-disabled-text);box-shadow:none}
 .seg.white.disabled{background:var(--see-surface-subtle);box-shadow:inset 0 0 0 1px var(--see-line)}
-.seg.white.disabled button.on{background:var(--see-surface-muted);color:var(--see-disabled-text)}
+.seg.white.disabled button.on,.seg.white.disabled label.on{background:var(--see-surface-muted);color:var(--see-disabled-text)}
 /* 白阴影分段：纯白无描边+轻阴影，移入阴影加深，选中灰块（与描边样式同选中逻辑） */
 .seg.white-shadow{background:var(--see-surface);box-shadow:0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent);transition:box-shadow .15s}
 .seg.white-shadow:hover{box-shadow:0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
-.seg.white-shadow button.on{background:var(--see-surface-muted);box-shadow:none}
+.seg.white-shadow button.on,.seg.white-shadow label.on{background:var(--see-surface-muted);box-shadow:none}
 .seg.white-shadow.disabled{background:var(--see-surface);box-shadow:none}
 .seg.white-shadow.disabled:hover{box-shadow:none}
-.seg.white-shadow.disabled button.on{background:var(--see-surface-muted);color:var(--see-disabled-text)}
+.seg.white-shadow.disabled button.on,.seg.white-shadow.disabled label.on{background:var(--see-surface-muted);color:var(--see-disabled-text)}
 /* 勾选/单选：框14/16/18，文字12/13/14，间距8；含半选、禁用、焦点 */
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;color:var(--see-ink);white-space:nowrap}
 .chk[data-size="medium"]{font-size:13px}.chk[data-size="large"]{font-size:14px}
@@ -534,11 +607,11 @@
 .chk:hover input:not(:disabled){border-color:var(--see-disabled-line)}
 .chk input:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 .chk input:checked,.chk input:indeterminate{background:var(--see-accent-bg);border-color:var(--see-blue)}
-.chk input:checked::after{content:"✓";color:var(--see-on-accent);position:absolute;inset:0;display:flex;
-  align-items:center;justify-content:center;font-size:11px;line-height:1}
-.chk[data-size="large"] input:checked::after{font-size:13px}
-.chk input:indeterminate::after{content:"–";color:var(--see-on-accent);position:absolute;inset:0;display:flex;
-  align-items:center;justify-content:center;font-size:13px;line-height:1}
+.chk input:checked::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:8px;
+  border:solid var(--see-on-accent);border-width:0 2px 2px 0;transform:translate(-50%,-60%) rotate(45deg)}
+.chk[data-size="large"] input:checked::after{width:5px;height:10px}
+.chk input:indeterminate::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:2px;
+  background:var(--see-on-accent);border-radius:1px;transform:translate(-50%,-50%)}
 .chk input[type=radio]{border-radius:50%}
 .chk input[type=radio]:checked::after{content:"";width:6px;height:6px;background:var(--see-on-accent);border-radius:50%;
   inset:auto;top:50%;left:50%;transform:translate(-50%,-50%)}
@@ -686,7 +759,7 @@
   transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
 .btn[data-size="medium"]{--h:32px;--r:6px;--font:14px;--icon:20px;--pad:12px}
 .btn[data-size="large"]{--h:40px;--r:8px;--font:15px;--icon:24px;--pad:14px}
-.btn svg{width:var(--icon);height:var(--icon);flex:0 0 auto}
+.btn svg{width:var(--icon)!important;height:var(--icon)!important;flex:0 0 auto}
 a.btn{text-decoration:none}
 .btn:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 .btn:active:not(:disabled):not(.loading){box-shadow:inset 0 1px 3px color-mix(in srgb,var(--see-shadow) 18%,transparent)}
@@ -737,6 +810,10 @@ a.btn{text-decoration:none}
 .btn.text.danger-text{color:var(--see-danger)}
 .btn.text.danger-text:hover:not(:disabled):not(.loading){background:color-mix(in srgb,var(--see-danger) 8%,transparent)}
 /* 图标按钮：正方形，图标16/20/24居中 */
+/* 开关态（展开/收起类图标按钮，如设备气泡物理宽高展开）：浅蓝底+蓝图标，
+   与按钮组 .on 的蓝底白字区分——这里是单按钮的已展开状态，不是单选 */
+.btn.secondary.on,.btn.icon-only.on{background:color-mix(in srgb,var(--see-blue) 12%,transparent);color:var(--see-blue)}
+.btn.secondary.on:hover:not(:disabled),.btn.icon-only.on:hover:not(:disabled){background:color-mix(in srgb,var(--see-blue) 18%,transparent);color:var(--see-blue)}
 .btn.icon-only{width:var(--h);padding:0}
 .btn.icon-only.secondary,.btn.icon-only.outline{color:var(--see-muted)}
 .btn.icon-only:hover:not(:disabled):not(.loading){color:var(--see-ink)}
@@ -756,9 +833,9 @@ a.btn{text-decoration:none}
 .btn-split .btn:last-child{border-radius:0 var(--r) var(--r) 0;padding:0 6px;
   box-shadow:inset 1px 0 0 color-mix(in srgb,var(--see-white) 35%,transparent)}
 .btn-split .btn.outline:last-child{box-shadow:inset 1px 0 0 var(--see-line-strong);margin-left:-1px}
-.btn-split .chev-ic{width:10px;height:16px}
-.btn[data-size="medium"] .chev-ic{width:12px;height:20px}
-.btn[data-size="large"] .chev-ic{width:16px;height:24px}
+.btn-split .chev-ic{width:10px;height:16px;transform:translateY(.5px)}
+.btn[data-size="medium"] .chev-ic{width:12px;height:20px;transform:translateY(1px)}
+.btn[data-size="large"] .chev-ic{width:12px;height:20px;transform:translateY(1px)}
 /* 不可用：灰字/灰底，移入点击无反应 */
 .btn:disabled{cursor:default;box-shadow:none}
 .btn.primary:disabled,.btn.solid:disabled,.btn.danger:disabled{background:var(--see-border-hover);color:var(--see-on-accent)}
@@ -946,13 +1023,13 @@ a.btn{text-decoration:none}
 .modal .m-head h3{margin:0;font-size:15px}
 .modal .m-body{padding:12px 18px;font-size:13px;color:var(--see-muted);line-height:1.7}
 .modal .m-foot{display:flex;gap:8px;justify-content:flex-end;padding:0 18px 16px}
-.drawer-wrap{position:fixed;inset:0;z-index:var(--see-z-overlay);display:none}
+.drawer-wrap{position:fixed;inset:0;z-index:var(--see-z-drawer);display:none}
 .drawer-wrap.open{display:block}
 .drawer-bg{position:absolute;inset:0;background:color-mix(in srgb,var(--see-shadow) 45%,transparent)}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:min(340px,90vw);background:var(--see-surface);
   box-shadow:-12px 0 32px color-mix(in srgb,var(--see-shadow) 18%,transparent);padding:18px;overflow:auto}
 .drawer h3{margin:0 0 10px;font-size:15px}.drawer p{font-size:13px;color:var(--see-muted);line-height:1.7}
-.toasts{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:var(--see-z-command);
+.toasts{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:var(--see-z-toast);
   display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:var(--see-inverse-bg);color:var(--see-on-inverse);font-size:13px;padding:9px 16px;border-radius:6px;
   box-shadow:0 10px 28px color-mix(in srgb,var(--see-shadow) 25%,transparent);display:flex;gap:8px;align-items:center}
@@ -1254,23 +1331,40 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
    标签后隔 8px（同图标后间距）直接接输入文字；后缀镜像
    （输入文字后隔 8px 接后缀、后缀距右 5/6/8）。
    灰底/描边/白阴影只换整框底与外框，组内不分段变色。 */
-.addon{--h:32px;--r:6px;--icon:20px;--m:6px;--pad:10px;--font:13px;--chev-w:12px;--chev-h:20px;
+.addon{--h:32px;--r:6px;--icon:20px;--m:6px;--pad:10px;--font:13px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--step-w:14px;--step-h:10px;
   display:flex;align-items:stretch;height:var(--h);border-radius:var(--r);background:var(--see-bg);overflow:hidden;transition:box-shadow .15s}
-.addon[data-size="small"]{--h:26px;--r:4px;--icon:16px;--m:5px;--pad:8px;--chev-w:10px;--chev-h:16px}
-.addon[data-size="large"]{--h:40px;--r:8px;--icon:24px;--m:8px;--pad:12px;--font:15px;--chev-w:16px;--chev-h:24px}
+.addon[data-size="small"]{--h:26px;--r:4px;--icon:16px;--m:5px;--pad:8px;--chev-w:10px;--chev-h:16px;--chev-dy:.5px;--step-w:12px;--step-h:8px}
+.addon[data-size="large"]{--h:40px;--r:8px;--icon:24px;--m:8px;--pad:12px;--font:15px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--step-w:16px;--step-h:12px}
 .addon:hover{box-shadow:inset 0 0 0 1px var(--see-border-hover)}
 .addon:focus-within{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
 .addon .pre,.addon .post{display:flex;align-items:center;background:transparent;
   font-size:var(--font);color:var(--see-muted);white-space:nowrap}
 .addon .pre{padding:0 8px 0 var(--m)}
 .addon .post{padding:0 var(--m) 0 8px}
-.addon .adv-input{flex:1;min-width:0;height:var(--h);border:0;border-radius:0;background:transparent;box-shadow:none;
-  padding:0;font-size:var(--font)}
+.addon .adv-input{flex:1;min-width:0;height:var(--h);min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;transition:none;
+  padding:0;font:inherit;font-size:var(--font);color:var(--see-ink);-webkit-text-fill-color:var(--see-ink);font-variant-numeric:tabular-nums}
+/* 只读数字同普通数字墨色：宿主 input[readonly] 的蓝底蓝字粗体不进组件（用户截图蓝字）。
+   字重只压输入组/普通字段回 400；首页面型粗数字锁定后仍粗（与未锁同形） */
+.addon .adv-input[readonly],.field input[readonly]{color:var(--see-ink);-webkit-text-fill-color:var(--see-ink);background:transparent;border-color:transparent}
+.addon .adv-input[readonly],.field:not(.firstpage) input[readonly]{font-weight:400}
+.field.firstpage input[readonly]{font-weight:700}
+/* 前置图标拖动把手（宿主标 data-drag 或 .sd-drag）：ew 光标、移入图标变蓝，底色不变 */
+.addon .pre[data-drag],.addon .pre.sd-drag{cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:none}
+.addon .pre[data-drag]:hover,.addon .pre.sd-drag:hover{color:var(--see-blue)}
+/* 拖动态（宿主拖动把手给整框加 .dragging-h）：蓝框同操作态、把手变蓝，
+   当前/终端设备气泡一致；旧宿主样式只认 .whinp/.uni-field，.addon 原无反馈 */
+.addon.dragging-h{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
+.addon.white-shadow.dragging-h{box-shadow:inset 0 0 0 1.5px var(--see-blue),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
+.addon.dragging-h .pre{color:var(--see-blue)}
+.addon:has(>.adv-input[readonly]) .stepper,.addon:has(>.adv-input:disabled) .stepper{opacity:0;pointer-events:none}
 /* 输入是首/末元素（无前缀/后缀）时才给边内距 8/10/12；有前缀/区号下拉时
    8px 间距已由标签右内距给出、输入左内距为 0 不叠加，后缀同理（总间距恒 8） */
 .addon>.adv-input:first-child{padding-left:var(--pad)}
 .addon>.adv-input:last-child{padding-right:var(--pad)}
-.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border-color:transparent;box-shadow:none}
+.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none} /* 宿主 input[type=number]:hover/:focus 底色会盖住整框 inset 外框，内层恒透明 */
+.addon .adv-input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.addon .adv-input::-webkit-inner-spin-button,.addon .adv-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} /* 原生小步进与组件步进重复，关掉 */
+.addon .adv-input:disabled,.addon .addon-select:disabled{opacity:1;filter:none} /* 宿主 disabled 半透明/灰度不进组件 */
 .addon.white{background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)}
 .addon.white:hover{box-shadow:inset 0 0 0 1px var(--see-disabled-line)}
 .addon.white:focus-within{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
@@ -1290,7 +1384,7 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
   color:var(--see-muted);cursor:pointer;padding:0}
 .addon .time-toggle:hover{color:var(--see-ink)}
 .addon .time-toggle:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--see-blue);border-radius:var(--r)}
-.addon .time-toggle svg{width:var(--icon);height:var(--icon);display:block}
+.addon .time-toggle svg{width:var(--icon)!important;height:var(--icon)!important;display:block}
 .addon.time-picker.open{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
 .addon.time-picker.white-shadow.open{box-shadow:inset 0 0 0 1.5px var(--see-blue),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
 .time-panel{--h:32px;--r:6px;--font:13px;position:fixed;left:0;top:0;z-index:var(--see-z-dropdown);
@@ -1549,18 +1643,11 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
 button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 .field .select-btn:focus-visible,.field .stepper button:focus-visible,.field .unit:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--see-blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-/* 暗色下阴影不可见：白阴影样式补一圈细线保边界（浅色仍纯阴影无描边） */
-:scope[data-theme="dark"] .field.white-shadow,:scope[data-theme="dark"] .adv-input.white-shadow,:scope[data-theme="dark"] .tag-input.white-shadow,:scope[data-theme="dark"] .tbl-search.white-shadow,:scope[data-theme="dark"] .otp.white-shadow input{box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}
+/* 暗色下阴影不可见：白阴影样式补一圈细线保边界（浅色仍纯阴影无描边）；
+   dark 与 auto 跟随系统必须覆盖同一批控件，改一处两处同步 */
+:scope[data-theme="dark"] .field.white-shadow,:scope[data-theme="dark"] .adv-input.white-shadow,:scope[data-theme="dark"] .tag-input.white-shadow,:scope[data-theme="dark"] .tbl-search.white-shadow,:scope[data-theme="dark"] .otp.white-shadow input,:scope[data-theme="dark"] .seg.white-shadow,:scope[data-theme="dark"] .btn.white-shadow.secondary,:scope[data-theme="dark"] .chk.white-shadow input:not(:checked),:scope[data-theme="dark"] .switch.white-shadow:not(.on),:scope[data-theme="dark"] .addon.white-shadow,:scope[data-theme="dark"] .btn-group.white-shadow,:scope[data-theme="dark"] .btn-split.white-shadow,:scope[data-theme="dark"] .pager.white-shadow button:not(.on),:scope[data-theme="dark"] .chip.white-shadow:not(.on),:scope[data-theme="dark"] .toggle-group.white-shadow button:not(.on),:scope[data-theme="dark"] .people-pick.white-shadow button:not(.on),:scope[data-theme="dark"] .backtop.white-shadow{box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}
 :scope[data-theme="dark"] .field.white-shadow:hover,:scope[data-theme="dark"] .adv-input.white-shadow:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--see-border-hover),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
-:scope[data-theme="dark"] .seg.white-shadow,:scope[data-theme="dark"] .btn.white-shadow.secondary,
-:scope[data-theme="dark"] .chk.white-shadow input:not(:checked),
-:scope[data-theme="dark"] .switch.white-shadow:not(.on){box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}
-@media (prefers-color-scheme:dark){:scope[data-theme="auto"] .field.white-shadow,:scope[data-theme="auto"] .adv-input.white-shadow,:scope[data-theme="auto"] .tag-input.white-shadow,:scope[data-theme="auto"] .tbl-search.white-shadow,:scope[data-theme="auto"] .otp.white-shadow input{box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}}
-:scope[data-theme="dark"] .addon.white-shadow,:scope[data-theme="dark"] .btn-group.white-shadow,
-:scope[data-theme="dark"] .btn-split.white-shadow,:scope[data-theme="dark"] .pager.white-shadow button:not(.on),
-:scope[data-theme="dark"] .chip.white-shadow:not(.on),:scope[data-theme="dark"] .toggle-group.white-shadow button:not(.on),
-:scope[data-theme="dark"] .people-pick.white-shadow button:not(.on),:scope[data-theme="dark"] .backtop.white-shadow{
-  box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}
+@media (prefers-color-scheme:dark){:scope[data-theme="auto"] .field.white-shadow,:scope[data-theme="auto"] .adv-input.white-shadow,:scope[data-theme="auto"] .tag-input.white-shadow,:scope[data-theme="auto"] .tbl-search.white-shadow,:scope[data-theme="auto"] .otp.white-shadow input,:scope[data-theme="auto"] .seg.white-shadow,:scope[data-theme="auto"] .btn.white-shadow.secondary,:scope[data-theme="auto"] .chk.white-shadow input:not(:checked),:scope[data-theme="auto"] .switch.white-shadow:not(.on),:scope[data-theme="auto"] .addon.white-shadow,:scope[data-theme="auto"] .btn-group.white-shadow,:scope[data-theme="auto"] .btn-split.white-shadow,:scope[data-theme="auto"] .pager.white-shadow button:not(.on),:scope[data-theme="auto"] .chip.white-shadow:not(.on),:scope[data-theme="auto"] .toggle-group.white-shadow button:not(.on),:scope[data-theme="auto"] .people-pick.white-shadow button:not(.on),:scope[data-theme="auto"] .backtop.white-shadow{box-shadow:inset 0 0 0 1px var(--see-line-strong),0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}:scope[data-theme="auto"] .field.white-shadow:hover,:scope[data-theme="auto"] .adv-input.white-shadow:hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--see-border-hover),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}}
 @media (forced-colors:active){.field,.btn,.adv-input,.select-menu,.unit-menu{border:1px solid ButtonText}.btn.primary,.btn.danger,.chk input:checked,.switch.on{forced-color-adjust:none}}
 }
 
@@ -1948,13 +2035,13 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <tbody data-icon-weights></tbody>
  </table>
  <p class="icon-usage-note">字重只管线框描边；实心没有描边、不分字重。判断标准是与旁边同字重汉字「十」的笔画同粗，不再加粗（Regular 约 0.07em，其余按「十」字重比例缩放）：正文 Regular 用 400，按钮 Medium 用 500，标题 Bold 用 700，900 只给极强调或大标题旁。同一组、同一行不混字重。</p>
- <p class="icon-usage-note">窄字形：下拉箭头宽 10 / 12 / 16（约 0.6em），步进箭头宽 12 / 14 / 16、每个半高；高和基线与方 em 一致，间距从窄字宽边缘量。</p>
+ <p class="icon-usage-note">窄字形：下拉箭头宽 10 / 12 / 12（大号封顶中号，高 16 / 20 / 20），步进箭头宽 12 / 14 / 16、每个半高；高和基线与方 em 一致，间距从窄字宽边缘量。</p>
  <div class="icon-usage">
   <div class="icon-usage-card"><h3>用法（随顶部样式切换）</h3><div class="icon-usage-rows" data-icon-usage></div>
    <p class="icon-usage-note">图标尺寸和间距不随样式变；默认次要灰，拖动或操作时图标/外框变蓝。样式只改组件，页面框架固定。</p></div>
  </div>
  <div class="icon-toolbar">
-  <label class="icon-search"><span data-see-icon="search" data-icon-size="16"></span>
+  <label class="icon-search"><span data-see-icon="search" data-icon-size="16" data-icon-weight="400"></span>
    <input id="icon-search" type="search" placeholder="搜索图标：中文、英文或用途，如 删除 / trash / 日历" aria-label="搜索图标" autocomplete="off"></label>
   <span class="icon-tool-lab">风格</span>
   <span class="seg" data-icon-style-switch role="group" aria-label="图标风格">
@@ -2082,88 +2169,88 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="tbl-wrap"><table class="tbl" data-size="medium" data-table>
    <thead><tr>
     <th><input type="checkbox" class="tbl-check" data-check-all aria-label="全选本页"></th><th aria-label="展开"></th>
-    <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">名称<span class="sort-ic">↕</span></th>
+    <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">名称<span class="sort-ic"><span data-see-icon="sort" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></span></th>
     <th data-col="status">状态</th>
-    <th class="num sortable" tabindex="0" data-sort="value" aria-sort="none">数值<span class="sort-ic">↕</span></th>
+    <th class="num sortable" tabindex="0" data-sort="value" aria-sort="none">数值<span class="sort-ic"><span data-see-icon="sort" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></span></th>
     <th>进度</th><th class="num">环比</th><th>备注（双击编辑）</th><th>操作</th>
    </tr></thead><tbody><tr data-row data-status="正常" data-name="华东一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">东</span><span>华东一区<div class="cell-sub">区域 #01</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="1280">1,280</td>
 <td><span class="mini-progress"><i style="width:72%"></i></span>72%</td>
-<td class="num trend-up">↑ +8.2%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +8.2%</td>
 <td class="editable" title="双击编辑备注">备注1</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华东一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="华东二区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东二区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东二区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东二区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">东</span><span>华东二区<div class="cell-sub">区域 #02</div></span></div></td>
 <td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
 <td class="num" data-sort-val="640">640</td>
 <td><span class="mini-progress"><i style="width:45%"></i></span>45%</td>
-<td class="num trend-down">↓ -2.1%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -2.1%</td>
 <td class="editable" title="双击编辑备注">备注2</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华东二区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华南一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华南一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华南一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华南一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">南</span><span>华南一区<div class="cell-sub">区域 #03</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="980">980</td>
 <td><span class="mini-progress"><i style="width:63%"></i></span>63%</td>
-<td class="num trend-up">↑ +5.6%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +5.6%</td>
 <td class="editable" title="双击编辑备注">备注3</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="异常" data-name="华北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>华北一区<div class="cell-sub">区域 #04</div></span></div></td>
 <td data-col="status"><span class="badge red"><span class="dot"></span>异常</span></td>
 <td class="num" data-sort-val="320">320</td>
 <td><span class="mini-progress"><i style="width:28%"></i></span>28%</td>
-<td class="num trend-down">↓ -9.4%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -9.4%</td>
 <td class="editable" title="双击编辑备注">备注4</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="西南一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择西南一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西南一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西南一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">南</span><span>西南一区<div class="cell-sub">区域 #05</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="760">760</td>
 <td><span class="mini-progress"><i style="width:58%"></i></span>58%</td>
-<td class="num trend-up">↑ +3.3%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +3.3%</td>
 <td class="editable" title="双击编辑备注">备注5</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">西南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="西北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择西北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>西北一区<div class="cell-sub">区域 #06</div></span></div></td>
 <td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
 <td class="num" data-sort-val="410">410</td>
 <td><span class="mini-progress"><i style="width:39%"></i></span>39%</td>
-<td class="num trend-up">↑ +1.2%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +1.2%</td>
 <td class="editable" title="双击编辑备注">备注6</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">西北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="东北一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择东北一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开东北一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开东北一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">北</span><span>东北一区<div class="cell-sub">区域 #07</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="540">540</td>
 <td><span class="mini-progress"><i style="width:51%"></i></span>51%</td>
-<td class="num trend-down">↓ -0.8%</td>
+<td class="num trend-down"><span data-see-icon="arrow-down" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> -0.8%</td>
 <td class="editable" title="双击编辑备注">备注7</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">东北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华中一区">
 <td><input type="checkbox" class="tbl-check row-check" aria-label="选择华中一区"></td>
-<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华中一区详情">›</button></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华中一区详情"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></td>
 <td><div class="cell-main"><span class="avatar sm">中</span><span>华中一区<div class="cell-sub">区域 #08</div></span></div></td>
 <td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
 <td class="num" data-sort-val="890">890</td>
 <td><span class="mini-progress"><i style="width:67%"></i></span>67%</td>
-<td class="num trend-up">↑ +6.9%</td>
+<td class="num trend-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> +6.9%</td>
 <td class="editable" title="双击编辑备注">备注8</td>
 <td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
 <tr class="tbl-detail" hidden><td colspan="9">华中一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr></tbody>
@@ -2172,11 +2259,11 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="tbl-foot"><span data-page-info>共 8 条</span><span class="sp" style="flex:1"></span>
    <label>每页 <select class="tbl-select" data-page-size aria-label="每页条数"><option value="4" selected>4</option><option value="8">8</option><option value="20">20</option></select> 条</label>
    <span class="pager" data-size="small" data-pager></span></div>
-  <p class="tbl-note">点表头排序（升→降→取消）；搜索与状态筛选叠加；勾选出现批量条（全选含半选）；› 展开详情；备注双击或点“编辑”改名，回车保存、Esc 取消。</p>
+  <p class="tbl-note">点表头排序（升→降→取消）；搜索与状态筛选叠加；勾选出现批量条（全选含半选）；点展开图标看详情；备注双击或点“编辑”改名，回车保存、Esc 取消。</p>
  </div></div>
 
 <div class="lib-item"><p class="lib-lab">空状态 Empty（无数据 / 筛选无结果）</p>
- <div class="tbl-wrap tbl-state"><div class="empty"><div class="ic">◇</div>暂无数据<br>
+ <div class="tbl-wrap tbl-state"><div class="empty"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<br>
  <span style="font-size:12px">当前筛选条件下没有结果</span>
  <div style="margin-top:10px"><button type="button" class="btn outline" data-size="small" data-state-action="已清除筛选">清除筛选</button></div></div></div></div>
 
@@ -2223,7 +2310,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <div class="lib-item"><p class="lib-lab">树形表格 Tree Table</p>
  <div class="tbl-wrap"><table class="tbl" data-size="medium"><thead><tr><th>节点</th><th class="num">数量</th></tr></thead>
  <tbody>
-  <tr><td><button type="button" class="icon-act expand-btn open" data-tree-toggle aria-expanded="true">›</button><b>全部</b></td><td class="num">1,280</td></tr>
+  <tr><td><button type="button" class="icon-act expand-btn open" data-tree-toggle aria-expanded="true"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><b>全部</b></td><td class="num">1,280</td></tr>
   <tr data-tree-child><td><span class="tree-indent"></span>子项一</td><td class="num">760</td></tr>
   <tr data-tree-child><td><span class="tree-indent"></span>子项二</td><td class="num">520</td></tr>
   <tr><td><span class="tree-indent"></span><span class="tree-indent"></span>叶子节点</td><td class="num">128</td></tr>
@@ -2236,9 +2323,9 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <template id="chart-template">
 <div class="lib-item wide"><p class="lib-lab">指标卡 + 迷你趋势 Sparkline</p>
  <div class="kpi-row">
-  <div class="kpi"><div class="lab">总访问</div><div class="val">12,480</div><div class="delta-up">↑ 8.2% 较昨日</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-  <div class="kpi"><div class="lab">转化率</div><div class="val">4.6%</div><div class="delta-up">↑ 0.4pt</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
-  <div class="kpi"><div class="lab">跳出率</div><div class="val">31%</div><div class="delta-down">↑ 2.1% 变差</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">总访问</div><div class="val">12,480</div><div class="delta-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 8.2% 较昨日</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">转化率</div><div class="val">4.6%</div><div class="delta-up"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 0.4pt</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">跳出率</div><div class="val">31%</div><div class="delta-down"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 2.1% 变差</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
  </div></div>
 
 <div class="lib-item wide"><div class="chart-card" data-chart>
@@ -2324,7 +2411,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 
 <div class="lib-item"><div class="chart-card">
  <div class="chart-head"><h3>图表空状态 Empty</h3></div>
- <div class="chart-state"><div class="ic">◇</div>暂无数据<br><span style="font-size:12px">换个时间范围试试</span></div>
+ <div class="chart-state"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<br><span style="font-size:12px">换个时间范围试试</span></div>
 </div></div>
 
 <div class="lib-item"><div class="chart-card" aria-busy="true">
@@ -2344,20 +2431,20 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <div class="adv-card typo"><h1>一级标题</h1><h2>二级标题</h2><p>正文段落，<mark>标记文字</mark>、<s>删除线</s>、<u>下划线</u>、<code>code</code>。</p><p class="small">辅助小字 · 12px · 次要颜色</p></div></div>
 <div class="lib-item"><p class="lib-lab">图标 Icon（SEE SVG 系统 · 16/20/24 三档）</p>
  <div class="adv-card"><div class="lib-row" style="color:var(--see-muted)">
-  <span data-see-icon="home" data-icon-size="20"></span><span data-see-icon="search" data-icon-size="20"></span>
-  <span data-see-icon="edit" data-icon-size="20"></span><span data-see-icon="trash" data-icon-size="20"></span>
-  <span data-see-icon="settings" data-icon-size="20"></span><span data-see-icon="star" data-icon-size="20"></span>
+  <span data-see-icon="home" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="search" data-icon-size="20" data-icon-weight="400"></span>
+  <span data-see-icon="edit" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="trash" data-icon-size="20" data-icon-weight="400"></span>
+  <span data-see-icon="settings" data-icon-size="20" data-icon-weight="400"></span><span data-see-icon="star" data-icon-size="20" data-icon-weight="400"></span>
  </div><p class="tbl-note" style="margin:10px 0">完整目录、尺寸、描边和间距规则已独立成区。</p>
  <a class="btn outline" data-size="medium" href="#icons">查看图标系统</a></div></div>
 <div class="lib-item"><p class="lib-lab">悬浮按钮 FloatButton / SpeedDial（点开子操作）</p>
- <div class="float-demo"><div class="float-actions" data-float-actions><button type="button" aria-label="新增">＋</button><button type="button" aria-label="编辑">✎</button><button type="button" aria-label="分享">↗</button></div><button type="button" class="float-btn" data-float aria-label="展开悬浮操作" aria-expanded="false">＋</button></div></div>
+ <div class="float-demo"><div class="float-actions" data-float-actions><button type="button" aria-label="新增"><span data-see-icon="plus" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" aria-label="编辑"><span data-see-icon="edit" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" aria-label="分享"><span data-see-icon="share" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button></div><button type="button" class="float-btn" data-float aria-label="展开悬浮操作" aria-expanded="false"><span data-see-icon="plus" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button></div></div>
 <div class="lib-item wide"><p class="lib-lab">评论 Comment / 动态项 ActivityItem（Arco · Fluent）</p>
  <div class="adv-card"><div class="comment"><span class="avatar">乐</span><div class="body"><div class="who">乐乐姐姐<span class="when">2 小时前</span></div><p>这一版输入框的拖动回位很好用，百分比局部改字也不丢 % 了。</p>
- <div class="acts"><button type="button" data-like>♥ 赞 12</button><button type="button">回复</button><button type="button">分享</button></div></div></div>
+ <div class="acts"><button type="button" data-like><span data-see-icon="heart" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span> 赞 12</button><button type="button">回复</button><button type="button">分享</button></div></div></div>
  <div class="comment reply"><span class="avatar sm grey">回</span><div class="body"><div class="who">回复者<span class="when">1 小时前</span></div><p>同感，目录搜索也方便。</p></div></div></div></div>
 <div class="lib-item wide"><p class="lib-lab">页头 PageHeader（Element：返回 / 标题 / 操作）</p>
  <div class="page-head"><div class="crumb" style="margin-bottom:8px"><a href="#directory">组件</a><span class="sep">/</span><span class="cur">表格</span></div>
- <div class="row"><button type="button" class="btn text" data-size="medium">← 返回</button><h3>表格全状态</h3><span class="badge blue">已发布</span>
+ <div class="row"><button type="button" class="btn text" data-size="medium"><span data-see-icon="arrow-left" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 返回</button><h3>表格全状态</h3><span class="badge blue">已发布</span>
  <button type="button" class="btn outline" data-size="medium">导出</button><button type="button" class="btn solid" data-size="medium">新建</button></div>
  <p>页头把面包屑、标题、状态和主操作放在一起，详情页常用。</p></div></div>
 <div class="lib-item"><p class="lib-lab">复合按钮 CompoundButton / 行内加载 InlineLoading（Fluent · Carbon）</p>
@@ -2403,7 +2490,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <nav class="top-nav" data-top-nav aria-label="顶部导航"><span class="logo">SEE</span><button type="button" class="on">首页</button><button type="button">组件</button><button type="button">文档</button><span class="sp"></span><span class="avatar sm">乐</span></nav>
   <div style="display:flex;gap:22px;align-items:flex-start">
    <nav class="anchor-nav" aria-label="锚点"><a href="#advanced" class="on">表单</a><a href="#advanced">日历</a><a href="#advanced">导航</a></nav>
-   <button type="button" class="backtop" data-backtop aria-label="回到顶部">↑</button>
+   <button type="button" class="backtop" data-backtop aria-label="回到顶部"><span data-see-icon="arrow-up" data-icon-size="20" data-icon-weight="500" aria-hidden="true"></span></button>
   </div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">面包屑 Breadcrumb / 分割线 Divider</p>
@@ -2414,7 +2501,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div style="font-size:13px">左 <span class="divider-v"></span> 右（竖分割线）</div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">下拉菜单 Dropdown（触发器 + 菜单）</p>
- <div class="dd-wrap"><button type="button" class="btn outline" data-size="medium" data-dropdown aria-haspopup="menu" aria-expanded="false">更多操作 ▾</button>
+ <div class="dd-wrap"><button type="button" class="btn outline" data-size="medium" data-dropdown aria-haspopup="menu" aria-expanded="false">更多操作 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></button>
  <div class="menu dd-menu" role="menu"><button type="button">编辑</button><button type="button">复制</button><div class="menu-sep"></div><button type="button" class="danger">删除</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">菜单 Menu</p>
  <div class="menu" role="menu">
@@ -2426,10 +2513,10 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <button type="button" class="danger" role="menuitem">删除</button>
  </div></div>
 <div class="lib-item wide"><p class="lib-lab">分页 Pagination</p>
- <div class="pager" data-size="large"><button type="button" disabled>‹</button><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button">›</button></div></div>
+ <div class="pager" data-size="large"><button type="button" disabled><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div></div>
 <div class="lib-item wide"><p class="lib-lab">步骤条 Steps</p>
  <div class="steps">
-  <span class="step done"><span class="n">✓</span>已完成<span class="line"></span></span>
+  <span class="step done"><span class="n"><span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></span>已完成<span class="line"></span></span>
   <span class="step cur"><span class="n">2</span>进行中<span class="line"></span></span>
   <span class="step"><span class="n">3</span>待处理</span>
  </div></div>
@@ -2439,23 +2526,23 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <div class="tab-pane">当前标签页内容。</div></div>
 <div class="lib-item"><p class="lib-lab">侧边导航 Sidebar</p>
  <nav class="side-nav" data-side-nav aria-label="侧边导航">
-  <button type="button" class="on">⌂ 概览</button><button type="button">▦ 组件<span class="badge blue cnt">12</span></button>
-  <button type="button">▤ 表格</button><button type="button">◔ 图表</button><button type="button">⚙ 设置</button>
+  <button type="button" class="on"><span data-see-icon="home" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 概览</button><button type="button"><span data-see-icon="grid" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 组件<span class="badge blue cnt">12</span></button>
+  <button type="button"><span data-see-icon="file" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 表格</button><button type="button"><span data-see-icon="chart" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 图表</button><button type="button"><span data-see-icon="settings" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 设置</button>
  </nav></div>
 <div class="lib-item"><p class="lib-lab">固钉 Affix（滚动时吸顶）</p>
- <div class="affix-demo"><div class="pin">📌 吸顶工具条（滚动此框试试）</div><p>内容一<br>内容二<br>内容三<br>内容四<br>内容五<br>内容六</p></div></div>
+ <div class="affix-demo"><div class="pin"><span data-see-icon="pin" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 吸顶工具条（滚动此框试试）</div><p>内容一<br>内容二<br>内容三<br>内容四<br>内容五<br>内容六</p></div></div>
 <div class="lib-item"><p class="lib-lab">应用栏 / 底部导航 AppBar · BottomNavigation</p>
- <div class="appbar"><span>☰</span><b style="flex:1">应用标题</b><span>⌕</span><span>⋮</span></div>
- <div class="bottom-nav" data-bottom-nav><button type="button" class="on"><b>⌂</b>首页</button><button type="button"><b>▦</b>组件</button><button type="button"><b>★</b>收藏</button><button type="button"><b>☺</b>我的</button></div></div>
+ <div class="appbar"><span><span data-see-icon="menu" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><b style="flex:1">应用标题</b><span><span data-see-icon="search" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span><span data-see-icon="more" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span></div>
+ <div class="bottom-nav" data-bottom-nav><button type="button" class="on"><b><span data-see-icon="home" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>首页</button><button type="button"><b><span data-see-icon="grid" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>组件</button><button type="button"><b><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>收藏</button><button type="button"><b><span data-see-icon="user" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></b>我的</button></div></div>
 <div class="lib-item wide"><p class="lib-lab">菜单栏 Menubar / 命令栏 CommandBar（Radix · Fluent · Carbon）</p>
  <div class="menubar" data-menubar><button type="button" class="on">文件</button><button type="button">编辑</button><button type="button">视图</button><button type="button">插入</button><button type="button">帮助</button></div>
- <div class="cmdbar"><button type="button" class="btn solid" data-size="small">＋ 新建</button><button type="button" class="btn outline" data-size="small">上传</button><button type="button" class="btn outline" data-size="small">分享</button><span style="flex:1"></span><button type="button" class="btn text" data-size="small">筛选 ▾</button><button type="button" class="btn text" data-size="small">⋯ 更多</button></div></div>
+ <div class="cmdbar"><button type="button" class="btn solid" data-size="small"><span data-see-icon="plus" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 新建</button><button type="button" class="btn outline" data-size="small">上传</button><button type="button" class="btn outline" data-size="small">分享</button><span style="flex:1"></span><button type="button" class="btn text" data-size="small">筛选 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></button><button type="button" class="btn text" data-size="small"><span data-see-icon="more" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 更多</button></div></div>
 </template>
 <template id="tpl-inputs">
 <div class="lib-item wide"><p class="lib-lab">表单 Form（标签 / 必填 / 帮助 / 校验四态）</p>
  <div class="adv-card">
   <div class="form-row"><label for="form-name"><span class="req" aria-hidden="true">*</span>名称</label><div><input id="form-name" class="adv-input err" value="" placeholder="请输入名称" aria-invalid="true" aria-describedby="form-name-msg" required><div class="form-msg err" id="form-name-msg">名称不能为空</div></div></div>
-  <div class="form-row"><label for="form-email">邮箱</label><div><input id="form-email" class="adv-input ok" type="email" value="a@example.com" aria-describedby="form-email-msg"><div class="form-msg ok" id="form-email-msg">✓ 格式正确</div></div></div>
+  <div class="form-row"><label for="form-email">邮箱</label><div><input id="form-email" class="adv-input ok" type="email" value="a@example.com" aria-describedby="form-email-msg"><div class="form-msg ok" id="form-email-msg"><span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span> 格式正确</div></div></div>
   <div class="form-row"><label for="form-note">备注</label><div><input id="form-note" class="adv-input warn" value="接近上限" aria-describedby="form-note-msg"><div class="form-msg warn" id="form-note-msg">内容较长，请确认</div></div></div>
   <div class="form-row"><label for="form-disabled">禁用</label><div><input id="form-disabled" class="adv-input" value="不可编辑" disabled><div class="form-help">帮助文字：说明填写规则。</div></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" data-size="medium">取消</button><button type="button" class="btn primary" data-size="medium" data-adv-toast="已提交（演示）">提交</button></div>
@@ -2468,8 +2555,8 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <button type="button">@乐乐姐姐<span class="meta">提及</span></button>
  </div></div></div>
 <div class="lib-item"><p class="lib-lab">标签输入 Tags Input（回车添加）</p>
- <div class="tag-input" data-tag-input><span class="tag">设计<button type="button" aria-label="移除">×</button></span><span class="tag">前端<button type="button" aria-label="移除">×</button></span><input placeholder="输入后回车" aria-label="添加标签"></div>
- <div class="form-help">点 × 移除；输入框内回车新增。</div></div>
+ <div class="tag-input" data-tag-input><span class="tag">设计<button type="button" aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">前端<button type="button" aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><input placeholder="输入后回车" aria-label="添加标签"></div>
+ <div class="form-help">点关闭图标移除；输入框内回车新增。</div></div>
 <div class="lib-item"><p class="lib-lab">验证码 OTP（自动跳格）</p>
  <div class="otp" data-otp><input maxlength="1" inputmode="numeric" aria-label="第1位"><input maxlength="1" inputmode="numeric" aria-label="第2位"><input maxlength="1" inputmode="numeric" aria-label="第3位"><input maxlength="1" inputmode="numeric" aria-label="第4位"><input maxlength="1" inputmode="numeric" aria-label="第5位"><input maxlength="1" inputmode="numeric" aria-label="第6位"></div>
  <div class="form-help">输入后自动跳下一格，退格回上一格。</div></div>
@@ -2491,16 +2578,19 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
   <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
   <div class="addon"><input class="adv-input" placeholder="域名" aria-label="域名"><span class="post">.com</span></div>
+  <div class="addon" data-size="small"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="2560" min="1" aria-label="宽度（移入显示步进）"></div>
+  <div class="addon" data-size="small"><span class="pre"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1600" readonly aria-label="高度只读"></div>
+  <div class="addon select-only"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">动态输入 DynamicInput（Naive：增删行）</p>
  <div class="adv-card" data-dynamic><div class="dyn-row"><input class="adv-input" value="第一项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
  <div class="dyn-row"><input class="adv-input" value="第二项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
- <button type="button" class="btn dashed outline" data-size="medium" data-dyn-add style="width:100%">＋ 添加一项</button></div></div>
+ <button type="button" class="btn dashed outline" data-size="medium" data-dyn-add style="width:100%"><span data-see-icon="plus" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 添加一项</button></div></div>
 <div class="lib-item"><p class="lib-lab">可清除 / 搜索按钮 Clearable · Search</p>
  <div class="lib-col">
   <div class="field" data-size="large" data-clearable><input value="可一键清除的内容" aria-label="可清除输入框"><button type="button" class="icon-btn clear-btn" aria-label="清除内容"><span data-see-icon="close" aria-hidden="true"></span></button></div>
   <div class="field" data-size="large"><input placeholder="输入关键词" aria-label="带按钮搜索" data-search-action-input><button type="button" class="field-action" data-search-action>搜索</button></div>
-  <div class="form-help">有内容才显示清除 ×；搜索按钮与框同高、贴右缘。</div>
+  <div class="form-help">有内容才显示清除图标；搜索按钮与框同高、贴右缘。</div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">数字范围 / 金额格式化 Range · Amount</p>
  <div class="lib-col">
@@ -2527,23 +2617,23 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <template id="tpl-entry">
 <div class="lib-item wide"><p class="lib-lab">级联选择 Cascader（点选逐级展开）</p>
  <div class="cascader" data-cascader>
-  <ul><li><button type="button" class="on" data-cas="0">华东<span>›</span></button></li><li><button type="button" data-cas="0">华北<span>›</span></button></li><li><button type="button" data-cas="0">华南<span>›</span></button></li></ul>
-  <ul><li><button type="button" class="on" data-cas="1">上海<span>›</span></button></li><li><button type="button" data-cas="1">江苏<span>›</span></button></li><li><button type="button" data-cas="1">浙江<span>›</span></button></li></ul>
+  <ul><li><button type="button" class="on" data-cas="0">华东<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="0">华北<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="0">华南<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li></ul>
+  <ul><li><button type="button" class="on" data-cas="1">上海<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="1">江苏<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li><li><button type="button" data-cas="1">浙江<span><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></li></ul>
   <ul><li><button type="button" data-cas="2">浦东新区</button></li><li><button type="button" class="on" data-cas="2">徐汇区</button></li><li><button type="button" data-cas="2">静安区</button></li></ul>
  </div><div class="form-help" data-cas-path>已选：华东 / 上海 / 徐汇区</div></div>
 <div class="lib-item"><p class="lib-lab">树选择 TreeSelect（下拉里选树节点）</p>
- <div class="adv-card"><button type="button" class="adv-input" data-treeselect aria-expanded="false" style="text-align:left;cursor:pointer">请选择部门 ▾</button>
+ <div class="adv-card"><button type="button" class="adv-input" data-treeselect aria-expanded="false" style="text-align:left;cursor:pointer">请选择部门 <span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
  <div class="tree" data-tree-panel hidden style="margin-top:8px"><ul><li><button type="button" class="tn on" data-tree-pick aria-pressed="true">总部</button><ul><li><button type="button" class="tn" data-tree-pick aria-pressed="false">设计部</button></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">开发部</button></li></ul></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">分公司</button></li></ul></div></div></div>
 <div class="lib-item wide"><p class="lib-lab">穿梭框 Transfer（勾选后移动）</p>
  <div class="transfer" data-transfer>
   <div class="box"><h4>待选</h4><div data-from>
    <label><input type="checkbox" class="tbl-check">选项一</label><label><input type="checkbox" class="tbl-check">选项二</label><label><input type="checkbox" class="tbl-check">选项三</label></div></div>
-  <div class="mid"><button type="button" class="btn outline" data-size="small" data-move="right" aria-label="右移">›</button><button type="button" class="btn outline" data-size="small" data-move="left" aria-label="左移">‹</button></div>
+  <div class="mid"><button type="button" class="btn outline" data-size="small" data-move="right" aria-label="右移"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><button type="button" class="btn outline" data-size="small" data-move="left" aria-label="左移"><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="box"><h4>已选</h4><div data-to><label><input type="checkbox" class="tbl-check">选项四</label></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">日历 Calendar / 日期范围</p>
  <div class="calendar" data-calendar>
-  <div class="cal-head"><button type="button" class="icon-act" aria-label="上月" data-cal-prev>‹</button><span data-cal-head>2026 年 12 月</span><button type="button" class="icon-act" aria-label="下月" data-cal-next>›</button></div>
+  <div class="cal-head"><button type="button" class="icon-act" aria-label="上月" data-cal-prev><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button><span data-cal-head>2026 年 12 月</span><button type="button" class="icon-act" aria-label="下月" data-cal-next><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="cal-grid"><span class="dow">一</span><span class="dow">二</span><span class="dow">三</span><span class="dow">四</span><span class="dow">五</span><span class="dow">六</span><span class="dow">日</span></div>
   <div class="cal-grid" data-cal-days></div>
   <div class="form-help" data-cal-text>已选范围：12 月 10 日 – 16 日</div>
@@ -2551,21 +2641,21 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <div class="lib-item"><p class="lib-lab">评分 Rate / 上传 Upload</p>
  <div class="lib-col">
   <div class="rate" role="radiogroup" aria-label="评分">
-   <button type="button" class="on" role="radio" aria-checked="false" aria-label="1 星">★</button><button type="button" class="on" role="radio" aria-checked="false" aria-label="2 星">★</button>
-   <button type="button" class="on" role="radio" aria-checked="true" aria-label="3 星">★</button><button type="button" role="radio" aria-checked="false" aria-label="4 星">★</button>
-   <button type="button" role="radio" aria-checked="false" aria-label="5 星">★</button>
+   <button type="button" class="on" role="radio" aria-checked="false" aria-label="1 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button><button type="button" class="on" role="radio" aria-checked="false" aria-label="2 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button>
+   <button type="button" class="on" role="radio" aria-checked="true" aria-label="3 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" data-icon-style="filled" aria-hidden="true"></span></button><button type="button" role="radio" aria-checked="false" aria-label="4 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></button>
+   <button type="button" role="radio" aria-checked="false" aria-label="5 星"><span data-see-icon="star" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></button>
   </div>
   <div class="upload" role="button" tabindex="0">点击或拖拽文件到这里上传</div>
  </div></div>
 <div class="lib-item wide"><p class="lib-lab">文件列表 Upload List（进度 / 失败重试 / 移除）</p>
  <div class="file-list" data-file-list>
-  <div class="file-item"><span>▤</span><span class="grow">报告.pdf<div class="progress sm" style="margin-top:5px"><i style="width:72%"></i></div></span><span class="meta">72%</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
-  <div class="file-item"><span>▦</span><span class="grow">数据.xlsx<div class="meta">上传完成 · 2.4 MB</div></span><span class="badge green">完成</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
-  <div class="file-item err2"><span>▧</span><span class="grow">图片.png<div class="meta" style="color:var(--see-chart-5)">上传失败</div></span><button type="button" class="btn text" data-size="small" data-adv-toast="重试中（演示）">重试</button><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
+  <div class="file-item"><span><span data-see-icon="file" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">报告.pdf<div class="progress sm" style="margin-top:5px"><i style="width:72%"></i></div></span><span class="meta">72%</span><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="file-item"><span><span data-see-icon="grid" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">数据.xlsx<div class="meta">上传完成 · 2.4 MB</div></span><span class="badge green">完成</span><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="file-item err2"><span><span data-see-icon="image" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><span class="grow">图片.png<div class="meta" style="color:var(--see-chart-5)">上传失败</div></span><button type="button" class="btn text" data-size="small" data-adv-toast="重试中（演示）">重试</button><button type="button" class="icon-act" data-file-remove aria-label="移除"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">人员卡 Persona / 人员选择 PeoplePicker（Fluent）</p>
  <div class="adv-card"><div class="persona"><span class="avatar">乐</span><span><b>乐乐姐姐</b><span>在线 · 创作者</span></span><span class="badge green" style="margin-left:auto"><span class="dot"></span>在线</span></div>
- <div class="people-pick" data-people><button type="button" class="on">乐乐姐姐 ✓</button><button type="button">设计师</button><button type="button">开发</button><button type="button">运营</button></div></div></div>
+ <div class="people-pick" data-people><button type="button" class="on">乐乐姐姐 <span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></button><button type="button">设计师</button><button type="button">开发</button><button type="button">运营</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">开关按钮组 ToggleGroup / 内容切换 ContentSwitcher（Radix · Carbon）</p>
  <div class="toggle-group" data-toggle-group><button type="button" class="on" aria-pressed="true">列表</button><button type="button" aria-pressed="false">卡片</button><button type="button" aria-pressed="false">图表</button></div>
  <p class="tbl-note">和分段选择的区别：可多选开关、图标按钮组也归这类</p></div>
@@ -2585,13 +2675,13 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <div class="lib-item"><p class="lib-lab">徽标 Badge / 标签 Tag</p>
  <div class="lib-col">
   <div class="lib-row"><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span></div>
-  <div class="lib-row"><span class="tag">标签一<button type="button" aria-label="移除标签一">×</button></span><span class="tag">标签二<button type="button" aria-label="移除标签二">×</button></span></div>
+  <div class="lib-row"><span class="tag">标签一<button type="button" aria-label="移除标签一"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">标签二<button type="button" aria-label="移除标签二"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">轮播 Carousel</p>
  <div class="carousel" data-carousel>
-  <button type="button" class="arrow" style="left:10px" data-car="-1" aria-label="上一张">‹</button>
+  <button type="button" class="arrow" style="left:10px" data-car="-1" aria-label="上一张"><span data-see-icon="chevron-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
   <div class="slide"><h3 data-car-title>第一张</h3><p data-car-text>轮播说明文字</p></div>
-  <button type="button" class="arrow" style="right:10px" data-car="1" aria-label="下一张">›</button>
+  <button type="button" class="arrow" style="right:10px" data-car="1" aria-label="下一张"><span data-see-icon="chevron-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button>
   <div class="dots" data-car-dots></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">图片画廊 / 预览 Gallery</p>
@@ -2601,8 +2691,8 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  </div><div class="form-help" data-gallery-text>预览：图一（点选切换）</div></div>
 <div class="lib-item"><p class="lib-lab">折叠面板 Accordion</p>
  <div class="acc">
-  <details open><summary>第一项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
-  <details><summary>第二项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
+  <details open><summary>第一项<span><span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></summary><div class="acc-body">展开内容。</div></details>
+  <details><summary>第二项<span><span data-see-icon="chevron-down-narrow" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></summary><div class="acc-body">展开内容。</div></details>
  </div></div>
 <div class="lib-item"><p class="lib-lab">描述列表 Descriptions</p>
  <dl class="desc"><dt>名称</dt><dd>示例</dd><dt>状态</dt><dd>正常</dd><dt>更新</dt><dd>2026-12-19</dd></dl></div>
@@ -2618,7 +2708,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <div class="lib-item"><p class="lib-lab">二维码 QRCode（状态 / 刷新）</p>
  <div class="lib-row"><div class="qr" role="img" aria-label="二维码演示"></div><div><p style="font-size:13px;color:var(--see-muted);margin:0 0 8px">扫码打开页面</p><button type="button" class="btn outline" data-size="small" data-toast="二维码已刷新">刷新</button></div></div></div>
 <div class="lib-item"><p class="lib-lab">统计数值 Statistic</p>
- <div class="stat"><div class="lab">总访问量</div><div class="val">12,480</div><div class="delta">↑ 较昨日 +8.2%</div></div></div>
+ <div class="stat"><div class="lab">总访问量</div><div class="val">12,480</div><div class="delta"><span data-see-icon="arrow-up" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span> 较昨日 +8.2%</div></div></div>
 <div class="lib-item"><p class="lib-lab">时间轴 Timeline</p>
  <ul class="timeline">
   <li class="done">已提交<div class="t">09:00</div></li>
@@ -2639,7 +2729,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <div class="kanban">
   <div class="col"><h4>待处理 · 2</h4><div class="kcard">整理组件清单</div><div class="kcard">补日历状态</div></div>
   <div class="col"><h4>进行中 · 1</h4><div class="kcard">组件库精进<span class="badge blue" style="margin-left:6px">高优先</span></div></div>
-  <div class="col"><h4>已完成 · 1</h4><div class="kcard">表格全状态 ✓</div></div>
+  <div class="col"><h4>已完成 · 1</h4><div class="kcard">表格全状态 <span data-see-icon="check" data-icon-size="16" data-icon-weight="700" aria-hidden="true"></span></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">虚拟列表 Virtual List（长列表滚动）</p>
  <div class="vlist" data-vlist tabindex="0" aria-label="长列表"></div>
@@ -2662,10 +2752,10 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <template id="tpl-feedback">
 <div class="lib-item wide"><p class="lib-lab">警告提示 Alert</p>
  <div class="lib-col">
-  <div class="alert info"><span><b>提示</b>　这是一条信息提示。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert ok"><span><b>成功</b>　操作已完成。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert warn"><span><b>警告</b>　请检查输入。</span><button type="button" class="x" aria-label="关闭">×</button></div>
-  <div class="alert err2"><span><b>错误</b>　操作失败。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+  <div class="alert info"><span><b>提示</b>　这是一条信息提示。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert ok"><span><b>成功</b>　操作已完成。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert warn"><span><b>警告</b>　请检查输入。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="alert err2"><span><b>错误</b>　操作失败。</span><button type="button" class="x" aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">弹框 / 抽屉 / 轻提示</p>
  <div class="lib-row">
@@ -2701,13 +2791,13 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="ring" role="img" aria-label="进度 72%"><span>72%</span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">结果页 Result</p>
- <div class="result"><div class="ric">✓</div><h3>提交成功</h3><p>结果说明文字。</p>
+ <div class="result"><div class="ric"><span data-see-icon="check" data-icon-size="24" data-icon-weight="700" aria-hidden="true"></span></div><h3>提交成功</h3><p>结果说明文字。</p>
  <button type="button" class="btn primary" data-size="medium">返回</button></div></div>
 <div class="lib-item"><p class="lib-lab">骨架屏 Skeleton / 空状态 Empty</p>
  <div class="lib-col">
   <div class="lib-row"><div class="skel" style="width:40px;height:40px;border-radius:50%"></div>
   <div style="flex:1"><div class="skel" style="height:14px;width:60%;margin-bottom:8px"></div><div class="skel" style="height:14px;width:90%"></div></div></div>
-  <div class="empty"><div class="ic">◇</div>暂无数据<div style="margin-top:10px"><button type="button" class="btn outline" data-size="small">刷新</button></div></div>
+  <div class="empty"><div class="ic"><span data-see-icon="inbox" data-icon-size="24" data-icon-weight="400" aria-hidden="true"></span></div>暂无数据<div style="margin-top:10px"><button type="button" class="btn outline" data-size="small">刷新</button></div></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">加载中 Spin（小 / 中 / 大 + 遮罩）</p>
  <div class="lib-row" style="gap:22px"><span class="spin" style="width:16px;height:16px;border-width:2px"></span><span class="spin"></span><span class="spin" style="width:38px;height:38px;border-width:4px"></span><span style="font-size:13px;color:var(--see-muted)">加载中…</span></div></div>
@@ -2765,7 +2855,7 @@ field.height = size;</div>
 
 <div class="overlay" id="lib-modal" role="dialog" aria-modal="true" aria-labelledby="lib-modal-title">
  <div class="modal">
-  <div class="m-head"><h3 id="lib-modal-title">弹框标题</h3><button type="button" class="x-btn" data-close aria-label="关闭">×</button></div>
+  <div class="m-head"><h3 id="lib-modal-title">弹框标题</h3><button type="button" class="x-btn" data-close aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <div class="m-body">弹框正文。点击遮罩、关闭按钮或按 Esc 关闭。</div>
   <div class="m-foot"><button type="button" class="btn secondary" data-size="medium" data-close>取消</button>
   <button type="button" class="btn primary" data-size="medium" data-close>确定</button></div>
@@ -2775,7 +2865,7 @@ field.height = size;</div>
  <div class="drawer-bg" data-close-drawer></div>
  <aside class="drawer" role="dialog" aria-modal="true" aria-label="抽屉">
   <div style="display:flex;justify-content:space-between;align-items:center">
-   <h3>抽屉标题</h3><button type="button" class="x-btn" data-close-drawer aria-label="关闭">×</button></div>
+   <h3>抽屉标题</h3><button type="button" class="x-btn" data-close-drawer aria-label="关闭"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
   <p>抽屉正文。点击遮罩、关闭按钮或按 Esc 关闭。</p>
  </aside>
 </div>
@@ -2785,13 +2875,13 @@ field.height = size;</div>
   <b>几何（算出来的，不是估的）</b><br>
   拖动区：small 图标16、上下左右距5、图标到文字8 → 区宽29；medium 图标20、距6 → 区宽34；large 图标24、距8 → 区宽40。<br>
   上下箭头：每图标 8×12（用户 SVG），上下相接合并 16×12，距右5/上5/下5；可操作区上下各 21×13，右贴框缘；hover 灰底 16×10、圆角1、贴中线互不越界。<br>
-  下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 24×16 距右8。<br>
+  下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 封顶中号 20×12 距右8（大号框不放大箭头）。<br>
   默认灰底；hover 只显示稍深的外框、底色不变；操作中外框变蓝；移入拖动区只图标变蓝；内层输入无边框（去嵌套）。不可用时底色不变，只文字和图标变灰，移入/点击都无反应。<br>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
   百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；单位分割线高=图标尺寸（16/20/24）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
   <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
-<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共159个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
+<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
 <b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
 <b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>
 <b>进阶补全</b>：设计令牌、表单校验四态、自动完成/提及、标签输入、验证码、密码强度、级联、穿梭框、日历日期范围、双滑杆刻度、颜色选择、侧边/顶部/锚点导航、轮播、画廊、通知、气泡确认、命令面板、文件列表、异常页403/404/500、代码块、加载遮罩、水印、倒计时、看板、虚拟列表、输入组；正文只摆一份，交互可点。<br>
@@ -2806,7 +2896,9 @@ field.height = size;</div>
 </div>
 <script>
 /* SEE UI 行为脚本：图标/字段/选择等。演示区初始化在宿主页面自动跳过（按元素存在守卫）。 */
-window.SEE_UI=window.SEE_UI||{version:'2.1.2'};
+/* IIFE 包裹：内部声明不进全局，只暴露 window.SeeUI 一个命名空间，
+   避免与宿主同名函数/变量冲突（旧 window.SEE_UI 双命名空间已删，无引用）。 */
+(()=>{
 /* 生命周期：每个已绑字段登记全部监听与清理动作，SeeUI.destroy(root) 可整批解绑
    （宿主单页增删字段不残留 document/window 监听）；destroy 后可重新 init。
    不依赖 AbortController，旧浏览器同样可用。 */
@@ -2814,6 +2906,44 @@ const boundFields=new Map();
 function listen(ctx,target,type,fn,opts){
   target.addEventListener(type,fn,opts);
   ctx.listeners.push([target,type,fn,opts]);
+}
+/* 浮层传送：fixed 浮层挂回 body 直下的 .see-ui.see-portal 根。
+   宿主祖先只要带 transform/filter/perspective，就会成为 fixed 的
+   包含块，浮层按视口算的坐标全偏移；传送后只认视口。
+   传送根复制原 .see-ui 根的 data-env/data-theme 与内联 --see-* 令牌，
+   打开浮层时 sync() 再同步一次（顶部样式/主题切换后不串色）。
+   返回 cleanup：把浮层放回原父级再拆传送根，destroy 后可重新 init。 */
+function portalize(owner,el){
+  const home=el.parentElement||owner;
+  if(!document.body||!document.createElement||!document.body.appendChild||!el.appendChild&&!document.createElement('div').appendChild){
+    if(home&&home.appendChild&&el.parentElement!==home) home.appendChild(el);
+    const noop=()=>{ if(el.remove) el.remove(); }; noop.sync=()=>{}; return noop;
+  }
+  const portal=document.createElement('div');
+  portal.className='see-ui see-portal';
+  const sync=()=>{
+    const host=owner&&owner.closest?owner.closest('.see-ui'):null;
+    ['env','theme'].forEach(k=>{
+      const v=host&&host.dataset?host.dataset[k]:null;
+      if(v) portal.dataset[k]=v; else if(portal.dataset) delete portal.dataset[k];
+    });
+    if(host&&host.style&&host.style.cssText&&portal.style&&portal.style.setProperty){
+      host.style.cssText.split(';').forEach(d=>{
+        const i=d.indexOf(':'); if(i<1) return;
+        const name=d.slice(0,i).trim();
+        if(name.startsWith('--')) portal.style.setProperty(name,d.slice(i+1).trim());
+      });
+    }
+  };
+  sync();
+  portal.appendChild(el);
+  document.body.appendChild(portal);
+  const cleanup=()=>{
+    if(home&&home.appendChild) home.appendChild(el);
+    if(portal.remove) portal.remove();
+  };
+  cleanup.sync=sync;
+  return cleanup;
 }
 /* 操作完成即释放焦点：蓝框是 :focus-within，步进/拖动/选单位/选下拉等
    鼠标操作后若焦点还留在框内（按钮被点击聚焦、回车不失焦），蓝框会一直
@@ -2836,6 +2966,9 @@ const ICONS=[
 ['search','搜索','方向与导航','查找 放大镜 search find','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','<path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 11 3Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/>'],
 ['menu','菜单','方向与导航','导航 列表 menu','<path d="M4 6h16M4 12h16M4 18h16"/>','<rect x="4" y="5" width="16" height="2.4" rx="1.2"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="16.6" width="16" height="2.4" rx="1.2"/>'],
 ['chevron-down','向下箭头','方向与导航','展开 下拉 chevron down','<path d="m6 9 6 6 6-6"/>','<path d="M4.5 8 12 15.5 19.5 8l-2.2-2.2L12 11.1 6.7 5.8z"/>'],
+['chevron-down-narrow','下拉箭头（窄）','方向与导航','下拉 窄箭头 chevron down narrow select','<path d="M2 6l3 3 3-3"/>','<path d="M1.2 5.2 5 9l3.8-3.8 1.2 1.2L5 11.4 0 6.4z"/>',[10,16]],
+['stepper-up','步进上','操作','步进 增加 上三角 stepper up','<path d="M3 5.5L6 2L9 5.5H3Z"/>','<path d="M3 5.5L6 2L9 5.5H3Z"/>',[12,8]],
+['stepper-down','步进下','操作','步进 减少 下三角 stepper down','<path d="M3 2.5L6 6L9 2.5H3Z"/>','<path d="M3 2.5L6 6L9 2.5H3Z"/>',[12,8]],
 ['chevron-right','向右箭头','方向与导航','进入 下一步 chevron right','<path d="m9 6 6 6-6 6"/>','<path d="M8 4.5 15.5 12 8 19.5 5.8 17.3 11.1 12 5.8 6.7z"/>'],
 ['arrow-left','左箭头','方向与导航','返回 后退 arrow left back','<path d="M20 12H5m6-6-6 6 6 6"/>','<path d="M21 10.8H10l4.5-4.5L12.2 4 4 12l8.2 8 2.3-2.3L10 13.2h11z"/>'],
 ['arrow-right','右箭头','方向与导航','前进 下一步 arrow right next','<path d="M4 12h15m-6-6 6 6-6 6"/>','<path d="M3 10.8h11L9.5 6.3 11.8 4 20 12l-8.2 8-2.3-2.3 4.5-4.5H3z"/>'],
@@ -2888,7 +3021,7 @@ const ICONS=[
 ['link','链接','文件与内容','网址 link url','<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>','<path d="m9.5 15.5-1.7 1.7a4.6 4.6 0 0 1-6.5-6.5l3-3a4.6 4.6 0 0 1 6.5 0l-1.7 1.7a2.2 2.2 0 0 0-3.1 0l-3 3a2.2 2.2 0 0 0 3.1 3.1zM14.5 8.5l1.7-1.7a4.6 4.6 0 0 1 6.5 6.5l-3 3a4.6 4.6 0 0 1-6.5 0l1.7-1.7a2.2 2.2 0 0 0 3.1 0l3-3a2.2 2.2 0 0 0-3.1-3.1z"/>'],
 ['code','代码','文件与内容','编程 code','<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>','<path d="M8.8 5.2 3 12l5.8 6.8 1.8-1.6L6.4 12l4.2-5.2zm6.4 0-1.8 1.6 4.2 5.2-4.2 5.2 1.8 1.6L21 12zM13.8 3h-2.4l-2.8 18H11z"/>'],
 ['eye','查看','文件与内容','眼睛 显示 eye view','<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/>','<path fill-rule="evenodd" d="M12 5c6.8 0 10.6 6 11 7-.4 1-4.2 7-11 7S1.4 13 1 12c.4-1 4.2-7 11-7Zm0 3.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/>'],
-['eye-off','隐藏','文件与内容','闭眼 睫毛 eye off hide closed','<path d="M3.2 9.2C5.8 14 8.8 15.8 12 15.8s6.2-1.8 8.8-6.6M6.3 13.9 5.2 16.8M12 15.8v3M17.7 13.9l1.1 2.9"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M2.8 8.8C5.6 14 8.7 16 12 16s6.4-2 9.2-7.2M6.1 14l-1.2 3.2M12 16v3.4M17.9 14l1.2 3.2"/>'],
+['eye-off','隐藏','文件与内容','闭眼 睫毛 eye off hide closed','<path d="M3.2 9.2C5.8 14 8.8 15.8 12 15.8s6.2-1.8 8.8-6.6M6.3 13.9 5.2 16.8M12 15.8v3M17.7 13.9l1.1 2.9"/>','<path d="M2.8 8.8C5.6 14 8.7 16 12 16s6.4-2 9.2-7.2M6.1 14l-1.2 3.2M12 16v3.4M17.9 14l1.2 3.2"/>'],
 ['grid','网格','界面与工具','宫格 grid apps','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/>'],
 ['list','列表','界面与工具','清单 list','<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>','<circle cx="4" cy="6" r="1.8"/><circle cx="4" cy="12" r="1.8"/><circle cx="4" cy="18" r="1.8"/><rect x="8" y="4.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="16.8" width="13" height="2.4" rx="1.2"/>'],
 ['layout','布局','界面与工具','版式 layout','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v2.8h13.2V5.4zm0 5.2v8h2.8v-8zm5.2 0v8h7.6v-8z"/>'],
@@ -2945,6 +3078,7 @@ const ICONS=[
 ['paperclip','附件','文件与内容','回形针 paperclip attach','<path d="m20 12-8.5 8.5a5 5 0 0 1-7-7L13 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 8"/>','<path d="m20.8 11.2-8.8 8.8a5.8 5.8 0 0 1-8.2-8.2l8.5-8.5a4.2 4.2 0 0 1 6 6l-8.5 8.5a2.8 2.8 0 0 1-4-4L13.3 6l1.7 1.7-7.5 7.5a.4.4 0 0 0 .6.6l8.5-8.5a1.8 1.8 0 0 0-2.6-2.6l-8.5 8.5a3.4 3.4 0 0 0 4.8 4.8l8.8-8.8z"/>'],
 ['book','书','文件与内容','阅读 book read','<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/>','<path fill-rule="evenodd" d="M6 2h14v20H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4h9v2.4H7z"/>'],
 ['monitor','显示器','系统与设备','电脑 monitor screen','<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6M12 17v4"/>','<path fill-rule="evenodd" d="M3 3h18v15H3zm2.4 2.4v10.2h13.2V5.4zM10.8 18h2.4v2h3.3v2h-9v-2h3.3z"/>'],
+['devices','终端设备','系统与设备','多设备 终端 devices terminal','<rect x="3" y="4" width="13" height="11" rx="2"/><rect x="14" y="9" width="7" height="11" rx="1.5"/><path d="M16.5 17.5h2"/>','<path fill-rule="evenodd" d="M3 3h14v7h5v11h-9v-5H3zm2.4 2.4v7.2h7.6V5.4zm9.6 5.4v7.8h4.6v-7.8z"/>'],
 ['smartphone','手机','系统与设备','移动 phone mobile','<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>','<path fill-rule="evenodd" d="M7 2h10v20H7zm2.4 2.4v13.2h5.2V4.4zm.6 15h4v1.8h-4z"/>'],
 ['wifi','无线网','系统与设备','网络 wifi','<path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M9 17a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="20" r="1.3" fill="currentColor" stroke="none"/>','<path d="M12 20.5 1.5 10a15 15 0 0 1 21 0zM12 20.5 5 13.8a10.5 10.5 0 0 1 14 0z"/><circle cx="12" cy="20" r="2"/>'],
 ['battery','电池','系统与设备','电量 battery','<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6.5 11v3M10 11v3"/>','<path fill-rule="evenodd" d="M2 7h18v11H2zm20 3.5h2v4h-2zM4.4 9.4v6.2h4V9.4zm6 0v6.2h4V9.4z"/>'],
@@ -2960,10 +3094,10 @@ const ICONS=[
 ['angle','视角','界面与工具','角度 视角 angle view','<path d="M20 5 5 12l15 7"/><path d="M12.6 8.3a7.6 7.6 0 0 1 0 7.4"/>','<path d="M21 3.2 3 12l18 8.8v-4.2L9.4 12 21 7.4z"/>'],
 ['length','长度','界面与工具','长度 距离 length distance width','<path d="M3 12 8.5 6.5v11zM21 12 15.5 6.5v11zM8.5 12h7"/>','<path d="M3 12 8.5 6.5v11zM21 12 15.5 6.5v11z"/><rect x="8.5" y="10.8" width="7" height="2.4"/>'],
 ['height','高度','界面与工具','高度 height vertical','<path d="M12 3 6.5 8.5h11zM12 21 6.5 15.5h11zM12 8.5v7"/>','<path d="M12 3 6.5 8.5h11zM12 21 6.5 15.5h11z"/><rect x="10.8" y="8.5" width="2.4" height="7"/>'],
-['drag-horizontal','左右拖动','操作','左右拖动 横向拖动 drag horizontal scrub','<path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>'],
-['drag-vertical','上下拖动','操作','上下拖动 纵向拖动 drag vertical scrub','<path d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>'],
-['w','宽度 W','界面与工具','宽度 W width 尺寸','<path d="M2.8 5.2 6 18.8 9 7.4l3 11.4 3-11.4 3 11.4 3.2-13.6"/>','<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter" d="M2.8 5.2 6 18.8 9 7.4l3 11.4 3-11.4 3 11.4 3.2-13.6"/>'],
-['h','高度 H','界面与工具','高度 H height 尺寸','<path d="M5.5 5.2v13.6M18.5 5.2v13.6M5.5 12h13"/>','<rect x="4.3" y="5" width="2.4" height="14"/><rect x="17.3" y="5" width="2.4" height="14"/><rect x="4.3" y="10.8" width="15.4" height="2.4"/>'],
+['drag-horizontal','左右拖动','操作','左右拖动 横向拖动 drag horizontal scrub','<path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>','<path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/>'],
+['drag-vertical','上下拖动','操作','上下拖动 纵向拖动 drag vertical scrub','<path d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>','<path d="M12 3v18M7.5 7.5 12 3l4.5 4.5M7.5 16.5 12 21l4.5-4.5"/>'],
+['w','宽度 W','界面与工具','宽度 W width 尺寸','<text x="12" y="12">W</text>','<text x="12" y="12">W</text>'],
+['h','高度 H','界面与工具','高度 H height 尺寸','<text x="12" y="12">H</text>','<text x="12" y="12">H</text>'],
 ['calculator','计算器','界面与工具','计算 calculator','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01M9 19h.01M12 19h.01M15 19h.01"/>','<path fill-rule="evenodd" d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2.5 4v3h7V6zm.2 6.2h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6z"/>'],
 ['text-size','字号','界面与工具','文字大小 font size','<path d="M3 19 9 5l6 14M5.2 14h7.6M15.5 19l3-7 3 7M16.8 16.5h3.4"/>','<path d="M9 3l6.5 18h-2.9l-1.2-3.4H6.6L5.4 21H2.5zm0 5.4L7.4 15h3.2zm9.5 4.6 3.7 8h-2.2l-.7-1.8h-3.6L15 21h-2.2z"/>'],
 ['bold','加粗','界面与工具','粗体 bold','<path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z"/>','<path fill-rule="evenodd" d="M5 2h8a5 5 0 0 1 3.4 8.6A5.5 5.5 0 0 1 14 22H5zm3 3v5h4.5a2.5 2.5 0 0 0 0-5zm0 8v6h5.5a3 3 0 0 0 0-6z"/>'],
@@ -2999,6 +3133,14 @@ const ICON_MAP=Object.fromEntries(ICONS.map(i=>[i[0],i]));
    随字重的比例约84/113/141。换算到24画布：笔画×24/1000。 */
 const ICON_GLYPH_STROKES={400:70,500:84,700:113,900:141};
 const ICON_WEIGHTS={400:1.68,500:2.02,700:2.71,900:3.38};
+/* 线形图标的实心版（闭眼/拖动）：同路径以 700 档描边呈现，
+   描边只从 ICON_WEIGHTS 取，不在注册表里写死数值。 */
+const ICON_FILLED_LINE=new Set(['eye-off','drag-horizontal','drag-vertical']);
+/* W/H 不设计字形：就是英文文字本身放进 24 图标框（用户定版）。
+   W 与 H 本身字宽不同，放进同一个图标框后占位同宽、居中，
+   输入框里换 W/H 时后面数字位置不动。字重走 400/500/700/900，
+   实心版取 700；字号 19/24 使大写字母高约 13.5，与其它图标字面同高。 */
+const ICON_LETTER=new Set(['w','h']);
 function iconSVG(name,opts){
   if(typeof opts==='string') opts={style:opts};
   opts=opts||{};
@@ -3007,24 +3149,36 @@ function iconSVG(name,opts){
   const size=Math.max(16,Math.min(192,Math.round(+opts.size)||16)); /* 最小 em16，数值化防属性注入 */
   const cls=String(opts.class||'').replace(/[^a-zA-Z0-9 _-]/g,'');
   const weight=ICON_WEIGHTS[opts.weight]?+opts.weight:400;
-  const body=item[style==='filled'?5:4];
-  const paint=style==='filled'
+  const canvas=item[6]||[24,24]; /* 窄字形自带画布：下拉 10×16、步进 12×8 */
+  const letter=ICON_LETTER.has(name);
+  const body=letter
+    ? item[4].replace('<text ','<text text-anchor="middle" dominant-baseline="central"'
+      +' font-family="system-ui,-apple-system,PingFang SC,Microsoft YaHei,sans-serif"'
+      +' font-size="19" font-weight="'+(style==='filled'?700:weight)+'" ')
+    : item[style==='filled'?5:4];
+  /* 描边按画布高换算：显示高=size 时实际粗细=size/24×该档笔画，与方图标同粗 */
+  const stroke=+(ICON_WEIGHTS[weight]*canvas[1]/24).toFixed(3);
+  const paint=letter||(style==='filled'&&!ICON_FILLED_LINE.has(name))
     ? 'fill="currentColor" stroke="none"'
-    : 'fill="none" stroke="currentColor" stroke-width="'+ICON_WEIGHTS[weight]+'" stroke-linecap="round" stroke-linejoin="round"';
+    : 'fill="none" stroke="currentColor" stroke-width="'
+      +(style==='filled'?+(ICON_WEIGHTS[700]*canvas[1]/24).toFixed(3):stroke)
+      +'" stroke-linecap="round" stroke-linejoin="round"';
+  const w=+(size*canvas[0]/canvas[1]).toFixed(2);
   if(opts.standalone)
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size
-      +'" viewBox="0 0 24 24" '+paint+'>'+body+'</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+size
+      +'" viewBox="0 0 '+canvas[0]+' '+canvas[1]+'" '+paint+'>'+body+'</svg>';
   return '<svg class="see-icon'+(cls?' '+cls:'')+'" data-icon-size="'+size+'" data-icon-weight="'+weight
-    +'" style="font-size:'+size+'px" viewBox="0 0 24 24" '+paint
+    +'" style="font-size:'+size+'px;width:'+w+'px;height:'+size+'px" viewBox="0 0 '+canvas[0]+' '+canvas[1]+'" '+paint
     +' aria-hidden="true" focusable="false">'+body+'</svg>';
 }
-const ICON_DRAG = iconSVG('drag');
-/* 用户导出的上下箭头 SVG（8×12），下箭头为上箭头翻转 */
-const ICON_UP   = '<svg viewBox="0 0 12 8"><path d="M3 5.5L6 2L9 5.5H3Z" fill="currentColor"/></svg>';
-const ICON_DOWN = '<svg viewBox="0 0 12 8"><path d="M3 2.5L6 6L9 2.5H3Z" fill="currentColor"/></svg>';
-const ICON_CHEV = '<svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6l3 3 3-3"/></svg>';
+/* 全部图标只经 iconSVG 调用（注册表唯一真源），描边只取 400/500/700/900 四档；
+   窄字形（下拉/步进）也是注册表图标，自带窄画布，不再手写 SVG。 */
+const ICON_DRAG = iconSVG('drag',{weight:400});
+const ICON_UP   = iconSVG('stepper-up',{style:'filled'});
+const ICON_DOWN = iconSVG('stepper-down',{style:'filled'});
+const ICON_CHEV = iconSVG('chevron-down-narrow',{weight:400});
 /* 视角语义图标（第一页定版，不可换成通用图标）：角的两边 + 弧 */
-const ICON_ANGLE = iconSVG('angle',{size:24}); /* 与图标注册表同源；上下/下拉为窄字形，保留专用几何 */
+const ICON_ANGLE = iconSVG('angle',{size:24,weight:400});
 
 function stepperHTML(){
   return '<span class="stepper">' +
@@ -3038,15 +3192,15 @@ function fieldHTML(size, type, value, variant){
   type=pick(type,['plain','icon','unit','slider','firstpage'],'icon');
   value=escHTML(value);
   const vc = variant==='white' ? ' white' : variant==='white-shadow' ? ' white-shadow' : '';
-  const drag = '<span class="drag" title="按住左右拖动调节">'+ICON_DRAG+'</span>';
+  const drag = '<span class="drag" title="按住左右拖动调节" aria-hidden="true">'+ICON_DRAG+'</span>';
   if(type==='slider'){
     const pct=Math.min(100,Math.max(0,parseFloat(value)||0));
     return '<div class="field slider-type'+vc+'" data-size="'+size+'" data-type="slider">' +
     drag + '<input class="slider-val" aria-label="百分比数值" value="'+value+'">' +
     '<span class="slider-divider"></span>' +
     '<span class="slider-wrap"><input type="range" aria-label="百分比滑杆" class="slider" min="0" max="100" step="1" value="'+pct+'"></span></div>';}
-  if(type==='firstpage') return '<div class="field firstpage'+vc+'" data-size="'+size+'" data-type="firstpage">' +
-    '<span class="drag" title="按住左右拖动调节">'+ICON_ANGLE+'</span>' +
+  if(type==='firstpage') return '<div class="field firstpage'+vc+'" data-size="'+size+'" data-type="firstpage" data-unit-groups="[{"label":"分组一","options":["选项一","选项二"]},{"label":"分组二","options":["选项三"]}]">' +
+    '<span class="drag" title="按住左右拖动调节" aria-hidden="true">'+ICON_ANGLE+'</span>' +
     '<input value="'+value+'" aria-label="视角数值">' + stepperHTML() +
     '<button type="button" class="unit unit-box" aria-haspopup="listbox" aria-expanded="false" aria-label="选择选项"><span class="unit-label">选项一</span>'+ICON_CHEV+'</button></div>';
   const tail = stepperHTML() + (type==='unit'
@@ -3064,12 +3218,19 @@ function labeledHTML(size, pos, label, inner, opts){
   const req = opts.required ? '<span class="req" aria-hidden="true">*</span>' : '';
   const lock = opts.lock ? '<button type="button" class="lab-lock'+(opts.locked?' on':'')
     +'" aria-label="'+(opts.locked?'已锁定，点击解锁':'未锁定，点击锁定')+'" aria-pressed="'+!!opts.locked+'">'
-    + iconSVG(opts.locked?'lock':'unlock') + '</button>' : '';
+    + iconSVG(opts.locked?'lock':'unlock',{weight:400}) + '</button>' : '';
   const help = opts.help ? '<div class="help'+(opts.error?' err':'')+'" id="'+helpId+'">'+escHTML(opts.help)+'</div>' : '';
   /* 标签与控件真关联：首个控件 aria-labelledby 指向标签，通用 aria-label 让位；
      帮助文字 aria-describedby，必填 aria-required。锁按钮在标签行内但不是标签元素，
      不会因点锁误聚焦控件。 */
-  inner=String(inner).replace(/<(input|button|select|textarea)\b([^>]*)>/,(m,tag,attrs)=>{
+  inner=String(inner);
+  if(opts.locked){
+    /* 锁定=不可用：整框 .disabled 灰字无反应，框内控件全部 disabled
+       （含单位盒）；锁按钮在标签行、不在框内，仍可点解锁。 */
+    inner=inner.replace('class="field','class="field disabled is-locked')
+      .replace(/<(input|button|select|textarea)\b(?![^>]*\bdisabled\b)/g,'<$1 disabled');
+  }
+  inner=inner.replace(/<(input|button|select|textarea)\b([^>]*)>/,(m,tag,attrs)=>{
     attrs=attrs.replace(/\saria-label="[^"]*"/,'');
     return '<'+tag+attrs+' aria-labelledby="'+labId+'"'
       +(opts.help?' aria-describedby="'+helpId+'"':'')
@@ -3084,7 +3245,7 @@ function labeledHTML(size, pos, label, inner, opts){
    点开弹框选，不循环切换；选中项蓝色+对勾；不可选项灰色点不动；
    键盘：上下键打开并移动、回车/空格确认、Esc 关闭回焦点、Home/End 首尾；
    多选点选不关菜单，框内显示“已选 N 项”；可搜索在菜单顶部过滤。 */
-const ICON_LIST = iconSVG('list');
+const ICON_LIST = iconSVG('list',{weight:400});
 let selectSeq=0;
 function selectHTML(size, variant, kind, value, state){
   size=pick(size,['small','medium','large'],'medium');
@@ -3109,6 +3270,7 @@ function setupSelect(field,ctx){
   const btn = field.querySelector('.select-btn');
   const valueEl = field.querySelector('.select-value');
   const menu = field.querySelector('.select-menu');
+  const menuPortal = menu ? portalize(field,menu) : null;
   const options = kind==='icon' ? ['左对齐','居中','右对齐','两端对齐']
     : ['选项一','选项二','选项三','不可选'];
   const disabledIdx = options.length - 1;
@@ -3142,7 +3304,7 @@ function setupSelect(field,ctx){
     b.dataset.label = label;
     b.disabled = i === disabledIdx; /* 内部标记，非原生属性 */
     b.innerHTML = (kind==='multi' ? '<span class="opt-box"></span>' : '')
-      + '<span class="opt-label">'+label+'</span><span class="opt-check">✓</span>';
+      + '<span class="opt-label">'+label+'</span><span class="opt-check">'+iconSVG('check',{size:16,weight:700})+'</span>';
     menu.insertBefore(b, emptyEl);
     return b;
   });
@@ -3152,7 +3314,7 @@ function setupSelect(field,ctx){
       b.classList.toggle('selected', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       const box = b.querySelector('.opt-box');
-      if(box) box.textContent = on ? '✓' : '';
+      if(box) box.innerHTML = on ? iconSVG('check',{size:16,weight:700}) : '';
     });
     if(kind==='multi'){
       valueEl.textContent = selected.size ? '已选 '+selected.size+' 项' : '请选择';
@@ -3167,7 +3329,8 @@ function setupSelect(field,ctx){
     btn.setAttribute('aria-expanded','false');
   }
   function placeMenu(){
-    /* 菜单 fixed 定位，同单位菜单：祖先 overflow 不裁切，贴底翻上 */
+    /* 菜单 fixed + 传送到 body：祖先 overflow 不裁切、transform 不偏移，贴底翻上 */
+    if(menuPortal) menuPortal.sync();
     const r=field.getBoundingClientRect();
     menu.style.width=r.width+'px';menu.style.left='0px';menu.style.top='0px';
     const mw=menu.offsetWidth||r.width, mh=menu.offsetHeight||0;
@@ -3258,11 +3421,14 @@ function setupSelect(field,ctx){
     listen(ctx,searchInput,'click', e=>e.stopPropagation());
   }
   listen(ctx,document,'click', e=>{
-    if(!field.contains(e.target)){ close(); releaseFieldFocus(field); }
+    if(field.contains(e.target)||menu.contains(e.target)) return;
+    if(field.classList.contains('open')) close();
+    if(document.activeElement&&field.contains(document.activeElement)) releaseFieldFocus(field);
   });
-  listen(ctx,window,'resize',close);
+  listen(ctx,window,'resize',()=>{ if(field.classList.contains('open')) close(); });
   listen(ctx,document,'scroll',e=>{ if(field.classList.contains('open')&&!menu.contains(e.target)) close(); },true);
   ctx.cleanups.push(()=>{ close();
+    if(menuPortal) menuPortal();
     optBtns.forEach(b=>b.remove&&b.remove());
     if(searchInput&&searchInput.remove)searchInput.remove();
     if(emptyEl&&emptyEl.remove)emptyEl.remove(); });
@@ -3270,7 +3436,8 @@ function setupSelect(field,ctx){
 }
 
 /* ---------- 行为 ---------- */
-const FONT_MM = 4.2; /* 演示字号，段间距换算基准 */
+const FONT_MM = 4.2; /* 段间距换算默认基准（演示字号 mm）；宿主可用
+   data-font-mm 覆盖基准、data-px-per-mm 接当前设备实际像素（默认 CSS 96dpi） */
 function parseNum(v){ const n = parseFloat(String(v).replace('%','')); return isNaN(n)?0:n; }
 
 /* 初始化：核心脚本可能先于宿主/演示生成字段运行，故不能在脚本执行时
@@ -3293,7 +3460,9 @@ function setupTimePicker(field,ctx){
   let cur=parse(input.value)||[9,30];
   input.value=pad(cur[0])+':'+pad(cur[1]);
   const panel=document.createElement('div');
-  panel.className='time-panel';panel.setAttribute('role','dialog');
+  panel.className='time-panel';panel.id='see-time-panel-'+(++selectSeq);panel.setAttribute('role','dialog');
+  input.setAttribute('aria-haspopup','dialog');input.setAttribute('aria-controls',panel.id);
+  toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-controls',panel.id);
   panel.setAttribute('aria-label','选择时间');
   const cols=[0,1].map(part=>{
     const col=document.createElement('div');col.className='time-col';
@@ -3310,6 +3479,7 @@ function setupTimePicker(field,ctx){
     panel.appendChild(col);return col;
   });
   field.appendChild(panel);
+  const panelPortal=portalize(field,panel);
   const opts=[...panel.querySelectorAll('.time-option')];
   const sync=()=>{
     input.value=pad(cur[0])+':'+pad(cur[1]);
@@ -3324,6 +3494,7 @@ function setupTimePicker(field,ctx){
     toggle.setAttribute('aria-expanded',v?'true':'false');
   };
   const place=()=>{
+    panelPortal.sync();
     panel.dataset.size=field.dataset.size||'medium';
     const r=field.getBoundingClientRect();
     const ph=panel.offsetHeight||260,pw=panel.offsetWidth||128;
@@ -3375,13 +3546,13 @@ function setupTimePicker(field,ctx){
     else if(e.key==='Tab'){close();}
   });
   listen(ctx,document,'click',e=>{
-    if(isOpen()&&!field.contains(e.target)) close();
+    if(isOpen()&&!field.contains(e.target)&&!panel.contains(e.target)) close();
   });
-  listen(ctx,window,'resize',close);
+  listen(ctx,window,'resize',()=>{ if(isOpen()) close(); });
   listen(ctx,document,'scroll',e=>{
     if(isOpen()&&!panel.contains(e.target)) close();
   },true);
-  ctx.cleanups.push(()=>{close();panel.remove&&panel.remove();});
+  ctx.cleanups.push(()=>{close();panelPortal();panel.remove&&panel.remove();});
 }
 
 
@@ -3453,12 +3624,13 @@ function setupColorPicker(field,ctx){
     :['#F24E1E','#FF7262','#A259FF','#1ABCFE','#0FA968','#1257F5','#111827','#FFFFFF','#D9D9D9','transparent'])
     .map(x=>x.trim()).filter(Boolean);
   const panel=document.createElement('div');
-  panel.className='color-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','颜色选择');
+  panel.className='color-panel';panel.id='see-color-panel-'+(++selectSeq);panel.setAttribute('role','dialog');panel.setAttribute('aria-label','颜色选择');
+  trigger.setAttribute('aria-controls',panel.id);
   panel.innerHTML=
     '<div class="color-sv" tabindex="0" role="slider" aria-label="饱和度与明度" aria-valuemin="0" aria-valuemax="100">'
     +'<span class="color-thumb"></span></div>'
     +'<div class="color-sliders"><button type="button" class="color-eyedropper" aria-label="吸管取色" title="吸管取色">'
-    +iconSVG('pipette',{size:18})+'</button><div class="color-bars">'
+    +iconSVG('pipette',{size:20,weight:400})+'</button><div class="color-bars">'
     +'<div class="color-bar hue" tabindex="0" role="slider" aria-label="色相" aria-valuemin="0" aria-valuemax="360"><span class="color-thumb"></span></div>'
     +'<div class="color-bar alpha" tabindex="0" role="slider" aria-label="透明度" aria-valuemin="0" aria-valuemax="100"><i></i><span class="color-thumb"></span></div>'
     +'</div></div>'
@@ -3468,6 +3640,7 @@ function setupColorPicker(field,ctx){
     +'<div class="color-presets"><div class="color-presets-head"><span>本页颜色</span>'
     +'<button type="button" class="color-copy">复制</button></div><div class="color-preset-row"></div></div>';
   field.appendChild(panel);
+  const panelPortal=portalize(field,panel);
   const sv=panel.querySelector('.color-sv'),svThumb=sv.querySelector('.color-thumb');
   const hueBar=panel.querySelector('.color-bar.hue'),hueThumb=hueBar.querySelector('.color-thumb');
   const alphaBar=panel.querySelector('.color-bar.alpha'),alphaFill=alphaBar.querySelector('i'),alphaThumb=alphaBar.querySelector('.color-thumb');
@@ -3540,9 +3713,11 @@ function setupColorPicker(field,ctx){
     sv.setAttribute('aria-valuetext','饱和度 '+Math.round(cur.s)+'%，明度 '+Math.round(cur.v)+'%');
     hueThumb.style.left=(cur.h/360*100)+'%';hueThumb.style.background='hsl('+Math.round(cur.h)+',100%,50%)';
     hueBar.setAttribute('aria-valuenow',String(Math.round(cur.h)));
+    hueBar.setAttribute('aria-valuetext','色相 '+Math.round(cur.h)+' 度');
     alphaFill.style.background='linear-gradient(to right,rgba('+r+','+g+','+b+',0),rgb('+r+','+g+','+b+'))';
     alphaThumb.style.left=cur.a+'%';alphaThumb.style.background=hx;
     alphaBar.setAttribute('aria-valuenow',String(Math.round(cur.a)));
+    alphaBar.setAttribute('aria-valuetext','透明度 '+Math.round(cur.a)+'%');
     if(source!=='panel')buildFields();
     presetRow.querySelectorAll('.color-preset').forEach(btn=>{
       const p=btn.dataset.value==='transparent'?{a:0}:parseColor(btn.dataset.value);
@@ -3551,6 +3726,7 @@ function setupColorPicker(field,ctx){
       btn.classList.toggle('on',!!on);btn.setAttribute('aria-pressed',on?'true':'false');});
   }
   const place=()=>{
+    panelPortal.sync();
     panel.dataset.size=field.dataset.size||'medium';
     const r=field.getBoundingClientRect(),pw=panel.offsetWidth||264,ph=panel.offsetHeight||430;
     let top=r.bottom+8;
@@ -3617,12 +3793,39 @@ function setupColorPicker(field,ctx){
     const btn=e.currentTarget;let ok=false;
     try{await navigator.clipboard.writeText(cur.a<100?rgba():hex());ok=true;}catch(_){}
     btn.textContent=ok?'已复制':'复制失败';setTimeout(()=>btn.textContent='复制',1200);});
-  listen(ctx,document,'click',e=>{if(isOpen()&&!field.contains(e.target))close();});
+  listen(ctx,document,'click',e=>{if(isOpen()&&!field.contains(e.target)&&!panel.contains(e.target))close();});
   listen(ctx,document,'keydown',e=>{if(e.key==='Escape'&&isOpen())close();});
-  listen(ctx,window,'resize',close);
+  listen(ctx,window,'resize',()=>{if(isOpen())close();});
   listen(ctx,document,'scroll',e=>{if(isOpen()&&!panel.contains(e.target))close();},true);
   ctx.cleanups.push(()=>{panel.classList.remove('open');field.classList.remove('open');
-    trigger.setAttribute('aria-expanded','false');panel.remove&&panel.remove();});
+    trigger.setAttribute('aria-expanded','false');panelPortal();panel.remove&&panel.remove();});
+}
+
+/* 输入组数字步进：.addon 内 adv-input[type=number]（非只读/禁用）自动补
+   上下步进（同 .field 几何，移入数字区/步进区才显示）；步长取 step 属性
+   （缺省 1），守 min/max，小数位随步长，派发 input/change 让宿主联动照常。
+   前置图标拖动由宿主把手（.sd-drag/data-drag）承接其比例逻辑，核心只给光标/hover。 */
+function setupAddon(field,ctx){
+  const input=field.querySelector('.adv-input[type=number]');
+  if(!input||input.readOnly||input.disabled||field.querySelector('.stepper')) return;
+  input.insertAdjacentHTML('afterend',stepperHTML());
+  const stepper=field.querySelector('.stepper');
+  ctx.cleanups.push(()=>{ stepper.remove&&stepper.remove(); });
+  const stepBy=(dir,e)=>{
+    if(input.disabled||input.readOnly) return;
+    const step=parseFloat(input.step)>0?parseFloat(input.step):1;
+    let v=(parseFloat(input.value)||0)+dir*step;
+    const min=parseFloat(input.min),max=parseFloat(input.max);
+    if(isFinite(min))v=Math.max(min,v);
+    if(isFinite(max))v=Math.min(max,v);
+    const dec=(String(step).split('.')[1]||'').length;
+    input.value=dec?v.toFixed(dec):String(Math.round(v));
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    if(e.detail>0) releaseFieldFocus(field);
+  };
+  listen(ctx,stepper.querySelector('.up'),'click',e=>stepBy(1,e));
+  listen(ctx,stepper.querySelector('.down'),'click',e=>stepBy(-1,e));
 }
 
 function initField(field){
@@ -3632,16 +3835,25 @@ function initField(field){
   boundFields.set(field,ctx);
   /* 区号下拉：套窄箭头 wrap（箭头紧贴区号、后隔 8px 接输入，见 CSS）。
      宿主已自带 wrap 时不重复套、destroy 也不拆宿主的 wrap。 */
+  if(field.classList.contains('addon')){ setupAddon(field,ctx); return; }
   if(field.classList.contains('addon-select')){
     const parent=field.parentElement;
-    if(parent&&!parent.classList.contains('addon-select-wrap')){
-      const wrap=document.createElement('span');
+    let wrap=parent&&parent.classList.contains('addon-select-wrap')?parent:null;
+    if(parent&&!wrap){
+      wrap=document.createElement('span');
       wrap.className='addon-select-wrap';
       parent.insertBefore(wrap,field);
       wrap.appendChild(field);
       wrap.insertAdjacentHTML('beforeend',ICON_CHEV);
       ctx.cleanups.push(()=>{ if(wrap.parentElement) wrap.parentElement.insertBefore(field,wrap); wrap.remove(); });
     }
+    /* 箭头区已由 CSS 让 select 伸到箭头底下承接点击；wrap 内边距区
+       （箭头右/文字左的小条）点击同样打开，不留死区 */
+    if(wrap) listen(ctx,wrap,'click',e=>{
+      if(field.disabled||e.target===field) return;
+      field.focus();
+      try{ if(field.showPicker) field.showPicker(); }catch(_){}
+    });
     return;
   }
   const input = field.querySelector('input:not(.slider)');
@@ -3670,12 +3882,12 @@ function initField(field){
     if(pwBtn&&input){
       pwBtn.setAttribute('aria-pressed',input.type==='text'?'true':'false');
       pwBtn.setAttribute('aria-label',input.type==='text'?'隐藏密码':'显示密码');
-      pwBtn.innerHTML=iconSVG(input.type==='text'?'eye-off':'eye');
+      pwBtn.innerHTML=iconSVG(input.type==='text'?'eye-off':'eye',{weight:400});
       listen(ctx,pwBtn,'click',()=>{
         if(field.classList.contains('disabled')||input.disabled||pwBtn.disabled) return;
         const show=input.type==='password';
         input.type=show?'text':'password';
-        pwBtn.innerHTML=iconSVG(show?'eye-off':'eye');
+        pwBtn.innerHTML=iconSVG(show?'eye-off':'eye',{weight:400});
         pwBtn.setAttribute('aria-pressed',show?'true':'false');
         pwBtn.setAttribute('aria-label',show?'隐藏密码':'显示密码');
       });
@@ -3949,7 +4161,7 @@ function initField(field){
     /* 键盘上下键：调整数值且 % 一直显示，不进入纯数字输入状态，
        也不强制全选——原来选中的那一位还选中着 */
     listen(ctx,input,'keydown', e=>{
-      if(field.classList.contains('disabled')||input.disabled) return;
+      if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
       if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
         e.preventDefault();
         showKeepSelection(parseNum(input.value) + (e.key === 'ArrowUp' ? 1 : -1));
@@ -3960,13 +4172,13 @@ function initField(field){
       }
     });
     /* 失焦即输入完成：自动补回紧贴数字的 % */
-    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled)show(parseNum(input.value));});
+    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled&&!input.readOnly)show(parseNum(input.value));});
   } else {
-    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled)show(parseNum(input.value));});
+    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled&&!input.readOnly)show(parseNum(input.value));});
     if(type === 'firstpage'){
       /* 上下键 ±1（Shift ±0.1），回车定版，保留小数 */
       listen(ctx,input,'keydown', e=>{
-        if(field.classList.contains('disabled')||input.disabled) return;
+        if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
         if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
           e.preventDefault();
           const step = (e.shiftKey ? 0.1 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
@@ -3978,7 +4190,7 @@ function initField(field){
   /* 上下箭头 ±1，保留 % */
   const up = field.querySelector('.stepper .up');
   const down = field.querySelector('.stepper .down');
-  const stepBy=(d,e)=>{ if(field.classList.contains('disabled')||input.disabled) return;
+  const stepBy=(d,e)=>{ if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
     show(parseNum(input.value)+d);
     if(e.detail>0) releaseFieldFocus(field); }; /* 鼠标点完不留蓝框；键盘连按保留焦点 */
   if(up) listen(ctx,up,'click', e=>stepBy(1,e));
@@ -4007,20 +4219,20 @@ function initField(field){
       fakeCursor = document.createElement('div');
       fakeCursor.className = 'fake-cursor';
       fakeCursor.setAttribute('aria-hidden','true');
-      fakeCursor.innerHTML = '<svg width="22" height="14" viewBox="0 0 24 16">'
-        + '<path d="M2 8 L7 3 V6 H17 V3 L22 8 L17 13 V10 H7 V13 Z" '
-        + 'fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
-      (field.closest('.see-ui') || document.body).appendChild(fakeCursor);
+      fakeCursor.innerHTML = iconSVG('drag-horizontal',{size:24,weight:700});
+      if(field.appendChild) field.appendChild(fakeCursor);
+      fakeCursor._seePortal = portalize(field,fakeCursor);
     }
     const showFakeCursor = (x,y)=>{
-      if(!fakeCursor.isConnected) (field.closest('.see-ui') || document.body).appendChild(fakeCursor);
+      if(fakeCursor._seePortal) fakeCursor._seePortal.sync();
+      else if(!fakeCursor.isConnected) document.body.appendChild(fakeCursor);
       fakeCursor.style.left = x + 'px';
       fakeCursor.style.top = y + 'px';
       fakeCursor.style.display = 'block';
     };
     const hideFakeCursor = ()=>{ fakeCursor.style.display = 'none'; };
     listen(ctx,drag,'pointerdown', e=>{
-      if(e.button !== 0 || field.classList.contains('disabled') || input.disabled) return;
+      if(e.button !== 0 || field.classList.contains('disabled') || input.disabled || input.readOnly) return;
       e.preventDefault();
       drag.classList.add('dragging'); field.classList.add('dragging');
       const v0 = parseNum(input.value);
@@ -4106,12 +4318,36 @@ function initField(field){
     menu.setAttribute('role','listbox');
     menu.setAttribute('aria-label',type==='firstpage'?'选项':'单位');
     const unitOptions = type === 'firstpage' ? ['选项一','选项二','选项三'] : ['%','mm','px'];
-    menu.innerHTML = unitOptions.map(u =>
-      '<div role="option" tabindex="-1" data-unit="'+u+'">'+u+'</div>').join('');
+    /* 分组菜单：宿主在 field 上写 data-unit-groups JSON：
+       [{"label":"角度","options":[{"value":"degrees","label":"度 °","face":"度"}]}]
+       options 也可直接写字符串；小标题不可点，键盘只在选项间移动。 */
+    let unitGroups=null;
+    try{ const g=JSON.parse(field.dataset.unitGroups||'null');
+      if(Array.isArray(g)&&g.length&&g.every(x=>x&&typeof x.label==='string'&&Array.isArray(x.options)&&x.options.length)) unitGroups=g;
+    }catch(_){ unitGroups=null; }
+    const optHTML=o=>{
+      const v=typeof o==='string'?o:String(o.value), lab=typeof o==='string'?o:String(o.label||o.value);
+      const face=typeof o==='string'?o:String(o.face||o.label||o.value);
+      return '<div role="option" tabindex="-1" data-unit="'+escHTML(v)+'" data-face="'+escHTML(face)+'">'+escHTML(lab)+'</div>';
+    };
+    menu.innerHTML = unitGroups ? unitGroups.map(g=>
+      '<div class="unit-menu-group" role="group" aria-label="'+escHTML(g.label)+'">'
+      +'<div class="unit-menu-heading" aria-hidden="true">'+escHTML(g.label)+'</div>'
+      +g.options.map(optHTML).join('')+'</div>').join('')
+      : unitOptions.map(optHTML).join('');
+    if(unitGroups){
+      const flat=unitGroups.flatMap(g=>g.options);
+      const cur=flat.find(o=>(typeof o==='string'?o:String(o.value))===unit)
+        ||flat.find(o=>(typeof o==='string'?o:String(o.face||o.label||o.value))===unit);
+      if(cur) unit=typeof cur==='string'?cur:String(cur.value);
+    }
     field.appendChild(menu);
-    ctx.cleanups.push(()=>{ menu.remove&&menu.remove(); unitBtn.setAttribute('aria-expanded','false'); });
+    menu._seeOwner=unitBtn;
+    const menuPortal=portalize(field,menu);
+    ctx.cleanups.push(()=>{ menuPortal(); menu.remove&&menu.remove(); unitBtn.setAttribute('aria-expanded','false'); });
     function placeMenu(){
-      /* 菜单 fixed 定位：grid 等祖先 overflow 会裁掉 absolute 菜单（点开看不见） */
+      /* 菜单 fixed + 传送到 body：祖先 overflow 不裁切、transform 不偏移 */
+      menuPortal.sync();
       const r=field.getBoundingClientRect();
       menu.style.left='0px';menu.style.top='0px';
       const mw=menu.offsetWidth||72, mh=menu.offsetHeight||0;
@@ -4130,7 +4366,7 @@ function initField(field){
       e.stopPropagation();
       document.querySelectorAll('.unit-menu.open').forEach(m=>{
         if(m !== menu){ m.classList.remove('open');
-          const ob=m.parentElement&&m.parentElement.querySelector('.unit');
+          const ob=m._seeOwner;
           if(ob) ob.setAttribute('aria-expanded','false'); }
       });
       markOn();
@@ -4145,18 +4381,20 @@ function initField(field){
       if(!b) return;
       e.stopPropagation();
       const target = b.dataset.unit;
+      const fontMM=parseFloat(field.dataset.fontMm)>0?parseFloat(field.dataset.fontMm):FONT_MM;
+      const pxPerMM=parseFloat(field.dataset.pxPerMm)>0?parseFloat(field.dataset.pxPerMm):96/25.4;
       if(target !== unit && type === 'firstpage'){
         unit = target; /* 通用选项：只换标签，数值不变 */
-        unitBtn.querySelector('.unit-label').textContent = unit;
+        unitBtn.querySelector('.unit-label').textContent = b.dataset.face || unit;
       } else if(target !== unit){
         const cur = parseNum(input.value);
         const pct = unit==='%' ? cur
-          : unit==='mm' ? cur/FONT_MM*100
-          : cur/(FONT_MM*96/25.4)*100;
+          : unit==='mm' ? cur/fontMM*100
+          : cur/(fontMM*pxPerMM)*100;
         unit = target;
         const next = unit==='%' ? Math.round(pct)
-          : unit==='mm' ? Math.round(pct/100*FONT_MM*100)/100
-          : Math.round(pct/100*FONT_MM*96/25.4);
+          : unit==='mm' ? Math.round(pct/100*fontMM*100)/100
+          : Math.round(pct/100*fontMM*pxPerMM);
         input.value = String(next);
         unitBtn.querySelector('.unit-label').textContent = unit;
       }
@@ -4177,22 +4415,81 @@ function initField(field){
       else if(e.key==='Escape'){e.preventDefault();closeUnit();unitBtn.focus();}
       else if(e.key==='Tab'){closeUnit();}
     });
-    listen(ctx,document,'click', e=>{ closeUnit();
-      if(!field.contains(e.target)) releaseFieldFocus(field); });
-    listen(ctx,document,'keydown', e=>{
-      if(e.key === 'Escape') closeUnit();
+    listen(ctx,document,'click', e=>{
+      if(field.contains(e.target)||menu.contains(e.target)) return;
+      if(menu.classList.contains('open')) closeUnit();
+      if(document.activeElement&&field.contains(document.activeElement)) releaseFieldFocus(field);
     });
-    listen(ctx,window,'resize',closeUnit);
+    listen(ctx,document,'keydown', e=>{
+      if(e.key === 'Escape'&&menu.classList.contains('open')) closeUnit();
+    });
+    listen(ctx,window,'resize',()=>{ if(menu.classList.contains('open')) closeUnit(); });
     listen(ctx,document,'scroll',e=>{ if(menu.classList.contains('open')&&!menu.contains(e.target)) closeUnit(); },true);
   }
 }
 function fieldsIn(root){
   if(!root) return [...boundFields.keys()];
-  const list=[...(root.querySelectorAll?root.querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon-select'):[])];
-  if(root.classList&&(root.classList.contains('field')||root.classList.contains('addon-select')||root.hasAttribute&&(root.hasAttribute('data-time-picker')||root.hasAttribute('data-color-picker')))) list.unshift(root);
+  const list=[...(root.querySelectorAll?root.querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon,.addon-select'):[])];
+  if(root.classList&&(root.classList.contains('field')||root.classList.contains('addon')||root.classList.contains('addon-select')||root.hasAttribute&&(root.hasAttribute('data-time-picker')||root.hasAttribute('data-color-picker')))) list.unshift(root);
   return list;
 }
+/* 锁定字段=不可用态：整框 .disabled（灰字、无阴影、hover/focus 无反应、
+   步进不显示），框内输入/步进/单位盒/下拉全部 disabled；标签旁锁按钮
+   在框外不受影响，仍可点解锁。解锁恢复锁定前各自的 disabled 状态。 */
+function setFieldLocked(field,on){
+  if(!field||!field.classList) return;
+  on=!!on;
+  field.classList.toggle('disabled',on);
+  field.classList.toggle('is-locked',on);
+  if(on) field.setAttribute('aria-disabled','true'); else field.removeAttribute('aria-disabled');
+  field.querySelectorAll('input,button,select,textarea').forEach(el=>{
+    if(on){
+      if(el.dataset.seeLockWasDisabled===undefined)
+        el.dataset.seeLockWasDisabled=el.disabled?'1':'0';
+      el.disabled=true;
+    }else if(el.dataset.seeLockWasDisabled!==undefined){
+      el.disabled=el.dataset.seeLockWasDisabled==='1';
+      delete el.dataset.seeLockWasDisabled;
+    }
+  });
+  if(on){
+    field.querySelectorAll('.unit-menu.open,.select-menu.open').forEach(m=>m.classList.remove('open'));
+    field.querySelectorAll('[aria-controls]').forEach(el=>{
+      const m=document.getElementById&&document.getElementById(el.getAttribute('aria-controls'));
+      if(m&&m.classList) m.classList.remove('open');
+    });
+    field.querySelectorAll('[aria-expanded="true"]').forEach(el=>el.setAttribute('aria-expanded','false'));
+    releaseFieldFocus(field);
+  }
+}
+/* 宿主写死的 fixed 层（模态遮罩/抽屉/toast）同样传送到 body，
+   否则宿主祖先 transform/filter 会让 inset:0 只盖住祖先盒。
+   原位置登记在案，destroy 时放回；重复 init 只同步样式/主题。 */
+const portalLayers=new Map();
+function portalHostLayers(root){
+  const scope=root||document;
+  if(!scope.querySelectorAll) return;
+  scope.querySelectorAll('.overlay,.drawer-wrap,.toasts').forEach(el=>{
+    if(el.closest&&el.closest('.see-portal')) return;
+    const prev=portalLayers.get(el);
+    if(prev){ prev.portal.sync(); return; }
+    const owner=el.closest?el.closest('.see-ui'):el;
+    const home=el.parentElement, next=el.nextSibling;
+    const portal=portalize(owner||el,el);
+    portalLayers.set(el,{home,next,portal});
+  });
+}
+function restoreHostLayers(root){
+  [...portalLayers.entries()].forEach(([el,rec])=>{
+    if(root&&rec.home&&root!==document&&rec.home!==root&&!(root.contains&&root.contains(rec.home))) return;
+    rec.portal();
+    if(rec.home&&rec.home.insertBefore&&rec.next&&rec.next.parentElement===rec.home)
+      rec.home.insertBefore(el,rec.next);
+    portalLayers.delete(el);
+  });
+}
 function initSeeUI(root){
+  portalHostLayers(root||document);
   fieldsIn(root||document).forEach(initField);
 }
 /* 解绑 root 内（或全部）字段：移除全部监听、生成菜单与状态标记，可重新 init。
@@ -4209,20 +4506,25 @@ function destroySeeUI(root){
     field.classList.remove('dragging');
     n++;
   });
+  restoreHostLayers(root);
   if(!boundFields.size){
     const fc=document.querySelector&&document.querySelector('.fake-cursor');
-    if(fc&&fc.remove)fc.remove();
+    if(fc){ const pp=fc.parentElement; if(fc.remove)fc.remove();
+      if(pp&&pp.classList&&pp.classList.contains('see-portal')&&pp.remove)pp.remove(); }
     document.querySelectorAll&&document.querySelectorAll('[data-see-measure]').forEach(s=>s.remove&&s.remove());
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.1.2', iconSVG, fieldHTML, selectHTML, labeledHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.1.14', iconSVG, icons:ICONS, fieldHTML, selectHTML, labeledHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
 else initSeeUI();
+})();
 
-/* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。 */
+/* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。
+   核心已包 IIFE，演示也只经 SeeUI 出口取函数/图标注册表，不吃全局。 */
+const {iconSVG,fieldHTML,selectHTML,labeledHTML,icons:ICONS}=window.SeeUI;
 /* 演示区：每种类型只摆一行，尺寸由顶部全局变量统一控制，不再小/中/大各摆一份 */
 function buildMainGrids(){
   const size='large';
@@ -4404,7 +4706,9 @@ document.addEventListener('click', e=>{
   const on=b.classList.toggle('on');
   b.setAttribute('aria-pressed', on);
   b.setAttribute('aria-label', on?'已锁定，点击解锁':'未锁定，点击锁定');
-  b.innerHTML=iconSVG(on?'lock':'unlock');
+  b.innerHTML=iconSVG(on?'lock':'unlock',{weight:400});
+  const field=b.closest('.labeled')?.querySelector('.field');
+  if(field) setFieldLocked(field,on);
 });
 
 /* 选择框演示区：每种类型一行，尺寸随顶部全局变量 */
@@ -4430,6 +4734,11 @@ document.addEventListener('click', e=>{
       +'<button type="button" class="switch on" data-size="'+size+'" role="switch" aria-checked="true" aria-label="开"></button>'
       +'<button type="button" class="switch on" data-size="'+size+'" role="switch" aria-checked="true" aria-label="禁用" disabled></button></div>';
   }
+  function segRadioHTML(size){
+    return '<div class="seg" data-size="'+size+'" role="radiogroup" aria-label="分段单选">'
+      +'<label class="on"><input type="radio" name="seg-radio-demo" checked>电子媒介</label>'
+      +'<label><input type="radio" name="seg-radio-demo">印刷媒介</label></div>';
+  }
   function segHTML(size,disabled){
     return '<div class="seg'+(disabled?' disabled':'')+'" data-size="'+size+'" role="group" aria-label="分段选择">'
       +'<button type="button" class="on" aria-pressed="true"'+(disabled?' disabled':'')+'>左</button>'
@@ -4453,6 +4762,7 @@ document.addEventListener('click', e=>{
       +row('开关',switchRow(size))
       +row('分段选择',segHTML(size,false))
       +row('分段状态',segHTML(size,true))
+      +row('分段单选',segRadioHTML(size))
       +row('勾选组','<div class="choice-row" role="group" aria-label="勾选组">'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox" checked>选项一</label>'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox">选项二</label>'
@@ -4470,8 +4780,8 @@ document.addEventListener('click', e=>{
 /* 常用类型（输入框区内） */
 (function(){
  const g=document.getElementById('grid-common'); if(!g) return;
- const eye=iconSVG('eye');
- const search=iconSVG('search');
+ const eye=iconSVG('eye',{weight:400});
+ const search=iconSVG('search',{weight:400});
  const rows=[
   ['基础文本','<div class="field" data-size="SIZE"><input value="普通文本" aria-label="基础文本"></div>'],
   ['搜索','<div class="field" data-size="SIZE"><span class="drag" style="cursor:default">'+search+'</span><input placeholder="搜索…"></div>'],
@@ -4492,15 +4802,16 @@ document.addEventListener('click', e=>{
  /* 密码显隐由核心 SeeUI.init 绑定（图标 eye/eye-off 同步切换），演示不再重复绑 */
  document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(b.previousElementSibling.value);ok=true;}catch(e){}b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制',1200);});
  document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});
+ document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('change',e=>{const l=e.target.closest('label');if(!l)return;seg.querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));}));
  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});}));
  /* 颜色选择器由核心 SeeUI.init 绑定（Figma 式面板），演示不再重复绑 */
 })();
 
 /* 按钮整套：每种类型一行，尺寸随顶部全局变量 */
 (function(){
- const plus=iconSVG('plus');
- const trash=iconSVG('trash');
- const chev=ICON_CHEV.replace('<svg','<svg class="chev-ic"');
+ const plus=iconSVG('plus',{weight:500});
+ const trash=iconSVG('trash',{weight:500});
+ const chev=iconSVG('chevron-down-narrow',{weight:500,class:'chev-ic'});
  function build(){
   const B=(cls,size,label,extra='')=>'<button type="button" class="btn '+cls+'" data-size="'+size+'" '+extra+'>'+label+'</button>';
   let out='';
@@ -4522,6 +4833,7 @@ document.addEventListener('click', e=>{
    +B('secondary',size,'不可用','disabled')+B('outline',size,'不可用','disabled')
    +B('text',size,'不可用','disabled')+B('danger',size,'不可用','disabled')
    +B('icon-only secondary',size,plus,'disabled aria-label="添加"')
+   +B('icon-only secondary on',size,plus,'aria-pressed="true" aria-label="已展开" title="已展开（开关态）"')
    +'</div>';
   out+='<div class="rowlab">加载中</div><div class="btn-row">'
    +B('primary loading',size,'<span class="spinner" aria-hidden="true"></span>保存中…','aria-busy="true" aria-disabled="true" tabindex="-1"')
@@ -4572,7 +4884,7 @@ document.addEventListener('click', e=>{
      pg.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===pg));return;}
    const star=e.target.closest('.rate button');
    if(star){const bs=[...star.parentElement.children];const i=bs.indexOf(star);
-     bs.forEach((b,j)=>{b.classList.toggle('on',j<=i);b.setAttribute('aria-checked',j===i?'true':'false');});return;}
+     bs.forEach((b,j)=>{b.classList.toggle('on',j<=i);b.setAttribute('aria-checked',j===i?'true':'false');b.innerHTML=iconSVG('star',{size:20,weight:400,style:j<=i?'filled':'outline'});});return;}
    const tagX=e.target.closest('.tag button');
    if(tagX){tagX.closest('.tag').remove();return;}
    const alertX=e.target.closest('.alert .x');
@@ -4593,9 +4905,9 @@ document.addEventListener('click', e=>{
    if(e.target.closest('[data-open-drawer]')){openDlg(drawer,'[data-close-drawer]');return;}
    if(e.target.closest('[data-close-drawer]')){closeDlg(drawer);return;}
    const ok=e.target.closest('[data-toast]');
-   if(ok){toast('✓ '+ok.dataset.toast,'ok');return;}
+   if(ok){toast(ok.dataset.toast,'ok');return;}
    const err=e.target.closest('[data-toast-err]');
-   if(err){toast('✕ '+err.dataset.toastErr,'err2');return;}
+   if(err){toast(err.dataset.toastErr,'err2');return;}
  });
  document.addEventListener('keydown',e=>{
    const wrap=modal.classList.contains('open')?modal:drawer.classList.contains('open')?drawer:null;
@@ -4644,9 +4956,9 @@ document.addEventListener('click', e=>{
    root.querySelector('[data-page-info]').textContent=
      '共 '+matched.length+' 条 · 第 '+page+' / '+pages+' 页';
    const pager=root.querySelector('[data-pager]');
-   pager.innerHTML='<button type="button" data-page-btn="prev" '+(page<=1?'disabled':'')+' aria-label="上一页">‹</button>'
+   pager.innerHTML='<button type="button" data-page-btn="prev" '+(page<=1?'disabled':'')+' aria-label="上一页">'+iconSVG('chevron-left',{size:16,weight:400})+'</button>'
      +Array.from({length:pages},(_,i)=>'<button type="button" data-page-btn="'+(i+1)+'" class="'+(i+1===page?'on':'')+'">'+(i+1)+'</button>').join('')
-     +'<button type="button" data-page-btn="next" '+(page>=pages?'disabled':'')+' aria-label="下一页">›</button>';
+     +'<button type="button" data-page-btn="next" '+(page>=pages?'disabled':'')+' aria-label="下一页">'+iconSVG('chevron-right',{size:16,weight:400})+'</button>';
    updateSelection(root);
    const total=mainRows(root).reduce((sum,r)=>sum+(+r.querySelector('[data-sort-val]').dataset.sortVal||0),0);
    root.querySelector('[data-total]').textContent=total.toLocaleString('zh-CN');
@@ -4683,9 +4995,9 @@ document.addEventListener('click', e=>{
    const cur=th.getAttribute('aria-sort');
    const next=cur==='ascending'?'descending':cur==='descending'?'none':'ascending';
    root.querySelectorAll('th.sortable').forEach(h=>{
-     h.setAttribute('aria-sort','none');h.querySelector('.sort-ic').textContent='↕';});
+     h.setAttribute('aria-sort','none');h.querySelector('.sort-ic').innerHTML=iconSVG('sort',{size:16,weight:500});});
    th.setAttribute('aria-sort',next);
-   th.querySelector('.sort-ic').textContent=next==='ascending'?'↑':next==='descending'?'↓':'↕';
+   th.querySelector('.sort-ic').innerHTML=iconSVG(next==='ascending'?'arrow-up':next==='descending'?'arrow-down':'sort',{size:16,weight:500});
    if(next==='none'){const tb=root.querySelector('tbody');
      mainRows(root).sort((a,b)=>a.dataset.orig-b.dataset.orig)
        .forEach(r=>{tb.appendChild(r);const d=detailOf(r);if(d)tb.appendChild(d);});
@@ -4723,12 +5035,12 @@ document.addEventListener('click', e=>{
        const tr=document.createElement('tr');
        tr.dataset.row='';tr.dataset.orig=1000+n;tr.dataset.status='待处理';tr.dataset.name='新区域'+n;
        tr.innerHTML='<td><input type="checkbox" class="tbl-check row-check" aria-label="选择新区域'+n+'"></td>'
-        +'<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false">›</button></td>'
+        +'<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false">'+iconSVG('chevron-right',{size:16,weight:400})+'</button></td>'
         +'<td><div class="cell-main"><span class="avatar sm">新</span><span>新区域'+n+'<div class="cell-sub">刚新增</div></span></div></td>'
         +'<td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>'
         +'<td class="num" data-sort-val="100">100</td>'
         +'<td><span class="mini-progress"><i style="width:10%"></i></span>10%</td>'
-        +'<td class="num trend-up">↑ +0.0%</td><td class="editable" title="双击编辑备注">新备注</td>'
+        +'<td class="num trend-up">'+iconSVG('arrow-up',{size:16,weight:500})+' +0.0%</td><td class="editable" title="双击编辑备注">新备注</td>'
         +'<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td>';
        const det=document.createElement('tr');det.className='tbl-detail';det.hidden=true;
        det.innerHTML='<td colspan="9">新区域'+n+'详情。</td>';
@@ -4837,12 +5149,12 @@ document.addEventListener('click', e=>{
  }
  document.addEventListener('click',e=>{
    const toastBtn=e.target.closest('[data-adv-toast]');
-   if(toastBtn){const t=document.createElement('div');t.className='toast ok';t.textContent='✓ '+toastBtn.dataset.advToast;
+   if(toastBtn){const t=document.createElement('div');t.className='toast ok';t.textContent=toastBtn.dataset.advToast;
      const host=document.getElementById('lib-toasts');if(host){host.appendChild(t);setTimeout(()=>t.remove(),2600);}return;}
    const cas=e.target.closest('[data-cas]');
    if(cas){const root=cas.closest('[data-cascader]');
      cas.closest('ul').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===cas));
-     const path=[...root.querySelectorAll('ul')].map(ul=>{const on=ul.querySelector('button.on');return on?on.textContent.replace('›','').trim():'';}).filter(Boolean);
+     const path=[...root.querySelectorAll('ul')].map(ul=>{const on=ul.querySelector('button.on');return on?on.textContent.trim():'';}).filter(Boolean);
      root.parentElement.querySelector('[data-cas-path]').textContent='已选：'+path.join(' / ');return;}
    const move=e.target.closest('[data-move]');
    if(move){const root=move.closest('[data-transfer]');
@@ -4904,7 +5216,7 @@ document.addEventListener('click', e=>{
      e.preventDefault();const v=tagIn.value.trim();if(!v)return;
      const tag=document.createElement('span');tag.className='tag';
      tag.textContent=v;
-     const x=document.createElement('button');x.type='button';x.textContent='×';
+     const x=document.createElement('button');x.type='button';x.innerHTML=iconSVG('close',{size:16,weight:400});
      x.setAttribute('aria-label','移除'+v);tag.appendChild(x);
      tagIn.before(tag);tagIn.value='';return;}
  });
@@ -4938,19 +5250,19 @@ document.addEventListener('click', e=>{
    document.querySelectorAll('[data-icon-usage]').forEach(host=>{
      host.innerHTML='<div class="field" data-size="large">'
        +'<span class="drag" style="cursor:default" aria-hidden="true">'
-       +iconSVG('search',{size:24})+'</span>'
+       +iconSVG('search',{size:24,weight:400})+'</span>'
        +'<input value="搜索关键词" readonly tabindex="-1" aria-label="图标用法样板">'
        +'<span class="icon-btn" style="cursor:default" aria-hidden="true">'
-       +iconSVG('close',{size:24})+'</span></div>'
+       +iconSVG('close',{size:24,weight:400})+'</span></div>'
      +'<div class="lib-row">'
      +'<button type="button" class="btn outline" data-size="large">'
      +iconSVG('plus',{size:24,weight:500})+'新建</button>'
      +'<button type="button" class="btn primary" data-size="large">'
      +iconSVG('check',{size:24,weight:500})+'保存</button>'
      +'<button type="button" class="btn icon-only secondary" data-size="large" aria-label="已收藏" title="已收藏（实心）">'
-     +iconSVG('star',{size:24,style:'filled'})+'</button>'
+     +iconSVG('star',{size:24,style:'filled',weight:500})+'</button>'
      +'<span style="font-size:13px;color:var(--see-muted)">文字同基线 '
-     +iconSVG('info',{size:16})+' 说明</span></div>';
+     +iconSVG('info',{size:16,weight:400})+' 说明</span></div>';
    });
 
    const weightsHost=document.querySelector('[data-icon-weights]');
@@ -5040,7 +5352,7 @@ document.addEventListener('click', e=>{
  })();
  document.addEventListener('click',e=>{
    const fl=e.target.closest('[data-float]');
-   if(fl){const a=fl.parentElement.querySelector('[data-float-actions]');const open=a.classList.toggle('open');fl.setAttribute('aria-expanded',open);fl.textContent=open?'✕':'＋';return;}
+   if(fl){const a=fl.parentElement.querySelector('[data-float-actions]');const open=a.classList.toggle('open');fl.setAttribute('aria-expanded',open);fl.innerHTML=iconSVG(open?'close':'plus',{size:20,weight:500});return;}
    const dd=e.target.closest('[data-dropdown]');
    document.querySelectorAll('.dd-menu.open').forEach(m=>{if(!dd||m!==dd.nextElementSibling){m.classList.remove('open');const b=m.previousElementSibling;if(b)b.setAttribute('aria-expanded','false');}});
    if(dd){const m=dd.nextElementSibling;const open=m.classList.toggle('open');dd.setAttribute('aria-expanded',open);return;}
@@ -5048,7 +5360,7 @@ document.addEventListener('click', e=>{
    if(ts){const panel=ts.parentElement.querySelector('[data-tree-panel]');panel.hidden=!panel.hidden;ts.setAttribute('aria-expanded',!panel.hidden);return;}
    const pick=e.target.closest('[data-tree-pick]');
    if(pick){const item=pick.closest('.lib-item');item.querySelectorAll('[data-tree-pick]').forEach(x=>{x.classList.toggle('on',x===pick);x.setAttribute('aria-pressed',x===pick?'true':'false');});
-     item.querySelector('[data-treeselect]').textContent=pick.textContent+' ▾';item.querySelector('[data-tree-panel]').hidden=true;return;}
+     item.querySelector('[data-treeselect]').innerHTML=pick.textContent+' '+iconSVG('chevron-down-narrow',{weight:400});item.querySelector('[data-tree-panel]').hidden=true;return;}
    const tn=e.target.closest('[data-tour-next]');
    if(tn){const box=tn.closest('.tour-box');const step=+(box.dataset.step||1);
      if(step>=3){box.querySelector('.tour-pop').hidden=true;box.dataset.step=0;return;}
@@ -5089,7 +5401,7 @@ document.addEventListener('click', e=>{
  });
  document.addEventListener('click',e=>{
    const like=e.target.closest('[data-like]');
-   if(like){like.textContent='♥ 已赞 13';like.style.color='var(--see-danger)';return;}
+   if(like){like.innerHTML=iconSVG('heart',{size:16,style:'filled',weight:400})+' 已赞 13';like.style.color='var(--see-danger)';return;}
    const add=e.target.closest('[data-dyn-add]');
    if(add){const row=document.createElement('div');row.className='dyn-row';
      row.innerHTML='<input class="adv-input" placeholder="新的一项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button>';
@@ -5115,7 +5427,7 @@ document.addEventListener('click', e=>{
    const tg=e.target.closest('[data-toggle-group] button');
    if(tg){tg.parentElement.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===tg);b.setAttribute('aria-pressed',b===tg);});return;}
    const pp=e.target.closest('[data-people] button');
-   if(pp){const on=pp.classList.toggle('on');pp.setAttribute('aria-pressed',on?'true':'false');return;}
+   if(pp){const on=pp.classList.toggle('on');pp.setAttribute('aria-pressed',on?'true':'false');const nm=pp.dataset.name||pp.textContent.trim();pp.dataset.name=nm;pp.innerHTML=nm+(on?' '+iconSVG('check',{size:16,weight:700}):'');return;}
    const tile=e.target.closest('[data-tiles] .tile');
    if(tile){tile.parentElement.querySelectorAll('.tile').forEach(t=>{t.classList.toggle('on',t===tile);t.setAttribute('aria-pressed',t===tile?'true':'false');});return;}
    if(!e.target.closest('[data-context]'))
@@ -5176,7 +5488,7 @@ document.addEventListener('click', e=>{
  CATS.forEach(([cat,en,slug,items])=>{
    total+=items.length;
    const sideCat=document.createElement('div');sideCat.className='side-cat';
-   sideCat.innerHTML='<a href="#'+slug+'"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">▾</button>';sideGroups.appendChild(sideCat);
+   sideCat.innerHTML='<a href="#'+slug+'"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">'+iconSVG('chevron-down-narrow',{weight:400})+'</button>';sideGroups.appendChild(sideCat);
    const section=document.createElement('section');section.className='overview-cat';section.dataset.cat=cat;
    section.innerHTML='<h2><a href="#'+slug+'">'+cat+'</a><span>'+new Set(items.map(i=>i[1])).size+'</span></h2>';
    const grid=document.createElement('div');grid.className='overview-grid';
@@ -5200,7 +5512,7 @@ document.addEventListener('click', e=>{
  sideGroups.querySelectorAll('.side-toggle').forEach(btn=>btn.addEventListener('click',()=>{
    const cat=btn.closest('.side-cat').querySelector('b').textContent;
    const open=btn.getAttribute('aria-expanded')!=='true';
-   btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'▾':'▸';
+   btn.setAttribute('aria-expanded',open?'true':'false');btn.innerHTML=iconSVG(open?'chevron-down-narrow':'chevron-right',{size:16,weight:400});
    sideItems.forEach(b=>{if(b.dataset.cat===cat)b.hidden=!open;});
  }));
  document.querySelector('[data-side-overview]').addEventListener('click',()=>setActiveSide(null));
@@ -5475,7 +5787,7 @@ document.querySelectorAll('[data-range2]').forEach(box=>{
 document.addEventListener('click',e=>{
   const up=e.target.closest('.upload');
   if(up){const host=document.getElementById('lib-toasts');
-    if(host){const t=document.createElement('div');t.className='toast ok';t.textContent='✓ 上传入口（演示，未真选文件）';
+    if(host){const t=document.createElement('div');t.className='toast ok';t.textContent='上传入口（演示，未真选文件）';
       host.appendChild(t);setTimeout(()=>t.remove(),2600);}return;}
   const cmd=e.target.closest('[data-cmdk-list] .item');
   if(cmd){cmd.parentElement.querySelectorAll('.item').forEach(x=>x.classList.toggle('on',x===cmd));return;}

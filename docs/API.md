@@ -41,12 +41,15 @@ HSB/RGB/HSL/HEX 四格式数值与透明度、本页预设色（关闭时当前�
 ## 图标
 `iconSVG('search')` 默认 16 线框；`iconSVG('star',{size:24,style:'filled',weight:700})`。
 只做线框/实心；线框描边随字重 400→1.68、500→2.02、700→2.71、900→3.38（24 画布，
-按汉字「十」原粗细）；字面约占 em 框 85–90%，最小 em 16；窄字形（下拉/步进）约 0.6em 专用几何。
+按汉字「十」原粗细）；字面约占 em 框 85–90%，最小 em 16；窄字形也是注册表图标（`chevron-down-narrow` 10×16、`stepper-up/down` 12×8），
+同样只经 iconSVG 调用、描边按画布高换算四档字重；全部图标禁止手写 SVG/文字符号/写死描边。
+下拉箭头显示高 small 16 / medium 20 / large 封顶中号 20（宽 10/12/12），大号框不放大箭头。
 语义图标：视角=角度符号、长度/距离=左右封闭三角+中间连线（`length`）、
 高度=上下封闭三角+中间连线（`height`）；原左右/上下开放箭头是拖动图标，
 单独保留为 `drag-horizontal`/`drag-vertical`，不用于长度/高度。
-尺寸字段字母标识：`iconSVG('w')` 宽度、`iconSVG('h')` 高度（Figma 式 W/H 前缀，
-与 length/height 封闭三角并存）；`eye-off` 为闭眼弧线+三根睫毛（无斜杠），
+尺寸字段字母标识：`iconSVG('w')` 宽度、`iconSVG('h')` 高度——不设计字形，
+就是英文文字 W/H 放进 24 图标框居中，同框占位同宽（字重四档、实心 700），
+与 length/height 封闭三角并存；`eye-off` 为闭眼弧线+三根睫毛（无斜杠），
 与 `eye` 睁眼成对，密码显隐切换用。
 
 ## 无障碍
@@ -54,11 +57,12 @@ HSB/RGB/HSL/HEX 四格式数值与透明度、本页预设色（关闭时当前�
 aria-expanded/selected/controls，单位菜单支持方向键/Esc 回焦点；键盘焦点可见、减少动态与强制色已适配（真实读屏行为待浏览器实测，见 AUDIT.md）。
 
 ## 已知边界
-段落间距 px 须接当前设备实际像素（样板为 CSS 像素）；medium/large 步进宽为比例推算；
+段落间距 px 须接当前设备实际像素：字段写 `data-px-per-mm`（及可选 `data-font-mm` 基准），缺省 CSS 96dpi；medium/large 步进宽为比例推算；
 Firefox 日期原生图标不可控；图表/业务模板与核心组件同库（是否拆分待定）；无 Chromium 截图/读屏实测仍待真机。
 
 ## 生命周期与主题（v1.1.0）
-- `SeeUI.init(root?)` 幂等绑定（root 本身是字段也可）；`SeeUI.destroy(root?)` 解绑全部监听、
+- `SeeUI.init(root?)` 幂等绑定（root 本身是字段也可；fixed 浮层传送到 body 直下
+  `.see-portal` 根避开宿主 transform 包含块）；`SeeUI.destroy(root?)` 解绑全部监听、
   移除生成菜单/选项与状态标记，返回解绑数，之后可重新 init。单页增删字段须先 destroy 再移除 DOM。
 - 暗色：`.see-ui[data-theme="dark"]` 整套令牌换暗（ink/muted/白字按钮/文字蓝均 ≥AA 4.5）；
   `data-theme="auto"` 跟随系统，默认不自动变暗。蓝底白字走 `--see-accent-bg`、红底走
