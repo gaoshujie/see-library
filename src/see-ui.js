@@ -542,6 +542,15 @@ function setupSelect(field,ctx){
 const FONT_MM = 4.2; /* 段间距换算默认基准（演示字号 mm）；宿主可用
    data-font-mm 覆盖基准、data-px-per-mm 接当前设备实际像素（默认 CSS 96dpi） */
 function parseNum(v){ const n = parseFloat(String(v).replace('%','')); return isNaN(n)?0:n; }
+/* 步进先落到步长格点再逐格走：27.493 点上先到 28、点下先到 27，
+   之后 29/26…，不再带着 .493 一直加减。已在格点上则直接走一格。
+   step=0.1 时格点是十分位（13.35 上→13.4），细调不受影响。 */
+function stepSnap(v,d,step){
+  step=step>0?step:1;
+  const q=v/step, r=Math.round(q);
+  if(Math.abs(q-r)<1e-9) return (r+d)*step;
+  return (d>0?Math.ceil(q):Math.floor(q))*step;
+}
 
 /* 初始化：核心脚本可能先于宿主/演示生成字段运行，故不能在脚本执行时
    直接 querySelectorAll 绑定（那样后生成的字段拖动/步进/下拉全是死的）。
@@ -917,7 +926,7 @@ function setupAddon(field,ctx){
   const stepBy=(dir,e)=>{
     if(input.disabled||input.readOnly) return;
     const step=parseFloat(input.step)>0?parseFloat(input.step):1;
-    let v=(parseFloat(input.value)||0)+dir*step;
+    let v=stepSnap(parseFloat(input.value)||0,dir,step);
     const min=parseFloat(input.min),max=parseFloat(input.max);
     if(isFinite(min))v=Math.max(min,v);
     if(isFinite(max))v=Math.min(max,v);
@@ -1267,7 +1276,7 @@ function initField(field){
       if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
       if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
         e.preventDefault();
-        showKeepSelection(parseNum(input.value) + (e.key === 'ArrowUp' ? 1 : -1));
+        showKeepSelection(stepSnap(parseNum(input.value), e.key === 'ArrowUp' ? 1 : -1));
       } else if(e.key === 'Enter'){
         e.preventDefault();
         show(parseNum(input.value)); /* 输入完成：自动变回 50% 形式 */
@@ -1279,22 +1288,23 @@ function initField(field){
   } else {
     listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled&&!input.readOnly)show(parseNum(input.value));});
     if(type === 'firstpage'){
-      /* 上下键 ±1（Shift ±0.1），回车定版，保留小数 */
+      /* 上下键先取整再逐格（Shift ±0.1 细调保留小数），回车定版 */
       listen(ctx,input,'keydown', e=>{
         if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
         if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
           e.preventDefault();
-          const step = (e.shiftKey ? 0.1 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
-          show(parseNum(input.value) + step);
+          const d = e.key === 'ArrowUp' ? 1 : -1;
+          show(e.shiftKey ? parseNum(input.value) + 0.1*d
+                          : stepSnap(parseNum(input.value), d));
         } else if(e.key === 'Enter'){ e.preventDefault(); show(parseNum(input.value)); input.blur(); }
       });
     }
   }
-  /* 上下箭头 ±1，保留 % */
+  /* 上下箭头先取整再逐格 ±1，保留 % */
   const up = field.querySelector('.stepper .up');
   const down = field.querySelector('.stepper .down');
   const stepBy=(d,e)=>{ if(field.classList.contains('disabled')||input.disabled||input.readOnly) return;
-    show(parseNum(input.value)+d);
+    show(stepSnap(parseNum(input.value),d));
     if(e.detail>0) releaseFieldFocus(field); }; /* 鼠标点完不留蓝框；键盘连按保留焦点 */
   if(up) listen(ctx,up,'click', e=>stepBy(1,e));
   if(down) listen(ctx,down,'click', e=>stepBy(-1,e));
@@ -1618,7 +1628,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.1.14', iconSVG, icons:ICONS, fieldHTML, selectHTML, labeledHTML, setLocked:setFieldLocked,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.1.16', iconSVG, icons:ICONS, fieldHTML, selectHTML, labeledHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());

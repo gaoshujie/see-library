@@ -119,7 +119,7 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.1.14'")&&read('package.json').includes('"version": "2.1.14"')&&read('README.md').includes('v2.1.14'));
+t('version synced pkg/js/readme',js.includes("version:'2.1.16'")&&read('package.json').includes('"version": "2.1.16"')&&read('README.md').includes('v2.1.16'));
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -923,6 +923,9 @@ t('segmented radio label variant same geometry as button',
     css.includes('.lab-lock{width:24px;height:24px;border:1.5px solid var(--see-border-hover)')&&
     css.includes('.lab-lock.on{background:var(--see-blue);border-color:var(--see-blue);color:var(--see-on-accent)}')&&
     css.includes('.lab-lock.on .ic-lock{display:block}'));
+  t('lab-lock optical alignment: down 2px, label gap 4px',
+    css.includes('flex:0 0 auto;transform:translateY(2px)')&&
+    css.includes('.labeled .lab{font-size:var(--lab-font);color:var(--see-muted);line-height:1.4;display:flex;align-items:center;gap:4px}'));
   t('btn toggle on state in core + demo sample',
     css.includes('.btn.secondary.on,.btn.icon-only.on{background:color-mix(in srgb,var(--see-blue) 12%,transparent);color:var(--see-blue)}')&&
     read('src/demo.js').includes("B('icon-only secondary on'"));
@@ -978,6 +981,49 @@ t('segmented radio label variant same geometry as button',
   t('build integrity checks wired',
     read('scripts/build.mjs').includes('build check: ')&&read('scripts/build.mjs').includes('compatCode'));
 }
+// v2.1.15 步进先取整再逐格（27.493 上→28 下→27，不带小数走）
+{
+  class El{
+    constructor(){this.dataset={};this.listeners={};this.value='27.493';this.style={};this.map={};
+      this.classList={contains:()=>false,add(){},remove(){},toggle(){}};}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    setAttribute(){} querySelector(sel){return this.map[sel]??null;}
+    querySelectorAll(){return [];} closest(){return null;}
+    contains(el){return el===this||Object.values(this.map).includes(el);}
+    blur(){ if(doc.activeElement===this) doc.activeElement=null; }
+    focus(){ doc.activeElement=this; } select(){}
+  }
+  const input=new El(), up=new El(), down=new El(), field=new El();
+  field.classList.contains=c=>c==='field'; field.dataset.type='firstpage';
+  field.map={'input:not(.slider)':input,'input.slider':null,
+    '.stepper .up':up,'.stepper .down':down,'.drag':null,'.unit':null};
+  const doc={readyState:'complete',activeElement:null,pointerLockElement:null,
+    body:{appendChild(){}},addEventListener(){},removeEventListener(){},
+    querySelectorAll:()=>[field],querySelector:()=>null,getElementById:()=>null,
+    createElement:()=>new El()};
+  const ctx={document:doc,console,setTimeout,
+    window:{addEventListener(){},removeEventListener(){}},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(js).runInContext(ctx);
+  down.listeners.click[0]({detail:1});
+  t('stepper down from decimal snaps to integer first (27.493->27)',input.value==='27');
+  down.listeners.click[0]({detail:1});
+  t('stepper then steps integer by integer (27->26)',input.value==='26');
+  input.value='27.493';
+  up.listeners.click[0]({detail:1});
+  t('stepper up from decimal snaps to next integer (27.493->28)',input.value==='28');
+  up.listeners.click[0]({detail:1});
+  t('stepper up then integer step (28->29)',input.value==='29');
+  input.value='27.493';
+  input.listeners.keydown.forEach(f=>f({key:'ArrowDown',preventDefault(){}}));
+  t('ArrowDown snaps to integer first',input.value==='27');
+  input.value='27.493';
+  input.listeners.keydown.forEach(f=>f({key:'ArrowDown',shiftKey:true,preventDefault(){}}));
+  t('Shift+ArrowDown fine step keeps decimal (27.393)',input.value==='27.393');
+  t('addon stepper snaps to step grid',js.includes('stepSnap(parseFloat(input.value)||0,dir,step)'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
 // v1.11 principles

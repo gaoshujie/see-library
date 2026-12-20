@@ -240,11 +240,11 @@
 .labeled{--lab-font:var(--see-label-small);--lab-gap:5px;display:flex;flex-direction:column;gap:var(--lab-gap);min-width:0}
 .labeled[data-size="medium"]{--lab-font:var(--see-label-medium);--lab-gap:6px}
 .labeled[data-size="large"]{--lab-font:var(--see-label-large);--lab-gap:8px}
-.labeled .lab{font-size:var(--lab-font);color:var(--see-muted);line-height:1.4;display:flex;align-items:center;gap:6px}
+.labeled .lab{font-size:var(--lab-font);color:var(--see-muted);line-height:1.4;display:flex;align-items:center;gap:4px}
 .labeled .lab .req{color:var(--see-danger)}
 /* 锁（第一页定版）：24×24 纯线框无背景，锁定蓝底白图标；宿主可只挂
    .lab-lock 用在标签行任意位置（不依赖 .labeled 包裹） */
-.lab-lock{width:24px;height:24px;border:1.5px solid var(--see-border-hover);background:transparent;padding:0;cursor:pointer;color:var(--see-muted-light);display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:0 0 auto}
+.lab-lock{width:24px;height:24px;border:1.5px solid var(--see-border-hover);background:transparent;padding:0;cursor:pointer;color:var(--see-muted-light);display:inline-flex;align-items:center;justify-content:center;border-radius:6px;flex:0 0 auto;transform:translateY(2px)} /* 光学对齐：24 框几何居中时视觉偏上，下移 2px 与标签文字齐 */
 .lab-lock svg{width:16px;height:16px;display:block}
 .lab-lock:hover{border-color:var(--see-muted-light);color:var(--see-muted)}
 .lab-lock.on{background:var(--see-blue);border-color:var(--see-blue);color:var(--see-on-accent)}
