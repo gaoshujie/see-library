@@ -1,0 +1,84 @@
+/* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
+   作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
+.see-ui{
+  /* 基础色 */
+  --see-bg:#f3f4f6; --see-surface:#fff; --see-surface-muted:#eef1f6;
+  --see-surface-subtle:#f7f8fa; --see-surface-hover:#e9edf3; --see-surface-faint:#fbfcfe;
+  --see-ink:#1f2937; --see-ink-strong:#111827; --see-ink-soft:#334155; --see-ink-mid:#3f4a5a;
+  --see-muted:#5b6b82; --see-shadow:#111827; --see-inverse-bg:#111827; --see-on-inverse:#fff; --see-muted-light:#94a3b8; --see-black:#111;
+  --see-line:#e2e6ee; --see-line-strong:#d7dbe2; --see-line-soft:#e8ebf1;
+  --see-line-hover:#d2d8e2; --see-line-disabled:#d1d5db; --see-line-faint:#dfe5ee; --see-line-pale:#e5e7eb;
+  --see-border-hover:#c3cad6; --see-stepper-hover:#dfe3ea; --see-unit-hover:#e4e9f1;
+  /* 品牌与状态 */
+  --see-white:#fff; --see-on-accent:var(--see-white); /* 蓝/红/深底上的前景，必须白字 */
+  --see-blue:#1257f5; --see-accent-bg:var(--see-blue); --see-accent-bg-hover:#0f4bd8; --see-accent-bg-active:#0d3fb4; /* 蓝底白字专用底（暗色与文字蓝分开，保 AA） */
+  /* 图表色板（演示/宿主图表统一走令牌，暗色自动换） */
+  --see-chart-1:#1257f5; --see-chart-2:#0d9488; --see-chart-3:#d97706;
+  --see-chart-4:#16a34a; --see-chart-5:#dc2626; --see-chart-6:#94a3b8; --see-blue-hover:#0f4bd8; --see-blue-dark:#0d3fb4;
+  --see-blue-surface:#f7f9ff; --see-blue-line:#dbe7ff;
+  --see-success:#16a34a; --see-success-dark:#15803d; --see-success-deep:#166534; --see-success-light:#4ade80;
+  --see-warning:#d97706; --see-warning-dark:#b45309; --see-warning-deep:#92400e;
+  --see-warning-light:#f59e0b; --see-warning-surface:#fff3bf; --see-amber:#fbbf24;
+  --see-danger:#dc2626; --see-danger-bg:#dc2626; --see-danger-bg-hover:#b91c1c; --see-danger-bg-active:#991b1b; --see-danger-dark:#991b1b; --see-danger-mid:#b91c1c;
+  --see-danger-light:#e5484d; --see-danger-soft:#f87171; --see-danger-border:#f0b4b4;
+  --see-teal:#0d9488; --see-violet:#7c3aed;
+  /* 禁用（底色不变、只灰字；禁用态豁免对比度，见 docs/API.md） */
+  --see-disabled-text:#9aa3b2; --see-disabled-line:#a8b0bf; --see-disabled-bg:#e7ebf1;
+  /* 尺寸档：26/32/40，圆角 4/6/8，图标 16/20/24 */
+  --see-size-small:26px; --see-size-medium:32px; --see-size-large:40px;
+  --see-radius-small:4px; --see-radius-medium:6px; --see-radius-large:8px;
+  --see-icon-small:16px; --see-icon-medium:20px; --see-icon-large:24px;
+  --see-label-small:11px; --see-label-medium:12px; --see-label-large:13px;
+  /* 层级表（禁止随手写大数字；0–4 为组件内局部堆叠） */
+  --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
+  --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110; --see-z-toast:120;
+  --see-z-overlay:200; --see-z-command:300; --see-z-drag-cursor:9999;
+}
+
+/* 暗色：宿主在 .see-ui 上加 data-theme="dark" 启用；data-theme="auto" 跟随系统。
+   默认不自动变暗，避免宿主浅色页被系统设置意外改色。
+   对比度（AA）：ink/surface 13.5、muted/surface 7.7、白字/accent-bg 5.2、文字蓝/surface 5.8、文字蓝/灰背景 5.0。 */
+.see-ui[data-theme="dark"]{
+  --see-bg:#11161f; --see-surface:#1a212d; --see-surface-muted:#232c3a;
+  --see-surface-subtle:#161d28; --see-surface-hover:#283344; --see-surface-faint:#1e2735;
+  --see-ink:#e6ebf2; --see-ink-strong:#f4f7fb; --see-ink-soft:#c3cedd; --see-ink-mid:#aebacd;
+  --see-muted:#a7b4c6; --see-shadow:#000; --see-inverse-bg:#e6ebf2; --see-on-inverse:#11161f; --see-muted-light:#8494ab; --see-black:#000;
+  --see-line:#2c3646; --see-line-strong:#3a4659; --see-line-soft:#263041;
+  --see-line-hover:#46546a; --see-line-disabled:#39445a; --see-line-faint:#2a3446; --see-line-pale:#2c3646;
+  --see-border-hover:#55657d; --see-stepper-hover:#334053; --see-unit-hover:#2c394d;
+  --see-blue:#6b97ff; --see-blue-hover:#7aa5ff; --see-blue-dark:#93b8ff; --see-accent-bg:#2563eb; --see-accent-bg-hover:#1d4ed8; --see-accent-bg-active:#1e40af;
+  --see-blue-surface:#1b2740; --see-blue-line:#2c4470;
+  --see-success:#4ade80; --see-success-dark:#22c55e; --see-success-deep:#86efac; --see-success-light:#4ade80;
+  --see-warning:#fbbf24; --see-warning-dark:#f59e0b; --see-warning-deep:#fcd34d;
+  --see-warning-light:#fbbf24; --see-warning-surface:#3a2f10; --see-amber:#fbbf24;
+  --see-danger:#f87171; --see-danger-bg:#dc2626; --see-danger-bg-hover:#b91c1c; --see-danger-bg-active:#991b1b; --see-danger-dark:#fca5a5; --see-danger-mid:#f87171;
+  --see-danger-light:#f87171; --see-danger-soft:#f87171; --see-danger-border:#6b2b2b;
+  --see-teal:#2dd4bf; --see-violet:#a78bfa;
+  --see-disabled-text:#6b7a90; --see-disabled-line:#55657d; --see-disabled-bg:#232c3a;
+  --see-chart-1:#6b97ff; --see-chart-2:#2dd4bf; --see-chart-3:#fbbf24;
+  --see-chart-4:#4ade80; --see-chart-5:#f87171; --see-chart-6:#94a3b8;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  .see-ui[data-theme="auto"]{
+    --see-bg:#11161f; --see-surface:#1a212d; --see-surface-muted:#232c3a;
+    --see-surface-subtle:#161d28; --see-surface-hover:#283344; --see-surface-faint:#1e2735;
+    --see-ink:#e6ebf2; --see-ink-strong:#f4f7fb; --see-ink-soft:#c3cedd; --see-ink-mid:#aebacd;
+    --see-muted:#a7b4c6; --see-shadow:#000; --see-inverse-bg:#e6ebf2; --see-on-inverse:#11161f; --see-muted-light:#8494ab; --see-black:#000;
+    --see-line:#2c3646; --see-line-strong:#3a4659; --see-line-soft:#263041;
+    --see-line-hover:#46546a; --see-line-disabled:#39445a; --see-line-faint:#2a3446; --see-line-pale:#2c3646;
+    --see-border-hover:#55657d; --see-stepper-hover:#334053; --see-unit-hover:#2c394d;
+    --see-blue:#6b97ff; --see-blue-hover:#7aa5ff; --see-blue-dark:#93b8ff; --see-accent-bg:#2563eb; --see-accent-bg-hover:#1d4ed8; --see-accent-bg-active:#1e40af;
+    --see-blue-surface:#1b2740; --see-blue-line:#2c4470;
+    --see-success:#4ade80; --see-success-dark:#22c55e; --see-success-deep:#86efac; --see-success-light:#4ade80;
+    --see-warning:#fbbf24; --see-warning-dark:#f59e0b; --see-warning-deep:#fcd34d;
+    --see-warning-light:#fbbf24; --see-warning-surface:#3a2f10; --see-amber:#fbbf24;
+    --see-danger:#f87171; --see-danger-bg:#dc2626; --see-danger-bg-hover:#b91c1c; --see-danger-bg-active:#991b1b; --see-danger-dark:#fca5a5; --see-danger-mid:#f87171;
+    --see-danger-light:#f87171; --see-danger-soft:#f87171; --see-danger-border:#6b2b2b;
+    --see-teal:#2dd4bf; --see-violet:#a78bfa;
+    --see-disabled-text:#6b7a90; --see-disabled-line:#55657d; --see-disabled-bg:#232c3a;
+    --see-chart-1:#6b97ff; --see-chart-2:#2dd4bf; --see-chart-3:#fbbf24;
+    --see-chart-4:#4ade80; --see-chart-5:#f87171; --see-chart-6:#94a3b8;
+    color-scheme:dark;
+  }
+}

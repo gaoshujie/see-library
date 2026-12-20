@@ -1,0 +1,1014 @@
+/* SEE UI 行为脚本：图标/字段/选择等。演示区初始化在宿主页面自动跳过（按元素存在守卫）。 */
+window.SEE_UI=window.SEE_UI||{version:'2.0.3'};
+/* 生命周期：每个已绑字段登记全部监听与清理动作，SeeUI.destroy(root) 可整批解绑
+   （宿主单页增删字段不残留 document/window 监听）；destroy 后可重新 init。
+   不依赖 AbortController，旧浏览器同样可用。 */
+const boundFields=new Map();
+function listen(ctx,target,type,fn,opts){
+  target.addEventListener(type,fn,opts);
+  ctx.listeners.push([target,type,fn,opts]);
+}
+/* 操作完成即释放焦点：蓝框是 :focus-within，步进/拖动/选单位/选下拉等
+   鼠标操作后若焦点还留在框内（按钮被点击聚焦、回车不失焦），蓝框会一直
+   挂着不退回 hover/default。完成时 blur，状态随鼠标走：移入 hover、移出默认。
+   键盘操作（detail=0 的合成 click、Esc 回焦点）保留焦点，那是键盘焦点指示。 */
+function releaseFieldFocus(field){
+  const a=document.activeElement;
+  if(a && a!==document.body && field.contains && field.contains(a) && a.blur) a.blur();
+}
+/* ---------- SEE 图标系统：只做线框 / 实心两种 ----------
+   像字体一样用：iconSVG('search') 默认 16 线框；
+   iconSVG('star',{size:24,style:'filled'}) 换 em 框和风格。
+   24 画布，字面约占 em 框 85–90%，同基线；不做像素对齐，最小 em 16。
+   线框描边随字重：400→1.68、500→2.02、700→2.71、900→3.38 单位，
+   跟在哪个字重的文字后面就用哪档（默认 400，按钮 500，标题 700）；
+   实心无描边不分字重。粗细按汉字「十」笔画原粗细，Regular 约0.07em，不加粗。
+   每项：[英文名, 中文名, 分类, 搜索词, 线框, 实心] */
+const ICONS=[
+['home','首页','方向与导航','主页 房子 home','<path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/>','<path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3z"/>'],
+['search','搜索','方向与导航','查找 放大镜 search find','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','<path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 11 3Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"/>'],
+['menu','菜单','方向与导航','导航 列表 menu','<path d="M4 6h16M4 12h16M4 18h16"/>','<rect x="4" y="5" width="16" height="2.4" rx="1.2"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="16.6" width="16" height="2.4" rx="1.2"/>'],
+['chevron-down','向下箭头','方向与导航','展开 下拉 chevron down','<path d="m6 9 6 6 6-6"/>','<path d="M4.5 8 12 15.5 19.5 8l-2.2-2.2L12 11.1 6.7 5.8z"/>'],
+['chevron-right','向右箭头','方向与导航','进入 下一步 chevron right','<path d="m9 6 6 6-6 6"/>','<path d="M8 4.5 15.5 12 8 19.5 5.8 17.3 11.1 12 5.8 6.7z"/>'],
+['arrow-left','左箭头','方向与导航','返回 后退 arrow left back','<path d="M20 12H5m6-6-6 6 6 6"/>','<path d="M21 10.8H10l4.5-4.5L12.2 4 4 12l8.2 8 2.3-2.3L10 13.2h11z"/>'],
+['arrow-right','右箭头','方向与导航','前进 下一步 arrow right next','<path d="M4 12h15m-6-6 6 6-6 6"/>','<path d="M3 10.8h11L9.5 6.3 11.8 4 20 12l-8.2 8-2.3-2.3 4.5-4.5H3z"/>'],
+['arrow-up','上箭头','方向与导航','向上 上传 arrow up','<path d="M12 20V5m-6 6 6-6 6 6"/>','<path d="M10.8 21V10L6.3 14.5 4 12.2 12 4l8 8.2-2.3 2.3L13.2 10v11z"/>'],
+['arrow-down','下箭头','方向与导航','向下 下载 arrow down','<path d="M12 4v15m6-6-6 6-6-6"/>','<path d="M10.8 3v11L6.3 9.5 4 11.8 12 20l8-8.2-2.3-2.3L13.2 14V3z"/>'],
+['external','外链','方向与导航','打开 新窗口 external link','<path d="M14 4h6v6M20 4 11 13M19 13v7H5V5h7"/>','<path fill-rule="evenodd" d="M13 3h8v8h-2.6V6.4l-7 7-1.8-1.8 7-7H13zM5 5h6v2.6H7.6v8.8h8.8V11H19v8H5z"/>'],
+['filter','筛选','方向与导航','过滤 漏斗 filter','<path d="M4 5h16l-6 7v5l-4 2v-7z"/>','<path d="M3 4h18l-7 8.2V19l-4 2v-8.8z"/>'],
+['sort','排序','方向与导航','升序 降序 sort','<path d="M8 5v14m-3-3 3 3 3-3M16 19V5m-3 3 3-3 3 3"/>','<path d="M6.8 4h2.4v11.2L12 12.4l-1.8 5.6L6 12.4l2.8 2.8zM14.8 20h2.4V8.8l2.8 2.8L18 6l-4.2 5.6 2.8-2.8z" transform="translate(-1 0)"/>'],
+['plus','新增','操作','添加 加 plus add','<path d="M12 5v14M5 12h14"/>','<path d="M10.8 4h2.4v6.8H20v2.4h-6.8V20h-2.4v-6.8H4v-2.4h6.8z"/>'],
+['minus','减少','操作','减 minus remove','<path d="M5 12h14"/>','<rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/>'],
+['close','关闭','操作','取消 叉 close cancel','<path d="m6 6 12 12M18 6 6 18"/>','<path d="M7.7 4 12 8.3 16.3 4 20 7.7 15.7 12l4.3 4.3-3.7 3.7L12 15.7 7.7 20 4 16.3 8.3 12 4 7.7z"/>'],
+['check','完成','操作','勾选 对 check done','<path d="m5 12.5 4.5 4.5L19 7.5"/>','<path d="m9.3 15.8-4-4L3.5 13.6l5.8 5.8L20.5 8.2 18.7 6.4z"/>'],
+['edit','编辑','操作','修改 铅笔 edit pencil','<path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18zM14.5 6.5l3 3"/>','<path d="M4 20l1.2-4.8L16.7 3.7a2.4 2.4 0 0 1 3.4 0l.2.2a2.4 2.4 0 0 1 0 3.4L8.8 18.8zM14.8 6.4l2.8 2.8 1.2-1.2-2.8-2.8z"/>'],
+['trash','删除','操作','垃圾桶 移除 trash delete','<path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5"/>','<path fill-rule="evenodd" d="M9 3h6v2h5v2.4H4V5h5zM6 9h12l-1 12H7zm3.4 2.4.3 7.2h2l-.2-7.2zm5.2 0-.2 7.2h2l.3-7.2z"/>'],
+['copy','复制','操作','拷贝 copy duplicate','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>','<path fill-rule="evenodd" d="M8 8h12v12H8zM5 3h11v2.4H7.4v8.2H5z"/>'],
+['download','下载','操作','导入 download','<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>','<path d="M10.8 3h2.4v8.2l3.3-3.3 1.8 1.8L12 16l-6.3-6.3 1.8-1.8 3.3 3.3zM4 19h16v2.4H4z"/>'],
+['upload','上传','操作','导出 upload','<path d="M12 15V4m-5 5 5-5 5 5M5 20h14"/>','<path d="M10.8 13V4.8L7.5 8.1 5.7 6.3 12 0l6.3 6.3-1.8 1.8-3.3-3.3V13z" transform="translate(0 3)"/><path d="M4 19h16v2.4H4z"/>'],
+['share','分享','操作','转发 share','<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>','<path d="m8 10.6 7.8-3.7 1 2.2L9 12.8zm0 2.8 7.8 3.7 1-2.2L9 11.2z"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="6" r="3.2"/><circle cx="18" cy="18" r="3.2"/>'],
+['save','保存','操作','存档 save','<path d="M5 4h12l2 2v14H5zM8 4v6h8V4M8 20v-6h8v6"/>','<path fill-rule="evenodd" d="M5 3h12l4 4v14H5zm3 0v6h8V3zm0 18v-6h8v6z"/>'],
+['refresh','刷新','操作','重新加载 refresh reload','<path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-14-3L4 9M4 14a8 8 0 0 0 14 3l2-2"/>','<path d="M20.5 4v6h-6l2.2-2.2A6.5 6.5 0 0 0 6.4 9.6L4 8.4A9 9 0 0 1 18.5 6.2zM3.5 20v-6h6l-2.2 2.2a6.5 6.5 0 0 0 10.3-1.8l2.4 1.2a9 9 0 0 1-14.5 2.2z"/>'],
+['undo','撤销','操作','回退 undo','<path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14h-3"/>','<path d="M10 15.5 3.5 9 10 2.5v4h3a7.5 7.5 0 0 1 0 15h-3.5v-2.6H13a4.9 4.9 0 0 0 0-9.8h-3z"/>'],
+['redo','重做','操作','恢复 redo','<path d="m15 14 5-5-5-5M20 9h-9a7 7 0 0 0 0 14h3"/>','<path d="m14 15.5 6.5-6.5L14 2.5v4h-3a7.5 7.5 0 0 0 0 15h3.5v-2.6H11a4.9 4.9 0 0 1 0-9.8h3z"/>'],
+['settings','设置','操作','齿轮 settings gear','<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>','<path fill-rule="evenodd" d="M10 5.1 10.4 2.1h3.2l.4 3 1.5.6 2.4-1.8 2.2 2.2-1.8 2.4.6 1.5 3 .4v3.2l-3 .4-.6 1.5 1.8 2.4-2.2 2.2-2.4-1.8-1.5.6-.4 3h-3.2l-.4-3-1.5-.6-2.4 1.8-2.2-2.2 1.8-2.4-.6-1.5-3-.4v-3.2l3-.4.6-1.5L3.9 6.1l2.2-2.2 2.4 1.8zm-.9 6.9a2.9 2.9 0 1 0 5.8 0 2.9 2.9 0 0 0-5.8 0Z"/>'],
+['more','更多','操作','省略 更多操作 more','<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>','<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/>'],
+['drag','拖动调节','操作','拖动 scrub drag','<path d="M4 6h16M4 12h16M4 18h16"/>','<rect x="4" y="4.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="16.8" width="16" height="2.4" rx="1.2"/>'],
+['info','信息','状态与反馈','提示 info','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-1.2 7h2.4v7h-2.4zm0-3.2h2.4v2.4h-2.4z"/>'],
+['success','成功','状态与反馈','完成 成功 success','<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-1.4 13.6L7 13l1.7-1.7 1.9 1.9 4.7-4.7L17 10.2z"/>'],
+['warning','警告','状态与反馈','注意 warning alert','<path d="M12 4 21 20H3zM12 10v4M12 17.5h.01"/>','<path fill-rule="evenodd" d="M12 3 22 21H2zm-1.2 7h2.4v5h-2.4zm0 6.4h2.4V19h-2.4z"/>'],
+['error','错误','状态与反馈','失败 error','<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-3.8 5.2L12 12l3.8-3.8 1.7 1.7L13.7 13.7l3.8 3.8-1.7 1.7L12 15.4l-3.8 3.8-1.7-1.7 3.8-3.8-3.8-3.8z"/>'],
+['help','帮助','状态与反馈','问号 help question','<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.7 2.7 0 1 1 12 12v1.5M12 17.5h.01"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.8 6.2A3.2 3.2 0 1 1 12 12.4v1.8h-2.4v-2.4a2.4 2.4 0 1 0-1.9-2.3zM9.6 16.4h2.4v2.4H9.6z"/>'],
+['bell','通知','状态与反馈','铃铛 消息 bell','<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/>','<path d="M12 3a7 7 0 0 1 7 7v5l2 4H3l2-4v-5a7 7 0 0 1 7-7Zm-2.5 18h5a2.5 2.5 0 0 1-5 0Z"/>'],
+['star','收藏','状态与反馈','星星 收藏 star favorite','<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.7l5.4-.8z"/>','<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 9.4l6.1-.9z"/>'],
+['heart','喜欢','状态与反馈','爱心 点赞 heart like','<path d="M12 20s-7-4.6-9.3-9A5 5 0 0 1 12 6.5 5 5 0 0 1 21.3 11C19 15.4 12 20 12 20Z"/>','<path d="M12 21S4.5 16.2 2.6 11.4A5.4 5.4 0 0 1 12 5.7a5.4 5.4 0 0 1 9.4 5.7C19.5 16.2 12 21 12 21Z"/>'],
+['flag','标记','状态与反馈','旗帜 flag','<path d="M6 21V4h11l-2 4 2 4H6"/>','<path d="M5 22V3h2.4v2H19l-2.6 4L19 13H7.4v9z"/>'],
+['bookmark','书签','状态与反馈','收藏 bookmark','<path d="M7 4h10v16l-5-4-5 4z"/>','<path d="M6 3h12v18l-6-4.8L6 21z"/>'],
+['lock','锁定','状态与反馈','锁 权限 lock','<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','<path fill-rule="evenodd" d="M8 11V8a4 4 0 0 1 8 0v3h3v10H5V11zm2.4 0h3.2V8a1.6 1.6 0 1 0-3.2 0zm.8 4.2a1.4 1.4 0 0 1 1.8 1.2v1.8h-2v-1.8a1.4 1.4 0 0 1 .2-1.2Z"/>'],
+['unlock','解锁','状态与反馈','开锁 unlock','<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/>','<path fill-rule="evenodd" d="M8 11V8a4.6 4.6 0 0 1 9-1.4l-2.2.9A2.4 2.4 0 0 0 10.4 8v3H19v10H5V11zm3.2 4.2a1.4 1.4 0 0 1 1.8 1.2v1.8h-2v-1.8a1.4 1.4 0 0 1 .2-1.2Z"/>'],
+['file','文件','文件与内容','文档 file document','<path d="M7 3h7l4 4v14H7zM14 3v4h4"/>','<path fill-rule="evenodd" d="M7 2h8l5 5v15H7zm7 2.4V8h3.6zM9.5 12h6v2h-6zm0 4h6v2h-6z"/>'],
+['folder','文件夹','文件与内容','目录 folder','<path d="M3 6h7l2 3h9v9H3z"/>','<path d="M2 5h8l2.4 3H22v11H2z"/>'],
+['image','图片','文件与内容','照片 image picture','<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m5 18 5-5 3 3 3-3 3 3"/>','<path fill-rule="evenodd" d="M3 4h18v16H3zm2.4 2.4v11.2h13.2V6.4zM9 8.2a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM5.4 17.6l4.8-4.8 2.8 2.8 2.4-2.4 3.2 3.2v1.2z"/>'],
+['video','视频','文件与内容','影片 video','<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>','<path d="M3 5h13v14H3zm15 4.2 4-2.4v10.4l-4-2.4z"/>'],
+['music','音乐','文件与内容','音频 music audio','<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>','<path d="M9 17.2V4.6L20 2.4v12.4h-2.4V5.4L11.4 6.7v10.5z"/><circle cx="6.4" cy="17.4" r="3"/><circle cx="17.4" cy="14.8" r="3"/>'],
+['table','表格','文件与内容','数据表 table','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9M15 10v9"/>','<path fill-rule="evenodd" d="M3 4h18v16H3zm2.4 2.4v3h13.2v-3zm0 5.4v6.8h3.8v-6.8zm6.2 0v6.8h3.8v-6.8zm6.2 0v6.8h.8v-6.8z"/>'],
+['chart','图表','文件与内容','统计 柱状 chart','<path d="M4 4v16h16M8 16v-5M12 16V8M16 16v-8"/>','<path d="M3 3h2.4v15.6H21V21H3zm4.4 14V11h3v6zm5 0V7h3v10zm5 0V9h3v8z"/>'],
+['calendar','日历','文件与内容','日期 calendar date','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path fill-rule="evenodd" d="M7 2h2.4v2H15V2h2.4v2H21v18H3V4h4zm-1.6 6v11.6h13.2V8zm2.4 3h2.4v2.4H7.8zm4.8 0H15v2.4h-2.4zm4.8 0h1.2v2.4h-1.2z"/>'],
+['clock','时间','文件与内容','时钟 clock time','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-1.2 4h2.4v4.6l3.6 2-1.2 2-4.8-2.8z"/>'],
+['user','用户','文件与内容','个人 头像 user','<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>','<circle cx="12" cy="7.6" r="4.4"/><path d="M12 14.4c4.4 0 8 2.8 8 6.6H4c0-3.8 3.6-6.6 8-6.6Z"/>'],
+['users','多人','文件与内容','团队 users team','<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6.6M18 14.5a6 6 0 0 1 3 5.5"/>','<circle cx="9" cy="7.6" r="4"/><path d="M9 13.8c4 0 7.2 2.6 7.2 6.2H1.8c0-3.6 3.2-6.2 7.2-6.2Z"/><path d="M16.2 4a4 4 0 0 1 0 7.2l-1.7-1.8a2.2 2.2 0 0 0 0-3.6zM18.4 14.6a6.4 6.4 0 0 1 3.8 5.4h-4.4c0-2-.5-3.8-1.4-5.2z"/>'],
+['mail','邮件','文件与内容','信封 mail email','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>','<path fill-rule="evenodd" d="M3 5h18v14H3zm2.2 2.4L12 12l6.8-4.6v-1L12 11 5.2 6.4z"/>'],
+['link','链接','文件与内容','网址 link url','<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/>','<path d="m9.5 15.5-1.7 1.7a4.6 4.6 0 0 1-6.5-6.5l3-3a4.6 4.6 0 0 1 6.5 0l-1.7 1.7a2.2 2.2 0 0 0-3.1 0l-3 3a2.2 2.2 0 0 0 3.1 3.1zM14.5 8.5l1.7-1.7a4.6 4.6 0 0 1 6.5 6.5l-3 3a4.6 4.6 0 0 1-6.5 0l1.7-1.7a2.2 2.2 0 0 0 3.1 0l3-3a2.2 2.2 0 0 0-3.1-3.1z"/>'],
+['code','代码','文件与内容','编程 code','<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>','<path d="M8.8 5.2 3 12l5.8 6.8 1.8-1.6L6.4 12l4.2-5.2zm6.4 0-1.8 1.6 4.2 5.2-4.2 5.2 1.8 1.6L21 12zM13.8 3h-2.4l-2.8 18H11z"/>'],
+['eye','查看','文件与内容','眼睛 显示 eye view','<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="3"/>','<path fill-rule="evenodd" d="M12 5c6.8 0 10.6 6 11 7-.4 1-4.2 7-11 7S1.4 13 1 12c.4-1 4.2-7 11-7Zm0 3.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Z"/>'],
+['eye-off','隐藏','文件与内容','闭眼 eye off hide','<path d="M4 4l16 16M9.9 6.3A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.5M6.6 8A16.4 16.4 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.2 3.3-.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>','<path d="M3.2 2.5 21.5 20.8l-1.7 1.7-2.9-2.9A12.6 12.6 0 0 1 12 20.6C5.2 20.6 1.4 14.6 1 13.6c.2-.5 1.4-2.7 3.7-4.7L1.5 5.7zM8.8 8.6A12 12 0 0 0 4.2 13c1.2 1.7 3.8 4.4 7.8 4.4.8 0 1.6-.1 2.3-.3l-2.5-2.5a3.6 3.6 0 0 1-3-3.6c0-.5.1-1 .3-1.4zM12 3.4c6.8 0 10.6 6 11 7-.2.5-1.2 2.3-3.1 4.1l-2.3-2.3c.9-.8 1.6-1.5 2-2-1.2-1.7-3.8-4.4-7.6-4.4-.7 0-1.3.1-1.9.2L7.7 3.6c1.3-.1 2.7-.2 4.3-.2Z"/>'],
+['grid','网格','界面与工具','宫格 grid apps','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>','<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1.5"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/>'],
+['list','列表','界面与工具','清单 list','<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>','<circle cx="4" cy="6" r="1.8"/><circle cx="4" cy="12" r="1.8"/><circle cx="4" cy="18" r="1.8"/><rect x="8" y="4.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="16.8" width="13" height="2.4" rx="1.2"/>'],
+['layout','布局','界面与工具','版式 layout','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v2.8h13.2V5.4zm0 5.2v8h2.8v-8zm5.2 0v8h7.6v-8z"/>'],
+['sidebar','侧栏','界面与工具','侧边栏 sidebar','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v13.2h2.8V5.4zm5.2 0v13.2h7.6V5.4z"/>'],
+['maximize','放大窗口','界面与工具','全屏 maximize expand','<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>','<path d="M3 3h8v2.6H6.2L10 9.4 8.2 11.2 4.4 7.4V12H3zm18 0v9h-2.6V7.4l-3.8 3.8-1.8-1.8 3.8-3.8H13V3zM3 21v-9h2.6v4.6l3.8-3.8 1.8 1.8-3.8 3.8H12V21zm18 0h-8v-2.6h4.6l-3.8-3.8 1.8-1.8 3.8 3.8V12H21z"/>'],
+['minimize','缩小窗口','界面与工具','退出全屏 minimize','<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>','<path d="M9.4 3v6.4H3V6.8h3.8L3 3zm5.2 0L21 3l-3.8 3.8H21v2.6h-6.4zm0 18v-6.4H21v2.6h-3.8L21 21zm-5.2 0L3 21l3.8-3.8H3v-2.6h6.4z"/>'],
+['zoom-in','放大','界面与工具','缩放 zoom in','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>','<path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 11 3Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-1 2h2v2h2v2h-2v2h-2v-2H8v-2h2z"/>'],
+['zoom-out','缩小','界面与工具','缩放 zoom out','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/>','<path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 11 3Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10ZM8 10h6v2H8z"/>'],
+['sun','亮色','界面与工具','太阳 sun light','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>','<circle cx="12" cy="12" r="4.6"/><path d="M10.8 2h2.4v4h-2.4zm0 16h2.4v4h-2.4zM2 10.8h4v2.4H2zm16 0h4v2.4h-4zM4.2 5.9 5.9 4.2l2.8 2.8-1.7 1.7zm11.1 11.1 1.7-1.7 2.8 2.8-1.7 1.7zM18.1 4.2l1.7 1.7L17 8.7l-1.7-1.7zM7 15.3l1.7 1.7-2.8 2.8-1.7-1.7z"/>'],
+['moon','暗色','界面与工具','月亮 moon dark','<path d="M20 15.5A8.5 8.5 0 1 1 8.5 4a7 7 0 0 0 11.5 11.5Z"/>','<path d="M20.6 15.8A9.5 9.5 0 1 1 8.2 3.4a7.8 7.8 0 0 0 12.4 12.4Z"/>'],
+['palette','颜色','界面与工具','调色 palette color','<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-1.5-.5-2.5S14.5 15 16 15h1a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.5" cy="10" r="1.2" fill="currentColor" stroke="none"/>','<path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19c1.8 0 2.4-1.2 2.4-2.4 0-1-.6-1.6-.6-2.6 0-1.2 1-2 2.2-2h1a4.5 4.5 0 0 0 4.5-4.5C21.5 5.6 17.2 2.5 12 2.5ZM7.5 8.8a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Zm4.5-2.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Zm4.5 2.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4Z"/>'],
+['sliders','调节','界面与工具','滑杆 设置 sliders tune','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>','<rect x="3" y="5.8" width="10" height="2.4" rx="1.2"/><rect x="17" y="5.8" width="4" height="2.4" rx="1.2"/><circle cx="15" cy="7" r="3"/><rect x="3" y="15.8" width="4" height="2.4" rx="1.2"/><rect x="11" y="15.8" width="10" height="2.4" rx="1.2"/><circle cx="9" cy="17" r="3"/>'],
+['type','文字','界面与工具','字体 type text','<path d="M5 5h14M12 5v14M9 19h6"/>','<path d="M4 3.5h16V6h-6.8v14.5h-2.4V6H4z"/>'],
+['align-left','左对齐','界面与工具','对齐 align left','<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>','<rect x="3.5" y="4.8" width="17" height="2.4" rx="1.2"/><rect x="3.5" y="9.3" width="11" height="2.4" rx="1.2"/><rect x="3.5" y="13.8" width="17" height="2.4" rx="1.2"/><rect x="3.5" y="18.3" width="11" height="2.4" rx="1.2"/>'],
+['align-center','居中对齐','界面与工具','对齐 align center','<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>','<rect x="3.5" y="4.8" width="17" height="2.4" rx="1.2"/><rect x="6.5" y="9.3" width="11" height="2.4" rx="1.2"/><rect x="3.5" y="13.8" width="17" height="2.4" rx="1.2"/><rect x="6.5" y="18.3" width="11" height="2.4" rx="1.2"/>'],
+['align-right','右对齐','界面与工具','对齐 align right','<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>','<rect x="3.5" y="4.8" width="17" height="2.4" rx="1.2"/><rect x="9.5" y="9.3" width="11" height="2.4" rx="1.2"/><rect x="3.5" y="13.8" width="17" height="2.4" rx="1.2"/><rect x="9.5" y="18.3" width="11" height="2.4" rx="1.2"/>'],
+['chevron-up','向上箭头','方向与导航','收起 chevron up','<path d="m6 15 6-6 6 6"/>','<path d="M4.5 16 12 8.5 19.5 16l-2.2 2.2L12 12.9l-5.3 5.3z"/>'],
+['chevron-left','向左箭头','方向与导航','返回 chevron left','<path d="m15 6-6 6 6 6"/>','<path d="M16 4.5 8.5 12 16 19.5l2.2-2.2L12.9 12l5.3-5.3z"/>'],
+['compass','指南针','方向与导航','方向 探索 compass','<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm4.8 4.2-2.6 6.4-6.4 2.6 2.6-6.4z"/>'],
+['map-pin','定位','方向与导航','位置 地图 map pin location','<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/>','<path fill-rule="evenodd" d="M12 22S4 16.2 4 10a8 8 0 0 1 16 0c0 6.2-8 12-8 12Zm0-14.8a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z"/>'],
+['globe','全球','方向与导航','地球 语言 globe world','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-6.9 8h4.4a15 15 0 0 1 0-6.2A7 7 0 0 0 5.1 11Zm6.9-6.4a13 13 0 0 0 0 6.4h2a13 13 0 0 0 0-6.4Zm0 8.8v6.4a13 13 0 0 0 0-6.4Zm-2 0H5.1a7 7 0 0 0 4.4 6.2 15 15 0 0 1 0-6.2Zm4.5 0v6.4a13 13 0 0 0 0-6.4Zm2 0h4.4a7 7 0 0 1-4.4 6.2 15 15 0 0 0 0-6.2Zm4.4-2.4h-4.4a15 15 0 0 0 0-6.2A7 7 0 0 1 18.9 11Z"/>'],
+['move','移动','方向与导航','拖移 move drag','<path d="M12 3v18M3 12h18M12 3 9 6m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/>','<path d="M12 2l3.5 3.5h-2.3v5.2h5.2V8.4L22 12l-3.6 3.6v-2.3h-5.2v5.2h2.3L12 22l-3.5-3.5h2.3v-5.2H5.6v2.3L2 12l3.6-3.6v2.3h5.2V5.5H8.5z"/>'],
+['print','打印','操作','打印机 print','<path d="M7 8V4h10v4M7 16H4V8h16v8h-3M7 13h10v7H7z"/>','<path fill-rule="evenodd" d="M7 3h10v4h4v9h-4v5H7v-5H3V7h4zm2.4 2.4V7h5.2V5.4zm0 13.2h5.2v-3.2H9.4z"/>'],
+['clipboard','剪贴板','操作','粘贴 clipboard paste','<rect x="6" y="5" width="12" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1"/>','<path fill-rule="evenodd" d="M9 2h6v2h4v18H5V4h4zm0 2.4V7h6V4.4zm-1.6 5h9.2v2H7.4zm0 4h9.2v2H7.4z"/>'],
+['pin','置顶','操作','图钉 pin','<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v8"/>','<path d="M8 3h8l-1.2 7L18 13.5H6L9.2 10zM10.8 13.5h2.4V22h-2.4z"/>'],
+['archive','归档','操作','存档 archive box','<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>','<path fill-rule="evenodd" d="M3 3h18v6H3zm2 8h14v10H5zm4 3h6v2H9z"/>'],
+['inbox','收件箱','操作','收纳 inbox','<path d="M4 5h16l2 11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 13h6l2 3h4l2-3h6"/>','<path fill-rule="evenodd" d="M4 4h16l2 12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3zm1.8 2.4L4.6 12h4l2 3h2.8l2-3h4L18.2 6.4z"/>'],
+['send','发送','操作','纸飞机 send','<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>','<path d="M22 2 11 13l-1.8-1.8L20.2 0zM22 2l-6.5 20-4.7-8.8L2 8.5z"/>'],
+['message','消息','操作','对话 评论 message chat','<path d="M4 5h16v11H9l-5 4z"/>','<path fill-rule="evenodd" d="M3 4h18v13H10l-7 5zm4 4h10v2H7zm0 4h7v2H7z"/>'],
+['phone','电话','操作','通话 phone call','<path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>','<path d="M5.5 3h4.2l2 5.4L9 10.2a13 13 0 0 0 4.8 4.8l1.8-2.7 5.4 2v4.2a2.5 2.5 0 0 1-2.7 2.5A17 17 0 0 1 3 8.7 2.5 2.5 0 0 1 5.5 3Z"/>'],
+['camera','相机','操作','拍照 camera photo','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>','<path fill-rule="evenodd" d="M8.5 4h7l2 3H21v13H3V7h3.5zm3.5 6a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/>'],
+['mic','麦克风','操作','录音 语音 mic voice','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>','<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2.4a4.6 4.6 0 0 1-9.2 0zM10.8 18h2.4v3h-2.4z"/>'],
+['play','播放','操作','开始 play','<path d="M8 5v14l11-7z"/>','<path d="M7 4v16l13-8z"/>'],
+['pause','暂停','操作','pause','<path d="M8 5v14M16 5v14"/>','<rect x="6.5" y="4" width="3.6" height="16" rx="1"/><rect x="13.9" y="4" width="3.6" height="16" rx="1"/>'],
+['thumbs-up','点赞','状态与反馈','赞 like thumbs up','<path d="M7 11v9H4v-9zM7 11l4-7c2 0 3 1.5 2.5 4H20l-1.5 9a2 2 0 0 1-2 1.5H7"/>','<path d="M3 10h4v11H3zm6 10V10.5L13.5 3c2.4 0 3.8 1.9 3.2 4.5h4.8l-1.7 10a2.5 2.5 0 0 1-2.5 2z"/>'],
+['shield','安全','状态与反馈','盾牌 shield security','<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>','<path d="M12 2.5 20 6v6c0 5-3.4 8.4-8 9.5C7.4 20.4 4 17 4 12V6z"/>'],
+['zap','快速','状态与反馈','闪电 zap fast','<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>','<path d="M13.5 2 3.5 14.5H10L8.5 22l10-12.5H12z"/>'],
+['gift','礼物','状态与反馈','奖励 gift','<rect x="4" y="10" width="16" height="10"/><path d="M3 7h18v3H3zM12 7v13M12 7a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 7a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>','<path fill-rule="evenodd" d="M12 6.5A3.5 3.5 0 1 1 15.5 3c0 2.3-3.5 3.5-3.5 3.5zm0 0A3.5 3.5 0 1 0 8.5 3c0 2.3 3.5 3.5 3.5 3.5zM3 7h18v4H3zm1 6h6.8v8H4zm9.2 0H20v8h-6.8z"/>'],
+['tag','标签','数据与商业','价签 tag label','<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/>','<path fill-rule="evenodd" d="M3 3h9l9 9-9 9-9-9zm5.5 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>'],
+['shopping-cart','购物车','数据与商业','购物 cart shopping','<path d="M3 4h3l2.5 12h10L21 8H7"/><circle cx="10" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/>','<path d="M2.5 3h3.4l2.4 12.5h10.2L21.5 7H7.2l-.4-2H2.5z"/><circle cx="10" cy="20" r="2"/><circle cx="18.5" cy="20" r="2"/>'],
+['credit-card','银行卡','数据与商业','支付 card payment','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>','<path fill-rule="evenodd" d="M3 5h18v14H3zm0 4h18v2.6H3zM6 15h5v2H6z"/>'],
+['wallet','钱包','数据与商业','余额 wallet money','<path d="M4 7a2 2 0 0 1 2-2h13v3M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2Z"/><circle cx="16.5" cy="14.5" r="1.3"/>','<path fill-rule="evenodd" d="M6 4h15v3.5H6a2.5 2.5 0 0 0 0 5h15V20a1.5 1.5 0 0 1-1.5 1.5h-13A3.5 3.5 0 0 1 3 18V7.5A3.5 3.5 0 0 1 6 4zm10.5 10a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/>'],
+['percent','百分比','数据与商业','折扣 percent discount','<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>','<path fill-rule="evenodd" d="M19.8 3.2 5.2 20.8 3.2 19.2 17.8 1.6zM7.5 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0 2.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm9 6.6a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm0 2.4a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z" transform="translate(0 1)"/>'],
+['trending-up','上升趋势','数据与商业','增长 trending up','<path d="m4 16 6-6 4 4 6-7M15 7h5v5"/>','<path d="m3.5 17.5 6.5-6.5 4 4 4.5-5.5v3.5h2.5V5h-8v2.5h3.5L14 10.2l-4-4-8.2 8.2z"/>'],
+['trending-down','下降趋势','数据与商业','下跌 trending down','<path d="m4 8 6 6 4-4 6 7M15 17h5v-5"/>','<path d="m3.5 6.5 6.5 6.5 4-4 4.5 5.5V11h2.5v8h-8v-2.5h3.5L14 13.8l-4 4-8.2-8.2z"/>'],
+['pie-chart','饼图','数据与商业','占比 pie chart','<path d="M12 3a9 9 0 1 0 9 9h-9zM15 3.5A9 9 0 0 1 20.5 9H15z"/>','<path d="M11 2.5A9.5 9.5 0 1 0 21.5 13H11zm3.5.8A9.5 9.5 0 0 1 20.7 10h-6.2z"/>'],
+['activity','活动','数据与商业','脉搏 activity pulse','<path d="M3 12h4l2.5-7 4 14 2.5-7h5"/>','<path d="M2 10.8h5.2L9.5 4l4.8 16 2.5-7.2H22v2.4h-3.5l-4.3 6.8L9.8 7.2 8.5 13.2H2z"/>'],
+['target','目标','数据与商业','靶心 target goal','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>','<path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>'],
+['briefcase','公文包','数据与商业','工作 briefcase work','<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 3-3 3 3 0 0 1 3 3v2M3 13h18"/>','<path fill-rule="evenodd" d="M9 3h6v3h6v15H3V6h6zm2.4 0v3h1.2V3zM3 12h18v2.4H3z"/>'],
+['file-text','文本文档','文件与内容','文章 file text','<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>','<path fill-rule="evenodd" d="M7 2h8l5 5v15H7zm7 2.4V8h3.6zM9.5 11h6v2h-6zm0 4h6v2h-6z"/>'],
+['folder-open','打开文件夹','文件与内容','folder open','<path d="M3 7h7l2 3h9l-2 10H5zM3 7v11"/>','<path d="M2 6h8l2.4 3H22l-2.2 12H4.2L2 10z"/>'],
+['database','数据库','文件与内容','数据 database','<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>','<path d="M12 2.5c5 0 9 1.6 9 3.5s-4 3.5-9 3.5-9-1.6-9-3.5 4-3.5 9-3.5ZM3 8.2c1.8 1.8 5.2 2.8 9 2.8s7.2-1 9-2.8v3.3c0 1.9-4 3.5-9 3.5s-9-1.6-9-3.5zm0 6.3c1.8 1.8 5.2 2.8 9 2.8s7.2-1 9-2.8v3.3c0 1.9-4 3.5-9 3.5s-9-1.6-9-3.5z"/>'],
+['cloud','云','文件与内容','云端 cloud','<path d="M7 19h10a4.5 4.5 0 0 0 .8-8.9A6 6 0 0 0 6.2 12 3.8 3.8 0 0 0 7 19Z"/>','<path d="M7 20h10.5a5 5 0 0 0 .8-9.9A6.8 6.8 0 0 0 5.2 12 4.3 4.3 0 0 0 7 20Z"/>'],
+['paperclip','附件','文件与内容','回形针 paperclip attach','<path d="m20 12-8.5 8.5a5 5 0 0 1-7-7L13 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 8"/>','<path d="m20.8 11.2-8.8 8.8a5.8 5.8 0 0 1-8.2-8.2l8.5-8.5a4.2 4.2 0 0 1 6 6l-8.5 8.5a2.8 2.8 0 0 1-4-4L13.3 6l1.7 1.7-7.5 7.5a.4.4 0 0 0 .6.6l8.5-8.5a1.8 1.8 0 0 0-2.6-2.6l-8.5 8.5a3.4 3.4 0 0 0 4.8 4.8l8.8-8.8z"/>'],
+['book','书','文件与内容','阅读 book read','<path d="M6 3h13v18H6zM6 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2"/>','<path fill-rule="evenodd" d="M6 2h14v20H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4h9v2.4H7z"/>'],
+['monitor','显示器','系统与设备','电脑 monitor screen','<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 21h6M12 17v4"/>','<path fill-rule="evenodd" d="M3 3h18v15H3zm2.4 2.4v10.2h13.2V5.4zM10.8 18h2.4v2h3.3v2h-9v-2h3.3z"/>'],
+['smartphone','手机','系统与设备','移动 phone mobile','<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>','<path fill-rule="evenodd" d="M7 2h10v20H7zm2.4 2.4v13.2h5.2V4.4zm.6 15h4v1.8h-4z"/>'],
+['wifi','无线网','系统与设备','网络 wifi','<path d="M3 10a13 13 0 0 1 18 0M6 13.5a8.5 8.5 0 0 1 12 0M9 17a4.5 4.5 0 0 1 6 0"/><circle cx="12" cy="20" r="1.3" fill="currentColor" stroke="none"/>','<path d="M12 20.5 1.5 10a15 15 0 0 1 21 0zM12 20.5 5 13.8a10.5 10.5 0 0 1 14 0z"/><circle cx="12" cy="20" r="2"/>'],
+['battery','电池','系统与设备','电量 battery','<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6.5 11v3M10 11v3"/>','<path fill-rule="evenodd" d="M2 7h18v11H2zm20 3.5h2v4h-2zM4.4 9.4v6.2h4V9.4zm6 0v6.2h4V9.4z"/>'],
+['cpu','芯片','系统与设备','处理器 cpu chip','<rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10.5" y="10.5" width="3" height="3"/><path d="M9 7V4M15 7V4M9 20v-3M15 20v-3M7 9H4M7 15H4M20 9h-3M20 15h-3"/>','<path fill-rule="evenodd" d="M8 2.5h2.4V6H8zm5.6 0H16V6h-2.4zM8 18h2.4v3.5H8zm5.6 0H16v3.5h-2.4zM2.5 8H6v2.4H2.5zm0 5.6H6V16H2.5zM18 8h3.5v2.4H18zm0 5.6h3.5V16H18zM6 6h12v12H6zm4 4v4h4v-4z"/>'],
+['keyboard','键盘','系统与设备','keyboard','<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>','<path fill-rule="evenodd" d="M2 5h20v14H2zm3 3.5h2.4V11H5zm4.5 0h2.4V11H9.5zm4.5 0h2.4V11H14zm4.5 0H21V11h-2.5zM5 13h2.4v2.5H5zm4 0h6v2.5H9zm7.5 0H19v2.5h-2.5z"/>'],
+['headphones','耳机','系统与设备','headphones audio','<path d="M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM20 15h-3v5h3z"/>','<path d="M12 3a9 9 0 0 1 9 9v7h-5v-8h2.4A6.6 6.6 0 0 0 5.6 11H8v8H3v-7a9 9 0 0 1 9-9Z"/>'],
+['volume','音量','系统与设备','喇叭 volume sound','<path d="M4 10v4h3l5 5V5l-5 5zM16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','<path d="M3 9.5h3.5L12 4v16l-5.5-5.5H3zM15.5 8.5a5 5 0 0 1 0 7l-1.7-1.7a2.6 2.6 0 0 0 0-3.6zm2.7-2.7a8.8 8.8 0 0 1 0 12.4l-1.7-1.7a6.4 6.4 0 0 0 0-9z"/>'],
+['layers','图层','界面与工具','叠层 layers','<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" transform="translate(0 -1)"/>','<path d="m12 2.5 10 5.5-10 5.5L2 8zm-8.2 9L2 12.5l10 5.5 10-5.5-1.8-1L12 15.8zm0 4.5L2 17l10 5.5L22 17l-1.8-1L12 20.3z"/>'],
+['crop','裁剪','界面与工具','crop','<path d="M7 3v13h13M4 7h13v13"/>','<path d="M6 2.5h2.4V15H21v2.4H6zM3 6.6h12.5V21h-2.4V9H3z"/>'],
+['ruler','标尺','界面与工具','测量 ruler measure','<path d="m3 17 14-14 4 4L7 21zM8 16l1.5 1.5M11 13l1.5 1.5M14 10l1.5 1.5"/>','<path fill-rule="evenodd" d="m17.5 2 4.5 4.5-15.5 15.5L2 17.5zm-8.8 13 2 2 1.7-1.7-2-2zm3-3 2 2 1.7-1.7-2-2zm3-3 2 2 1.7-1.7-2-2z"/>'],
+['box','盒子','界面与工具','包裹 box package','<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>','<path fill-rule="evenodd" d="M12 2.5 21 7.5v9l-9 5-9-5v-9zm0 2.8L6.2 8.5 12 11.7l5.8-3.2zm-6.6 5.2v4.7L10.8 18v-4.7zm13.2 0-5.4 3V18l5.4-2.8z"/>'],
+['wrench','工具','界面与工具','维修 wrench tool','<path d="M15 4a5 5 0 0 0-6.3 6.3L3 16a2.4 2.4 0 1 0 3.4 3.4l5.7-5.7A5 5 0 0 0 18.4 7.4l-3.2 3.2-2.7-.7-.7-2.7z"/>','<path d="M15.5 2.8a6 6 0 0 0-7.5 7.5L2.4 15.9a3.2 3.2 0 1 0 4.5 4.5l5.6-5.6a6 6 0 0 0 7.5-7.5l-3.8 3.8-3.2-.9-.9-3.2z"/>'],
+['angle','视角','界面与工具','角度 视角 angle view','<path d="M20 5 5 12l15 7"/><path d="M12.6 8.3a7.6 7.6 0 0 1 0 7.4"/>','<path d="M21 3.2 3 12l18 8.8v-4.2L9.4 12 21 7.4z"/>'],
+['calculator','计算器','界面与工具','计算 calculator','<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01M9 19h.01M12 19h.01M15 19h.01"/>','<path fill-rule="evenodd" d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2.5 4v3h7V6zm.2 6.2h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6zm-6 3.4h1.6v1.6H8.7zm3 0h1.6v1.6h-1.6zm3 0h1.6v1.6h-1.6z"/>'],
+['text-size','字号','界面与工具','文字大小 font size','<path d="M3 19 9 5l6 14M5.2 14h7.6M15.5 19l3-7 3 7M16.8 16.5h3.4"/>','<path d="M9 3l6.5 18h-2.9l-1.2-3.4H6.6L5.4 21H2.5zm0 5.4L7.4 15h3.2zm9.5 4.6 3.7 8h-2.2l-.7-1.8h-3.6L15 21h-2.2z"/>'],
+['bold','加粗','界面与工具','粗体 bold','<path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z"/>','<path fill-rule="evenodd" d="M5 2h8a5 5 0 0 1 3.4 8.6A5.5 5.5 0 0 1 14 22H5zm3 3v5h4.5a2.5 2.5 0 0 0 0-5zm0 8v6h5.5a3 3 0 0 0 0-6z"/>'],
+['italic','斜体','界面与工具','斜体 italic','<path d="M10 4h9M5 20h9M15 4l-6 16"/>','<path d="M9 2h11v3h-4.6L10.6 19H14v3H3v-3h4.4L12.2 5H9z"/>'],
+['underline','下划线','界面与工具','下划线 underline','<path d="M6 4v7a6 6 0 0 0 12 0V4M4 21h16"/>','<path d="M4 2h3v9a5 5 0 0 0 10 0V2h3v9a8 8 0 0 1-16 0zM3 20h18v2.4H3z"/>'],
+['align-justify','两端对齐','界面与工具','对齐 justify','<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>','<rect x="3" y="4.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="8.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="12.8" width="18" height="2.4" rx="1.2"/><rect x="3" y="16.8" width="18" height="2.4" rx="1.2"/>'],
+['list-ordered','有序列表','界面与工具','编号列表 ordered list','<path d="M10 6h10M10 12h10M10 18h10M4 5v3M3 8h2.5M3.2 11.2c.5-1 2.3-.8 2.3.5 0 1.2-2 1.4-2.5 2.8h2.8M3.4 16.8c.6-.9 2.2-.7 2.2.5 0 1-1.2 1.3-2.1.8.7.6 2.3.4 2.3 1.4 0 1.2-2 1.5-2.7.6"/>','<path d="M9 4.8h12v2.4H9zm0 6h12v2.4H9zm0 6h12v2.4H9zM3.4 4h2v6H3.4V6.6H2V4.8zM2.2 12.2c.7-1.4 4.2-1.2 4.2.8 0 1.5-2.2 1.9-3.1 2.7h3.3v1.9H1.8c.1-2.7 2.7-3.1 2.7-4.4 0-.8-1.4-.9-1.9-.2zM2.4 19c.8-1.2 4-1 4 .8 0 1-1.1 1.5-2 1.7 1 .2 2.1.8 2.1 1.9 0 1.9-3.7 2.2-4.8.6l1.4-1.2c.6.8 1.9.6 1.9-.2 0-.8-1.2-.9-2.1-.8l.3-1.7c.9.1 1.9-.1 1.9-.8 0-.7-1.2-.8-1.8-.1z"/>'],
+['quote','引用','界面与工具','引号 quote','<path d="M5 17c-1.7 0-3-1.3-3-3V7h7v7c0 3.3-2.2 5.5-5 6M16 17c-1.7 0-3-1.3-3-3V7h7v7c0 3.3-2.2 5.5-5 6"/>','<path d="M2 7h8v7.5C10 18 7.8 20.4 4.5 21L4 18.6c1.6-.4 2.7-1.4 3-3H2zm12 0h8v7.5c0 3.5-2.2 5.9-5.5 6.5L16 18.6c1.6-.4 2.7-1.4 3-3h-5z"/>'],
+['eraser','橡皮','操作','擦除 eraser','<path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 17.8M7 20h13"/>','<path d="M13.4 2.6a2.4 2.4 0 0 1 3.4 0l4.6 4.6a2.4 2.4 0 0 1 0 3.4l-7.6 7.6H8.2l-5-5a2.4 2.4 0 0 1 0-3.4zM7 20h14v2.4H7z"/>'],
+['paintbrush','画笔','操作','刷子 paint brush','<path d="m14.5 5.5 4 4L10 18H6v-4zM13 4l1.5-1.5a2.1 2.1 0 0 1 3 0l4 4a2.1 2.1 0 0 1 0 3L20 11M4 21c2.5 0 4-1 4.5-3L6 15.5C4.5 17 4 19 4 21z"/>','<path d="M21.4 3.6a2.3 2.3 0 0 0-3.3 0L13 8.7l3.3 3.3 5.1-5.1a2.3 2.3 0 0 0 0-3.3zM11.6 10.1 4 17.7V20h2.3l7.6-7.6zM2.6 22c3.2-.2 5.2-1.8 5.8-4.4l-2.8-2.8C3.4 16.4 2.7 19 2.6 22z"/>'],
+['droplet','水滴','界面与工具','颜色 droplet','<path d="M12 3.5s6.5 7 6.5 11a6.5 6.5 0 0 1-13 0c0-4 6.5-11 6.5-11z"/>','<path d="M12 2s8 8.6 8 13a8 8 0 0 1-16 0c0-4.4 8-13 8-13z"/>'],
+['contrast','对比度','界面与工具','明暗 contrast','<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z"/>','<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3v14a7 7 0 0 1 0-14z"/>'],
+['scan','扫描','界面与工具','扫码 scan','<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>','<path d="M2 8V4a2 2 0 0 1 2-2h4v3H5v3zm14-6h4a2 2 0 0 1 2 2v4h-3V5h-3zM2 16h3v3h3v3H4a2 2 0 0 1-2-2zm17 0h3v4a2 2 0 0 1-2 2h-4v-3h3zm-17-5.2h20v2.4H2z"/>'],
+['crosshair','准星','界面与工具','瞄准 crosshair focus','<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/>','<path fill-rule="evenodd" d="M10.8 1h2.4v4.6a8.6 8.6 0 0 1 5.2 5.2H23v2.4h-4.6a8.6 8.6 0 0 1-5.2 5.2V23h-2.4v-4.6a8.6 8.6 0 0 1-5.2-5.2H1v-2.4h4.6a8.6 8.6 0 0 1 5.2-5.2zm1.2 6.4a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2Z"/>'],
+['aperture','光圈','界面与工具','镜头 aperture','<circle cx="12" cy="12" r="8.5"/><path d="m14.5 4 2.8 7M20.5 9.5l-7.5 2M17 20.5l-6-5M9.5 20l-2.8-7M3.5 14.5l7.5-2M7 3.5l6 5"/>','<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.4 3.2 2.5 6.3-4.6 1.2-2.7-2.3zm4.4 4.4-6.5 1.7-1.2 4.6 2.3 2.7zm-2.2 9-5.3-4.5-4.6 1.2-1.2 4.6zm-8.9 2.2-2.5-6.3 4.6-1.2 2.7 2.3zm-4.5-4.4 6.5-1.7 1.2-4.6-2.3-2.7zm2.2-9 5.3 4.5 4.6-1.2 1.2-4.6z"/>'],
+['history','历史','操作','记录 history','<path d="M4.5 5.5A9 9 0 1 1 3.6 13M3.5 4v5h5M12 8v4.5l3 2"/>','<path d="M3.2 2.8 1 5l1.9 1.9A10 10 0 1 0 12 2c-2.9 0-5.5 1.2-7.4 3.2L2.8 3.4zM12 7v5.6l4.4 2.9 1.4-2-3.4-2.3V7z"/>'],
+['rotate-cw','顺时针旋转','操作','旋转 rotate','<path d="M20 12a8 8 0 1 1-2.3-5.7M20.5 3.5v5h-5"/>','<path d="M21 1.5v7h-7l2.3-2.3A7.4 7.4 0 1 0 19.4 12H22a10 10 0 1 1-2.9-7.2z"/>'],
+['flip-horizontal','水平翻转','操作','镜像 flip','<path d="M12 3v18M8 7 4.5 12 8 17V7zM16 7l3.5 5L16 17V7z"/>','<path d="M10.8 2h2.4v20h-2.4zM8 5.5 2 12l6 6.5zM16 5.5 22 12l-6 6.5z"/>'],
+['log-out','退出','操作','登出 logout exit','<path d="M14 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7M10 12h10m-3.5-3.5L20 12l-3.5 3.5"/>','<path d="M13 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h7v-3H6V6h7zm4.5 4.2L23 12l-5.5 4.8v-3.6H9v-2.4h8.5z"/>'],
+['log-in','登录','操作','登入 login enter','<path d="M14 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3M3 12h11m-3.5-3.5L14 12l-3.5 3.5"/>','<path d="M11 3h7a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-7v-3h7V6h-7zM6.5 7.2 12 12l-5.5 4.8v-3.6H1v-2.4h5.5z"/>'],
+['user-plus','添加用户','操作','新建用户 user plus','<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 13 0M18.5 5v6M15.5 8h6"/>','<path d="M10 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm7.2 3.2h2.6v3.3h3.2v2.6h-3.2v3.3h-2.6v-3.3H14V8.5h3.2zM10 14c4.4 0 8 3.6 8 8H2c0-4.4 3.6-8 8-8z"/>'],
+['thumbs-down','踩','状态与反馈','不喜欢 dislike','<path d="M7 11v9H4v-9zM7 12.5 10.8 20h6.4a2 2 0 0 0 2-1.6l1-5.6a2 2 0 0 0-2-2.3H13l1-4.3A2.3 2.3 0 0 0 9.7 4L7 11"/>','<path d="M2 10h4.5v11H2zM8 11.6 11.8 21h6.6a3 3 0 0 0 2.9-2.3l1.1-6A3 3 0 0 0 19.5 9h-4.6l1-4.4A3.4 3.4 0 0 0 9.4 2.6z"/>'],
+['terminal','终端','界面与工具','命令行 terminal','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/>','<path fill-rule="evenodd" d="M3 3h18a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2.6 5.4L10 12l-4.4 3.6 1.6 2L12.4 13v-2L7.2 6.4zm7.4 8.2h6v2.4h-6z"/>'],
+['languages','语言','界面与工具','翻译 languages translate','<path d="M4 6h9M8.5 4v2c0 4-2.3 7.5-5 9.5M6 9c1.2 2.8 3.6 5.2 6.5 6.5M13.5 20l4.5-10 4.5 10M15 16.5h6"/>','<path d="M2 4h12v3H9.5v1.2c0 4.8-2.7 9-6.7 11.3L1.4 17C4.5 15.3 6.4 12.8 7 10H2V7h4.5V4zm16.2 6 4.3 10h-2.9l-1-2.6h-5.2l-1 2.6H9.5l4.3-10zm-2.4 3.4-1.6 3.9h3.2z"/>'],
+['accessibility','无障碍','界面与工具','辅助 accessibility','<circle cx="12" cy="5" r="2"/><path d="M4 9.5c5.3 1 10.7 1 16 0M12 11v4l-3 6M12 15l3.5 2.5L17 21"/>','<circle cx="12" cy="4" r="2.6"/><path d="M2.5 8.2c6.3 1.2 12.7 1.2 19 0l-.6 2.8c-2.6.5-5.2.8-7.9.9v3.3l3.4 2.4 1.8 4-2.6 1.2-1.6-3.6-2-1.4-3.2 6.4-2.6-1.3 3.4-6.8v-4.2c-2.5-.1-5-.4-7.4-.9z"/>'],
+['building','建筑','界面与工具','公司 building office','<path d="M6 21V4h9v17M15 9h4v12M3 21h18M9 8h3M9 12h3M9 16h3"/>','<path fill-rule="evenodd" d="M5 2h11v20H5zm11 6h5v14h-5zM2 20h20v2H2zM8 6h3v2.4H8zm0 4.5h3v2.4H8zm0 4.5h3v2.4H8z"/>']
+
+];
+const ICON_MAP=Object.fromEntries(ICONS.map(i=>[i[0],i]));
+/* 汉字笔画基准：只参考「十」原粗细，不再加粗。
+   Regular 400 约0.07em（1000网格70）；500/700/900 按「十」笔画
+   随字重的比例约84/113/141。换算到24画布：笔画×24/1000。 */
+const ICON_GLYPH_STROKES={400:70,500:84,700:113,900:141};
+const ICON_WEIGHTS={400:1.68,500:2.02,700:2.71,900:3.38};
+function iconSVG(name,opts){
+  if(typeof opts==='string') opts={style:opts};
+  opts=opts||{};
+  const item=ICON_MAP[name]; if(!item) return '';
+  const style=opts.style==='filled'?'filled':'outline';
+  const size=Math.max(16,Math.min(192,Math.round(+opts.size)||16)); /* 最小 em16，数值化防属性注入 */
+  const cls=String(opts.class||'').replace(/[^a-zA-Z0-9 _-]/g,'');
+  const weight=ICON_WEIGHTS[opts.weight]?+opts.weight:400;
+  const body=item[style==='filled'?5:4];
+  const paint=style==='filled'
+    ? 'fill="currentColor" stroke="none"'
+    : 'fill="none" stroke="currentColor" stroke-width="'+ICON_WEIGHTS[weight]+'" stroke-linecap="round" stroke-linejoin="round"';
+  if(opts.standalone)
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size
+      +'" viewBox="0 0 24 24" '+paint+'>'+body+'</svg>';
+  return '<svg class="see-icon'+(cls?' '+cls:'')+'" data-icon-size="'+size+'" data-icon-weight="'+weight
+    +'" style="font-size:'+size+'px" viewBox="0 0 24 24" '+paint
+    +' aria-hidden="true" focusable="false">'+body+'</svg>';
+}
+const ICON_DRAG = iconSVG('drag');
+/* 用户导出的上下箭头 SVG（8×12），下箭头为上箭头翻转 */
+const ICON_UP   = '<svg viewBox="0 0 12 8"><path d="M3 5.5L6 2L9 5.5H3Z" fill="currentColor"/></svg>';
+const ICON_DOWN = '<svg viewBox="0 0 12 8"><path d="M3 2.5L6 6L9 2.5H3Z" fill="currentColor"/></svg>';
+const ICON_CHEV = '<svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 6l3 3 3-3"/></svg>';
+/* 视角语义图标（第一页定版，不可换成通用图标）：角的两边 + 弧 */
+const ICON_ANGLE = iconSVG('angle',{size:24}); /* 与图标注册表同源；上下/下拉为窄字形，保留专用几何 */
+
+function stepperHTML(){
+  return '<span class="stepper">' +
+    '<button type="button" class="up" aria-label="增加"><span class="ic">'+ICON_UP+'</span></button>' +
+    '<button type="button" class="down" aria-label="减少"><span class="ic">'+ICON_DOWN+'</span></button></span>';
+}
+const escHTML=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pick=(v,list,fb)=>list.includes(v)?v:fb; /* 生成 HTML 的枚举参数白名单，防属性注入 */
+function fieldHTML(size, type, value, variant){
+  size=pick(size,['small','medium','large'],'medium');
+  type=pick(type,['plain','icon','unit','slider','firstpage'],'icon');
+  value=escHTML(value);
+  const vc = variant==='white' ? ' white' : variant==='white-shadow' ? ' white-shadow' : '';
+  const drag = '<span class="drag" title="按住左右拖动调节">'+ICON_DRAG+'</span>';
+  if(type==='slider'){
+    const pct=Math.min(100,Math.max(0,parseFloat(value)||0));
+    return '<div class="field slider-type'+vc+'" data-size="'+size+'" data-type="slider">' +
+    drag + '<input class="slider-val" aria-label="百分比数值" value="'+value+'">' +
+    '<span class="slider-divider"></span>' +
+    '<span class="slider-wrap"><input type="range" aria-label="百分比滑杆" class="slider" min="0" max="100" step="1" value="'+pct+'"></span></div>';}
+  if(type==='firstpage') return '<div class="field firstpage'+vc+'" data-size="'+size+'" data-type="firstpage">' +
+    '<span class="drag" title="按住左右拖动调节">'+ICON_ANGLE+'</span>' +
+    '<input value="'+value+'" aria-label="视角数值">' + stepperHTML() +
+    '<button type="button" class="unit unit-box" aria-haspopup="listbox" aria-expanded="false" aria-label="选择选项"><span class="unit-label">选项一</span>'+ICON_CHEV+'</button></div>';
+  const tail = stepperHTML() + (type==='unit'
+    ? '<button type="button" class="unit" aria-haspopup="listbox" aria-expanded="false" aria-label="选择单位"><span class="unit-label">%</span>'+ICON_CHEV+'</button>' : '');
+  return '<div class="field'+(type==='plain'?' no-icon':'')+vc+'" data-size="'+size+'" data-type="'+type+'">' +
+    (type==='plain'?'':drag) + '<input aria-label="数值" value="'+value+'">' + tail + '</div>';
+}
+
+/* 标签位置包装：pos='top' 上标签 / 'left' 左标签，inner 为任意 field */
+let labeledSeq=0;
+function labeledHTML(size, pos, label, inner, opts){
+  size=pick(size,['small','medium','large'],'medium');
+  opts = opts || {};
+  const seq=++labeledSeq, labId='see-lab-'+seq, helpId='see-help-'+seq;
+  const req = opts.required ? '<span class="req" aria-hidden="true">*</span>' : '';
+  const lock = opts.lock ? '<button type="button" class="lab-lock'+(opts.locked?' on':'')
+    +'" aria-label="'+(opts.locked?'已锁定，点击解锁':'未锁定，点击锁定')+'" aria-pressed="'+!!opts.locked+'">'
+    + iconSVG(opts.locked?'lock':'unlock') + '</button>' : '';
+  const help = opts.help ? '<div class="help'+(opts.error?' err':'')+'" id="'+helpId+'">'+escHTML(opts.help)+'</div>' : '';
+  /* 标签与控件真关联：首个控件 aria-labelledby 指向标签，通用 aria-label 让位；
+     帮助文字 aria-describedby，必填 aria-required。锁按钮在标签行内但不是标签元素，
+     不会因点锁误聚焦控件。 */
+  inner=String(inner).replace(/<(input|button|select|textarea)\b([^>]*)>/,(m,tag,attrs)=>{
+    attrs=attrs.replace(/\saria-label="[^"]*"/,'');
+    return '<'+tag+attrs+' aria-labelledby="'+labId+'"'
+      +(opts.help?' aria-describedby="'+helpId+'"':'')
+      +(opts.required?' aria-required="true"':'')+'>';
+  });
+  return '<div class="labeled'+(pos==='left'?' left':'')+'" data-size="'+size+'">'
+    + '<span class="lab" id="'+labId+'">'+req+escHTML(label)+lock+'</span>'
+    + '<div style="flex:1;min-width:0">'+inner+help+'</div></div>';
+}
+
+/* ---------- 选择框：下拉组件（单选/带图标/可搜索/多选） ----------
+   点开弹框选，不循环切换；选中项蓝色+对勾；不可选项灰色点不动；
+   键盘：上下键打开并移动、回车/空格确认、Esc 关闭回焦点、Home/End 首尾；
+   多选点选不关菜单，框内显示“已选 N 项”；可搜索在菜单顶部过滤。 */
+const ICON_LIST = iconSVG('list');
+let selectSeq=0;
+function selectHTML(size, variant, kind, value, state){
+  size=pick(size,['small','medium','large'],'medium');
+  kind=pick(kind,['single','icon','search','multi'],'single');
+  state=pick(state,['disabled','error','placeholder'],'');
+  const vc = variant==='white' ? ' white' : variant==='white-shadow' ? ' white-shadow' : '';
+  const st = state==='disabled' ? ' disabled' : state==='error' ? ' error'
+    : state==='placeholder' ? ' placeholder' : '';
+  const icon = kind==='icon' ? '<span class="select-icon">'+ICON_LIST+'</span>' : '';
+  const menuId='see-select-menu-'+(++selectSeq);
+  return '<div class="field select-field'+vc+st+(kind==='icon'?' has-icon':'')+'" data-size="'+size
+    +'" data-type="select" data-kind="'+kind+'"'+(state?' data-state="'+state+'"':'')+'>'
+    + '<button type="button" class="select-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="'+menuId+'"'
+    + (state==='error' ? ' aria-invalid="true"' : '') + '>'
+    + icon + '<span class="select-value">'+escHTML(value)+'</span>'
+    + '<span class="chev">'+ICON_CHEV+'</span></button>'
+    + '<div class="select-menu" id="'+menuId+'" role="listbox"'
+    + (kind==='multi' ? ' aria-multiselectable="true"' : '') + '></div></div>';
+}
+function setupSelect(field,ctx){
+  const kind = field.dataset.kind || 'single';
+  const btn = field.querySelector('.select-btn');
+  const valueEl = field.querySelector('.select-value');
+  const menu = field.querySelector('.select-menu');
+  const options = kind==='icon' ? ['左对齐','居中','右对齐','两端对齐']
+    : ['选项一','选项二','选项三','不可选'];
+  const disabledIdx = options.length - 1;
+  const selected = new Set();
+  if(field.dataset.state !== 'placeholder'){
+    if(kind==='multi'){ selected.add(0); selected.add(1); }
+    else {
+      const i = options.indexOf(valueEl.textContent.trim());
+      selected.add(i >= 0 ? i : 0);
+    }
+  }
+  let searchInput = null, emptyEl = null;
+  if(kind==='search'){
+    searchInput = document.createElement('input');
+    searchInput.className = 'select-search';
+    searchInput.placeholder = '搜索…';
+    searchInput.setAttribute('aria-label','搜索选项');
+    menu.appendChild(searchInput);
+    emptyEl = document.createElement('div');
+    emptyEl.className = 'select-empty';
+    emptyEl.textContent = '无匹配选项';
+    emptyEl.style.display = 'none';
+    menu.appendChild(emptyEl);
+  }
+  const optBtns = options.map((label,i)=>{
+    const b = document.createElement('div');
+    b.className = 'select-option'+(i===disabledIdx?' disabled':'');
+    b.setAttribute('role','option');
+    b.setAttribute('tabindex','-1');
+    if(i===disabledIdx) b.setAttribute('aria-disabled','true');
+    b.dataset.label = label;
+    b.disabled = i === disabledIdx; /* 内部标记，非原生属性 */
+    b.innerHTML = (kind==='multi' ? '<span class="opt-box"></span>' : '')
+      + '<span class="opt-label">'+label+'</span><span class="opt-check">✓</span>';
+    menu.insertBefore(b, emptyEl);
+    return b;
+  });
+  function update(){
+    optBtns.forEach((b,i)=>{
+      const on = selected.has(i);
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      const box = b.querySelector('.opt-box');
+      if(box) box.textContent = on ? '✓' : '';
+    });
+    if(kind==='multi'){
+      valueEl.textContent = selected.size ? '已选 '+selected.size+' 项' : '请选择';
+      field.classList.toggle('placeholder', selected.size === 0);
+    } else if(selected.size){
+      valueEl.textContent = options[[...selected][0]];
+      field.classList.remove('placeholder');
+    }
+  }
+  function close(){
+    field.classList.remove('open');
+    btn.setAttribute('aria-expanded','false');
+  }
+  function placeMenu(){
+    /* 菜单 fixed 定位，同单位菜单：祖先 overflow 不裁切，贴底翻上 */
+    const r=field.getBoundingClientRect();
+    menu.style.width=r.width+'px';menu.style.left='0px';menu.style.top='0px';
+    const mw=menu.offsetWidth||r.width, mh=menu.offsetHeight||0;
+    menu.style.left=Math.max(4,Math.min(r.left,window.innerWidth-mw-4))+'px';
+    let top=r.bottom+4;
+    if(top+mh>window.innerHeight-4) top=Math.max(4,r.top-mh-4);
+    menu.style.top=top+'px';
+  }
+  function open(focusIdx){
+    document.querySelectorAll('.field.select-field.open').forEach(f=>{
+      if(f !== field){
+        f.classList.remove('open');
+        const b = f.querySelector('.select-btn');
+        if(b) b.setAttribute('aria-expanded','false');
+      }
+    });
+    field.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+    placeMenu();
+    if(searchInput){ searchInput.value=''; filter(''); searchInput.focus(); }
+    else if(focusIdx !== undefined && optBtns[focusIdx] && !optBtns[focusIdx].disabled)
+      optBtns[focusIdx].focus();
+  }
+  function filter(q){
+    let visible = 0;
+    optBtns.forEach(b=>{
+      const show = b.dataset.label.includes(q);
+      b.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    if(emptyEl) emptyEl.style.display = visible ? 'none' : '';
+  }
+  const visibleEnabled = ()=>optBtns.filter(b=>!b.disabled && b.style.display !== 'none');
+  listen(ctx,btn,'click', e=>{
+    if(field.classList.contains('disabled')||btn.disabled) return;
+    e.stopPropagation();
+    if(field.classList.contains('open')){ close(); if(e.detail>0) releaseFieldFocus(field); }
+    else open();
+  });
+  listen(ctx,btn,'keydown', e=>{
+    if(field.classList.contains('disabled')||btn.disabled) return;
+    if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+      e.preventDefault();
+      const cur = selected.size ? [...selected][0] : 0;
+      open(cur);
+    } else if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      field.classList.contains('open') ? close() : open();
+    } else if(e.key==='Escape' && field.classList.contains('open')){
+      e.preventDefault(); close();
+    }
+  });
+  listen(ctx,menu,'click', e=>{
+    if(field.classList.contains('disabled')||btn.disabled) return;
+    e.stopPropagation();
+    const b = e.target.closest('.select-option');
+    if(!b || b.disabled) return;
+    const i = optBtns.indexOf(b);
+    if(kind==='multi'){
+      selected.has(i) ? selected.delete(i) : selected.add(i);
+      update(); /* 多选不关菜单 */
+    } else {
+      selected.clear(); selected.add(i);
+      update(); close();
+      if(e.detail>0) releaseFieldFocus(field); else btn.focus(); /* 鼠标选完退回 hover/default，键盘选完回按钮 */
+    }
+  });
+  listen(ctx,menu,'keydown', e=>{
+    const list = visibleEnabled();
+    const idx = list.indexOf(document.activeElement);
+    if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+      e.preventDefault();
+      if(!list.length) return;
+      const next = e.key==='ArrowDown'
+        ? list[Math.min(list.length-1, idx+1)]
+        : list[idx<0 ? list.length-1 : Math.max(0, idx-1)];
+      next.focus();
+    } else if(e.key==='Enter' || e.key===' '){
+      const b=document.activeElement;
+      if(b && optBtns.includes(b) && !b.disabled){ e.preventDefault(); b.click(); }
+    } else if(e.key==='Home'){ e.preventDefault(); list[0] && list[0].focus(); }
+    else if(e.key==='End'){ e.preventDefault(); list[list.length-1] && list[list.length-1].focus(); }
+    else if(e.key==='Escape'){ e.preventDefault(); close(); btn.focus(); }
+    else if(e.key==='Tab'){ close(); }
+  });
+  if(searchInput){
+    listen(ctx,searchInput,'input', ()=>filter(searchInput.value.trim()));
+    listen(ctx,searchInput,'click', e=>e.stopPropagation());
+  }
+  listen(ctx,document,'click', e=>{
+    if(!field.contains(e.target)){ close(); releaseFieldFocus(field); }
+  });
+  listen(ctx,window,'resize',close);
+  listen(ctx,document,'scroll',e=>{ if(field.classList.contains('open')&&!menu.contains(e.target)) close(); },true);
+  ctx.cleanups.push(()=>{ close();
+    optBtns.forEach(b=>b.remove&&b.remove());
+    if(searchInput&&searchInput.remove)searchInput.remove();
+    if(emptyEl&&emptyEl.remove)emptyEl.remove(); });
+  update();
+}
+
+/* ---------- 行为 ---------- */
+const FONT_MM = 4.2; /* 演示字号，段间距换算基准 */
+function parseNum(v){ const n = parseFloat(String(v).replace('%','')); return isNaN(n)?0:n; }
+
+/* 初始化：核心脚本可能先于宿主/演示生成字段运行，故不能在脚本执行时
+   直接 querySelectorAll 绑定（那样后生成的字段拖动/步进/下拉全是死的）。
+   改为：DOM 就绪后自动 init 一次；动态新增字段宿主调用 SeeUI.init(root)。
+   幂等：已绑字段跳过，重复 init 不会双绑。 */
+function initField(field){
+  if(field.dataset.seeInit) return;
+  field.dataset.seeInit = '1';
+  const ctx={listeners:[],cleanups:[]};
+  boundFields.set(field,ctx);
+  const input = field.querySelector('input:not(.slider)');
+  /* 不可用：控件全部禁用且不绑任何行为，移入/点击/键盘都无反应 */
+  if(field.classList.contains('disabled')){
+    field.setAttribute('aria-disabled','true');
+    const prev=[...field.querySelectorAll('input,button')].map(el=>[el,el.disabled]);
+    prev.forEach(([el])=>{ el.disabled = true; });
+    ctx.cleanups.push(()=>{prev.forEach(([el,d])=>{ el.disabled=d; });
+      field.removeAttribute('aria-disabled');});
+    /* 不提前 return：行为照常绑定但各入口守卫 disabled，
+       这样动态加/去 .disabled 不会留下半绑状态 */
+  }
+  const type = field.dataset.type;
+  if(type === 'select'){ setupSelect(field,ctx); return; }
+  /* 通用 .field（搜索/密码/日期/颜色/只读/多行等无 data-type，或无数值 input）：
+     只套样式不绑数值行为，init 不得抛错把整批字段带崩。 */
+  if(!['plain','icon','unit','slider','firstpage'].includes(type) || !input){
+    if(input && !['date','color','file'].includes(input.type))
+      listen(ctx,input,'keydown', e=>{ if(e.key==='Enter'&&!field.classList.contains('disabled')&&!input.disabled){ e.preventDefault(); input.blur(); } });
+    return;
+  }
+  const isPercent = type === 'plain' || type === 'icon' || type === 'slider';
+  let unit = type === 'firstpage' ? '选项一' : '%';
+
+  function clamp(v){
+    if(type==='slider') return Math.min(100, Math.max(0, v));
+    if(type==='plain'||type==='icon') return Math.min(300, Math.max(0, v));
+    return Math.max(0, v);
+  }
+  const sliderEl = field.querySelector('input.slider');
+  function syncSlider(v){
+    if(!sliderEl) return;
+    sliderEl.value = v;
+    sliderEl.style.background =
+      'linear-gradient(to right,var(--see-blue) '+v+'%,var(--see-line) '+v+'%)';
+  }
+  /* 选择状态记账（显式记录，不靠按下前实际选区推断）：
+     null 未进入 / 'all' 全选 / 'caret' 只有光标 / 'partial' 局部高亮。
+     不交替：未进入时点一下全选；已进入后点一下变光标，
+     之后再点还是光标（落到点的位置），不会又变全选。
+     显式状态不受快速连点时浏览器双击选词的影响，
+     双击的原生选词也在 dblclick 时恢复回记账的选区。 */
+  let suppressFocusSelect = false;
+  let selectionMode = null;
+  let lastSelectionRange = null;
+  const rememberSelection = (mode, start, end)=>{
+    selectionMode = mode;
+    lastSelectionRange = [start, end];
+  };
+  const syncSelectionMode = ()=>{
+    if(document.activeElement !== input){
+      selectionMode = null; lastSelectionRange = null; return;
+    }
+    const a = input.selectionStart, b = input.selectionEnd;
+    if(a === null || b === null){ selectionMode = null; lastSelectionRange = null; return; }
+    rememberSelection(a === b ? 'caret'
+      : (a === 0 && b === input.value.length ? 'all' : 'partial'), a, b);
+  };
+  function show(v){
+    v = clamp(type === 'firstpage' ? Math.round(v*1000)/1000 : Math.round(v));
+    input.value = isPercent ? v+'%' : String(v);
+    syncSlider(v);
+    /* 程序改值会把选区冲成光标：状态同步为 caret（未聚焦则 null）；
+       已进入时下一次点击仍是光标，不交替回全选；
+       需要保留选区的调用方随后自行恢复并 sync */
+    if(document.activeElement === input)
+      rememberSelection('caret', input.value.length, input.value.length);
+    else { selectionMode = null; lastSelectionRange = null; }
+    return v;
+  }
+  if(sliderEl){
+    syncSlider(parseNum(input.value));
+    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled) show(parseFloat(sliderEl.value)); });
+    listen(ctx,sliderEl,'pointerup', ()=>releaseFieldFocus(field)); /* 拖完松手退回 hover/default，键盘调保留焦点 */
+  }
+  /* 百分比与文字选择（现行规则）：
+     · % 一直显示（上下键/步进/拖动都保留）；局部改一位 % 不消失
+       （34% 选 4 改 5 立刻 35%）；只有全选重输时输入中是纯数字，
+       完成（回车/失焦）自动补回 %；
+     · 第一次点进输入区全选；再点光标落到点的位置；之后再点还是
+       光标，不交替回全选；拖选到东西高亮那一块（如只选 160% 的 0），
+       之后点一下变光标；拖动没选中任何东西，松开全选；
+     · 按下瞬间只出光标，松开按规则定选区；键盘 Tab 进入全选；
+       上下键/回车改值保留原选区。位移 ≤4px 算点击，>4px 算拖动；
+     · 状态以显式 selectionMode 记账，不看按下前实际选区，
+       双击原生选词会被恢复回记账选区。 */
+  {
+    let downX=null, downY=null, anchor=null, bounds=null;
+    let wasFocused=false, modeBefore=null;
+    /* 字符位置实测：镜像 span 复制输入框全部字体样式（含等宽数字
+       tabular-nums/字距），用 Range 量每个字符边界的真实渲染宽度；
+       按下时量一次缓存，拖动全程用同一组边界，选区不偏移不跳。
+       （canvas measureText 量不到等宽数字，不可用。） */
+    const measureBounds = ()=>{
+      const cs=getComputedStyle(input);
+      let span=measureBounds.span;
+      if(!span){
+        span=measureBounds.span=document.createElement('span');
+        span.setAttribute('aria-hidden','true'); span.dataset.seeMeasure='1';
+        span.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
+        document.body.appendChild(span);
+      }
+      span.style.fontFamily=cs.fontFamily;
+      span.style.fontSize=cs.fontSize;
+      span.style.fontWeight=cs.fontWeight;
+      span.style.fontStyle=cs.fontStyle;
+      span.style.fontVariantNumeric=cs.fontVariantNumeric;
+      span.style.letterSpacing=cs.letterSpacing;
+      span.style.textTransform=cs.textTransform;
+      span.textContent=input.value;
+      const out=[0];
+      const node=span.firstChild;
+      if(node){
+        const range=document.createRange();
+        for(let i=1;i<=input.value.length;i++){
+          range.setStart(node,0); range.setEnd(node,i);
+          out.push(range.getBoundingClientRect().width);
+        }
+      }
+      return out;
+    };
+    const caretIndex = clientX=>{
+      const rect=input.getBoundingClientRect();
+      const cs=getComputedStyle(input);
+      const x=clientX-rect.left
+        -parseFloat(cs.borderLeftWidth||0)
+        -parseFloat(cs.paddingLeft||0)
+        +(input.scrollLeft||0);
+      let best=0, bestDist=Infinity;
+      for(let i=0;i<bounds.length;i++){
+        const d=Math.abs(bounds[i]-x);
+        if(d<bestDist){ bestDist=d; best=i; }
+      }
+      return best;
+    };
+    /* 松开时选区怎么定：'all' 全选 / 'caret' 落光标 / 'partial' 保留拖选高亮。
+       点击不交替：未进入（prevMode 为 null）→ 全选；
+       已进入（全选/局部高亮/只有光标）→ 落光标，之后再点还是光标。 */
+    const releaseAction = (moved, anchorPos, curPos, prevMode)=>{
+      if(moved > 4) return anchorPos === curPos ? 'all' : 'partial';
+      return prevMode === null ? 'all' : 'caret';
+    };
+    listen(ctx,input,'pointerdown', e=>{
+      if(e.button !== undefined && e.button !== 0) return;
+      suppressFocusSelect=true; /* 鼠标进入：focus 不全选，松开再按规则定 */
+      /* 按下前状态：是否已聚焦；看显式记账状态，未聚焦视为未进入 */
+      wasFocused = document.activeElement === input;
+      modeBefore = wasFocused ? selectionMode : null;
+      downX=e.clientX; downY=e.clientY;
+      /* 阻止原生拖选/拖字与自定义选区打架；手动聚焦并在落点放光标
+         （按下瞬间只出光标，松开才按规则全选/高亮） */
+      e.preventDefault();
+      if(!wasFocused) input.focus({preventScroll:true});
+      bounds=measureBounds();
+      anchor=caretIndex(e.clientX);
+      input.setSelectionRange(anchor, anchor);
+      try{ input.setPointerCapture(e.pointerId); }catch(_){}
+    });
+    listen(ctx,input,'pointermove', e=>{
+      if(downX===null) return;
+      if(Math.hypot(e.clientX-downX, e.clientY-downY)<=4) return;
+      const cur=caretIndex(e.clientX);
+      input.setSelectionRange(Math.min(anchor,cur), Math.max(anchor,cur),
+        cur<anchor?'backward':'forward');
+    });
+    const reset = ()=>{
+      downX=downY=anchor=bounds=null; wasFocused=false; modeBefore=null;
+      setTimeout(()=>{ suppressFocusSelect=false; },0);
+    };
+    listen(ctx,input,'pointerup', e=>{
+      if(downX===null) return;
+      const moved=Math.hypot(e.clientX-downX, e.clientY-downY);
+      const cur=caretIndex(e.clientX);
+      const action=releaseAction(moved, anchor, cur, modeBefore);
+      if(action==='all'){
+        input.select();
+        rememberSelection('all', 0, input.value.length);
+      } else if(action==='caret'){
+        input.setSelectionRange(anchor, anchor); /* 光标落到点的位置 */
+        rememberSelection('caret', anchor, anchor);
+      } else {
+        const a=Math.min(anchor,cur), b=Math.max(anchor,cur);
+        input.setSelectionRange(a, b, cur<anchor?'backward':'forward');
+        rememberSelection('partial', a, b); /* 高亮拖的那一块 */
+      }
+      reset();
+    });
+    listen(ctx,input,'pointercancel', ()=>{ reset(); syncSelectionMode(); });
+    /* 快速连点会触发双击：原生选词不许改掉记账结果，恢复记账选区 */
+    const restoreRecordedSelection = e=>{
+      if(selectionMode === null || !lastSelectionRange) return;
+      e.preventDefault();
+      const len=input.value.length;
+      input.setSelectionRange(Math.min(lastSelectionRange[0],len),
+        Math.min(lastSelectionRange[1],len));
+    };
+    listen(ctx,input,'dblclick', restoreRecordedSelection);
+    listen(ctx,input,'click', e=>{
+      if(e.detail > 1) restoreRecordedSelection(e);
+    });
+  }
+  listen(ctx,input,'focus', ()=>{
+    if(field.classList.contains('disabled')||input.disabled){input.blur();return;}
+    if(isPercent) show(parseNum(input.value));
+    if(!suppressFocusSelect){
+      input.select(); /* 键盘进入全选；鼠标进入松开时按规则定选区 */
+      rememberSelection('all', 0, input.value.length);
+    }
+  });
+  listen(ctx,input,'blur', ()=>{
+    selectionMode = null; lastSelectionRange = null; /* 离开后下次点进重新全选 */
+  });
+  /* 键盘选字（Shift+方向/Home/End、全选）后同步记账状态 */
+  listen(ctx,input,'keyup', e=>{
+    if(e.shiftKey || e.key==='Home' || e.key==='End'
+      || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='a'))
+      syncSelectionMode();
+  });
+  if(isPercent){
+    /* 改值后恢复选区（夹到新长度内），不把局部选区冲成全选 */
+    const showKeepSelection = v=>{
+      const s = input.selectionStart, e = input.selectionEnd;
+      show(v);
+      if(s !== null && e !== null){
+        const len = input.value.length;
+        input.setSelectionRange(Math.min(s, len), Math.min(e, len));
+      }
+      syncSelectionMode();
+    };
+    /* 改字时 % 怎么处理（整块规则）：
+       · 局部改一位/插入/删数字：% 没被删就不许消失，立刻保留
+         （如选中 34% 的 4 打 5，马上是 35%，不是 35）；
+       · 全选重输：输入过程中纯数字，完成（回车/失焦）补回 %；
+       · 用户明确删掉 % 本身：暂不强加，完成时再补回。
+       用 beforeinput 记改字前的选区，判断这次到底动没动 %。 */
+    let beforeEdit = null;
+    listen(ctx,input,'beforeinput', e=>{
+      if(field.classList.contains('disabled')||input.disabled){e.preventDefault();return;}
+      beforeEdit = { value: input.value, start: input.selectionStart,
+        end: input.selectionEnd, type: e.inputType || '' };
+    });
+    listen(ctx,input,'input', ()=>{
+      const b = beforeEdit; beforeEdit = null;
+      const s = input.selectionStart, e = input.selectionEnd;
+      const setVal = v=>{
+        input.value = v;
+        if(s !== null && e !== null){
+          const len = v.length;
+          input.setSelectionRange(Math.min(s, len), Math.min(e, len));
+        }
+      };
+      if(b && b.value.includes('%')){
+        const pctAt = b.value.indexOf('%');
+        const fullRetype = b.start === 0 && b.end === b.value.length
+          && b.type.startsWith('insert');
+        const deletedPct = (b.start !== null && b.end !== null && (
+          (b.start <= pctAt && pctAt < b.end) /* 选区包含 % */
+          || (b.start === b.end && b.type === 'deleteContentBackward' && b.start === pctAt + 1)
+          || (b.start === b.end && b.type === 'deleteContentForward' && b.start === pctAt)));
+        if(fullRetype){
+          setVal(input.value.replace(/%/g,'')); /* 全选重输：暂纯数字 */
+        } else if(!deletedPct && !input.value.includes('%')){
+          setVal(input.value + '%'); /* 没删 %：立刻补回，光标不动 */
+        } else if(!deletedPct && input.value.includes('%')){
+          /* % 还在：只规范成末尾一个，位置不乱跳 */
+          const digits = input.value.replace(/%/g,'');
+          if(input.value !== digits + '%') setVal(digits + '%');
+        }
+      }
+      syncSelectionMode(); /* 打字后多为光标：下一次点击仍是光标 */
+    });
+    /* 键盘上下键：调整数值且 % 一直显示，不进入纯数字输入状态，
+       也不强制全选——原来选中的那一位还选中着 */
+    listen(ctx,input,'keydown', e=>{
+      if(field.classList.contains('disabled')||input.disabled) return;
+      if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+        e.preventDefault();
+        showKeepSelection(parseNum(input.value) + (e.key === 'ArrowUp' ? 1 : -1));
+      } else if(e.key === 'Enter'){
+        e.preventDefault();
+        show(parseNum(input.value)); /* 输入完成：自动变回 50% 形式 */
+        input.blur(); /* 操作完成释放焦点，蓝框退回 hover/default */
+      }
+    });
+    /* 失焦即输入完成：自动补回紧贴数字的 % */
+    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled)show(parseNum(input.value));});
+  } else {
+    listen(ctx,input,'blur', ()=>{if(!field.classList.contains('disabled')&&!input.disabled)show(parseNum(input.value));});
+    if(type === 'firstpage'){
+      /* 上下键 ±1（Shift ±0.1），回车定版，保留小数 */
+      listen(ctx,input,'keydown', e=>{
+        if(field.classList.contains('disabled')||input.disabled) return;
+        if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+          e.preventDefault();
+          const step = (e.shiftKey ? 0.1 : 1) * (e.key === 'ArrowUp' ? 1 : -1);
+          show(parseNum(input.value) + step);
+        } else if(e.key === 'Enter'){ e.preventDefault(); show(parseNum(input.value)); input.blur(); }
+      });
+    }
+  }
+  /* 上下箭头 ±1，保留 % */
+  const up = field.querySelector('.stepper .up');
+  const down = field.querySelector('.stepper .down');
+  const stepBy=(d,e)=>{ if(field.classList.contains('disabled')||input.disabled) return;
+    show(parseNum(input.value)+d);
+    if(e.detail>0) releaseFieldFocus(field); }; /* 鼠标点完不留蓝框；键盘连按保留焦点 */
+  if(up) listen(ctx,up,'click', e=>stepBy(1,e));
+  if(down) listen(ctx,down,'click', e=>stepBy(-1,e));
+  /* 拖图标调节：等差 1px=1，限位。光标拖完回到开始拖的位置，
+     浏览器里只有 Pointer Lock 能做到：锁定期间真光标停在按下处
+     但被浏览器隐藏，只读 movementX；退出锁定真光标回按下处。
+     锁定期间显示同款 ew-resize 仿真光标（.fake-cursor），
+     位置=按下处+累计 movementX/Y，随拖动移动，松手消失。
+     锁定失败不做普通拖动兜底：中止本次拖动、恢复原值并明示原因；
+     unadjustedMovement 失败（同步/异步）再试普通锁定；
+     松手后锁定才生效则立即退出；锁定前后位移统一累计不跳值。
+     注意：嵌在不允许 pointer-lock 的 iframe 预览里浏览器会拒绝
+     锁定，须在浏览器标签页直接打开本文件才有效。 */
+  const drag = field.querySelector('.drag');
+  if(drag){
+    ctx.cleanups.push(()=>{ drag.classList.remove('dragging'); field.classList.remove('dragging');
+      const fc=document.querySelector&&document.querySelector('.fake-cursor');
+      if(fc) fc.style.display='none';
+      if(document.pointerLockElement===drag&&document.exitPointerLock) document.exitPointerLock(); });
+    const status = document.getElementById('lock-status');
+    const setStatus = t=>{ if(status) status.textContent = t; };
+    /* 仿真光标：全页单例，形状与拖动区 ew-resize 光标一致（黑身白边双向箭头） */
+    let fakeCursor = document.querySelector('.fake-cursor');
+    if(!fakeCursor){
+      fakeCursor = document.createElement('div');
+      fakeCursor.className = 'fake-cursor';
+      fakeCursor.setAttribute('aria-hidden','true');
+      fakeCursor.innerHTML = '<svg width="22" height="14" viewBox="0 0 24 16">'
+        + '<path d="M2 8 L7 3 V6 H17 V3 L22 8 L17 13 V10 H7 V13 Z" '
+        + 'fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      (field.closest('.see-ui') || document.body).appendChild(fakeCursor);
+    }
+    const showFakeCursor = (x,y)=>{
+      if(!fakeCursor.isConnected) (field.closest('.see-ui') || document.body).appendChild(fakeCursor);
+      fakeCursor.style.left = x + 'px';
+      fakeCursor.style.top = y + 'px';
+      fakeCursor.style.display = 'block';
+    };
+    const hideFakeCursor = ()=>{ fakeCursor.style.display = 'none'; };
+    listen(ctx,drag,'pointerdown', e=>{
+      if(e.button !== 0 || field.classList.contains('disabled') || input.disabled) return;
+      e.preventDefault();
+      drag.classList.add('dragging'); field.classList.add('dragging');
+      const v0 = parseNum(input.value);
+      let delta = 0, lastX = e.clientX, locked = false, ended = false, failed = false;
+      const startX = e.clientX, startY = e.clientY;
+      /* 仿真光标位移：锁定后累计 movementX/Y，位置=按下处+累计位移，
+         随拖动移动；锁定前真光标可见，位移按 client 坐标差记，
+         锁定生效瞬间仿真光标出现在真光标当时位置，不跳 */
+      let curDX = 0, curDY = 0;
+      const mv = ev=>{
+        if(failed) return;
+        if(locked){
+          delta += ev.movementX || 0;
+          curDX += ev.movementX || 0;
+          curDY += ev.movementY || 0;
+          showFakeCursor(startX + curDX, startY + curDY);
+        }
+        else {
+          delta += ev.clientX - lastX; lastX = ev.clientX;
+          curDX = ev.clientX - startX; curDY = ev.clientY - startY;
+        }
+        show(v0 + delta);
+      };
+      const cleanup = ()=>{
+        hideFakeCursor();
+        drag.classList.remove('dragging'); field.classList.remove('dragging');
+        removeEventListener('pointermove', mv);
+        removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+        document.removeEventListener('pointerlockchange', lockChange);
+        document.removeEventListener('pointerlockerror', lockError);
+        ctx.listeners=ctx.listeners.filter(([, ,f])=>f!==mv&&f!==end&&f!==lockChange&&f!==lockError);
+      };
+      const end = ()=>{
+        if(ended) return;
+        ended = true;
+        cleanup();
+        releaseFieldFocus(field); /* 拖完蓝框退回 hover/default，不因先前聚焦残留 */
+        if(document.pointerLockElement === drag){
+          document.exitPointerLock(); /* 光标回到按下处 */
+          setStatus('锁定成功，松手光标已回开始位置');
+        }
+      };
+      const lockChange = ()=>{
+        locked = document.pointerLockElement === drag;
+        if(locked && ended){ document.exitPointerLock(); return; }
+        if(locked){ lastX = null; showFakeCursor(startX + curDX, startY + curDY); setStatus('锁定中…'); }
+        else if(!ended) end(); /* Esc 等外部解除：结束拖动，光标回按下处 */
+      };
+      const lockError = ()=>{
+        if(ended || locked) return;
+        failed = true;
+        show(v0); /* 中止：恢复原值，不做普通拖动兜底 */
+        setStatus('锁定被浏览器拒绝（多半是预览 iframe 不允许 pointer-lock，或刚退出锁定需稍等约1秒再拖）；本次拖动已取消，请在浏览器标签页直接打开本文件再试');
+        end();
+      };
+      listen(ctx,window,'pointermove', mv);
+      listen(ctx,window,'pointerup', end); listen(ctx,window,'pointercancel', end);
+      listen(ctx,document,'pointerlockchange', lockChange);
+      listen(ctx,document,'pointerlockerror', lockError);
+      if(!drag.requestPointerLock){ lockError(); return; }
+      const tryPlain = ()=>{
+        if(ended || locked) return;
+        try{
+          const p2 = drag.requestPointerLock();
+          if(p2 && p2.catch) p2.catch(lockError);
+        }catch(_){ lockError(); }
+      };
+      try{
+        const p = drag.requestPointerLock({unadjustedMovement:true});
+        if(p && p.catch) p.catch(tryPlain);
+      }catch(_){ tryPlain(); }
+    });
+  }
+  /* 单位/选项选择：点开弹框选。
+     段间距 %/mm/px 换算保持实际量不变；首页面型为通用选项一/二/三，
+     只换选项标签、不改数值（宿主按需接自己的选项与换算）。 */
+  const unitBtn = field.querySelector('.unit');
+  if(unitBtn){
+    const menu = document.createElement('div');
+    menu.className = 'unit-menu';
+    menu.id = 'see-unit-menu-'+(++selectSeq);
+    unitBtn.setAttribute('aria-controls',menu.id);
+    menu.setAttribute('role','listbox');
+    menu.setAttribute('aria-label',type==='firstpage'?'选项':'单位');
+    const unitOptions = type === 'firstpage' ? ['选项一','选项二','选项三'] : ['%','mm','px'];
+    menu.innerHTML = unitOptions.map(u =>
+      '<div role="option" tabindex="-1" data-unit="'+u+'">'+u+'</div>').join('');
+    field.appendChild(menu);
+    ctx.cleanups.push(()=>{ menu.remove&&menu.remove(); unitBtn.setAttribute('aria-expanded','false'); });
+    function placeMenu(){
+      /* 菜单 fixed 定位：grid 等祖先 overflow 会裁掉 absolute 菜单（点开看不见） */
+      const r=field.getBoundingClientRect();
+      menu.style.left='0px';menu.style.top='0px';
+      const mw=menu.offsetWidth||72, mh=menu.offsetHeight||0;
+      let left=Math.max(4,Math.min(r.right-mw,window.innerWidth-mw-4));
+      let top=r.bottom+4;
+      if(top+mh>window.innerHeight-4) top=Math.max(4,r.top-mh-4);
+      menu.style.left=left+'px';menu.style.top=top+'px';
+    }
+    function markOn(){
+      menu.querySelectorAll('[data-unit]').forEach(b=>{
+        const on=b.dataset.unit===unit;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+    }
+    markOn();
+    listen(ctx,unitBtn,'click', e=>{
+      if(field.classList.contains('disabled')||unitBtn.disabled) return;
+      e.stopPropagation();
+      document.querySelectorAll('.unit-menu.open').forEach(m=>{
+        if(m !== menu){ m.classList.remove('open');
+          const ob=m.parentElement&&m.parentElement.querySelector('.unit');
+          if(ob) ob.setAttribute('aria-expanded','false'); }
+      });
+      markOn();
+      const open=menu.classList.toggle('open');
+      if(open) placeMenu();
+      unitBtn.setAttribute('aria-expanded',open?'true':'false');
+      if(!open && e.detail>0) releaseFieldFocus(field);
+    });
+    listen(ctx,menu,'click', e=>{
+      if(field.classList.contains('disabled')||unitBtn.disabled) return;
+      const b = e.target.closest('[data-unit]');
+      if(!b) return;
+      e.stopPropagation();
+      const target = b.dataset.unit;
+      if(target !== unit && type === 'firstpage'){
+        unit = target; /* 通用选项：只换标签，数值不变 */
+        unitBtn.querySelector('.unit-label').textContent = unit;
+      } else if(target !== unit){
+        const cur = parseNum(input.value);
+        const pct = unit==='%' ? cur
+          : unit==='mm' ? cur/FONT_MM*100
+          : cur/(FONT_MM*96/25.4)*100;
+        unit = target;
+        const next = unit==='%' ? Math.round(pct)
+          : unit==='mm' ? Math.round(pct/100*FONT_MM*100)/100
+          : Math.round(pct/100*FONT_MM*96/25.4);
+        input.value = String(next);
+        unitBtn.querySelector('.unit-label').textContent = unit;
+      }
+      menu.classList.remove('open');
+      unitBtn.setAttribute('aria-expanded','false');
+      if(e.detail>0) releaseFieldFocus(field); else unitBtn.focus();
+    });
+    const closeUnit=()=>{menu.classList.remove('open');unitBtn.setAttribute('aria-expanded','false');};
+    listen(ctx,unitBtn,'keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();markOn();menu.classList.add('open');placeMenu();unitBtn.setAttribute('aria-expanded','true');const cur=menu.querySelector('[data-unit].on')||menu.querySelector('[data-unit]');cur&&cur.focus();}
+      else if(e.key==='Escape'&&menu.classList.contains('open')){e.preventDefault();closeUnit();}
+    });
+    listen(ctx,menu,'keydown',e=>{
+      const list=[...menu.querySelectorAll('[data-unit]')];const i=list.indexOf(document.activeElement);
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=e.key==='ArrowDown'?list[Math.min(list.length-1,i+1)]:list[Math.max(0,i-1)];n&&n.focus();}
+      else if(e.key==='Enter'||e.key===' '){const b=document.activeElement;
+        if(b&&b.dataset&&b.dataset.unit){e.preventDefault();b.click();}}
+      else if(e.key==='Escape'){e.preventDefault();closeUnit();unitBtn.focus();}
+      else if(e.key==='Tab'){closeUnit();}
+    });
+    listen(ctx,document,'click', e=>{ closeUnit();
+      if(!field.contains(e.target)) releaseFieldFocus(field); });
+    listen(ctx,document,'keydown', e=>{
+      if(e.key === 'Escape') closeUnit();
+    });
+    listen(ctx,window,'resize',closeUnit);
+    listen(ctx,document,'scroll',e=>{ if(menu.classList.contains('open')&&!menu.contains(e.target)) closeUnit(); },true);
+  }
+}
+function fieldsIn(root){
+  if(!root) return [...boundFields.keys()];
+  const list=[...(root.querySelectorAll?root.querySelectorAll('.field'):[])];
+  if(root.classList&&root.classList.contains('field')) list.unshift(root);
+  return list;
+}
+function initSeeUI(root){
+  fieldsIn(root||document).forEach(initField);
+}
+/* 解绑 root 内（或全部）字段：移除全部监听、生成菜单与状态标记，可重新 init。
+   返回解绑字段数。宿主移除 DOM 前调用，避免 document/window 监听残留。 */
+function destroySeeUI(root){
+  let n=0;
+  fieldsIn(root).forEach(field=>{
+    const ctx=boundFields.get(field);
+    if(!ctx) return;
+    ctx.cleanups.slice().reverse().forEach(fn=>{ try{fn();}catch(_){} });
+    ctx.listeners.forEach(([t,type,fn,opts])=>t.removeEventListener(type,fn,opts));
+    boundFields.delete(field);
+    delete field.dataset.seeInit;
+    field.classList.remove('dragging');
+    n++;
+  });
+  if(!boundFields.size){
+    const fc=document.querySelector&&document.querySelector('.fake-cursor');
+    if(fc&&fc.remove)fc.remove();
+    document.querySelectorAll&&document.querySelectorAll('[data-see-measure]').forEach(s=>s.remove&&s.remove());
+  }
+  return n;
+}
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'2.0.2', iconSVG, fieldHTML, selectHTML, labeledHTML};
+if(document.readyState === 'loading')
+  document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
+else initSeeUI();

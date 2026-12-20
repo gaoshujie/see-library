@@ -1,0 +1,26 @@
+{
+  "description": "SEE 组件库：三档 26/32/40、灰底/描边/白阴影、图标线框与实心",
+  "engines": {
+    "node": ">=18"
+  },
+  "exports": {
+    "./css": "./dist/see-ui.css",
+    "./js": "./dist/see-ui.js",
+    "./tokens": "./src/tokens.css",
+    "./compat": "./dist/see-ui-compat.css"
+  },
+  "name": "see-ui",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node tests/run.mjs"
+  },
+  "type": "module",
+  "version": "2.0.3",
+  "browserslist": [
+    "Chrome >= 118",
+    "Edge >= 118",
+    "Safari >= 17.4",
+    "Firefox >= 128"
+  ]
+}

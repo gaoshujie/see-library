@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEE 组件库 v2.0.3</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/see-ui.css">
+<link rel="stylesheet" href="../src/demo.css">
+</head>
+<body class="see-ui">
+<div class="docs">
+<header class="docs-top">
+<a class="brand" href="#directory" aria-label="SEE 组件库总览"><span class="brand-mark" aria-hidden="true"></span>SEE 组件库 <small>v2 文档</small></a>
+<div class="finder">
+<span class="f-ic" data-see-icon="search" data-icon-size="16" aria-hidden="true"></span>
+<input id="finder-search" type="search" placeholder="输入关键字搜索…" aria-label="查找组件" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="finder-results" aria-autocomplete="list">
+<span class="f-kbd"><kbd>Ctrl</kbd> <kbd>K</kbd></span>
+<div class="finder-results" id="finder-results" role="listbox" aria-label="查找结果"></div>
+</div>
+<div class="top-controls" role="toolbar" aria-label="全页样式、尺寸与主题">
+<span class="top-group"><span class="gt-lab">样式</span><span class="gt-seg" role="group" aria-label="组件样式（只改组件本身，页面框架固定）">
+<button type="button" data-top-env="grey" aria-pressed="false">灰底</button><button type="button" data-top-env="white" aria-pressed="false">描边</button><button type="button" data-top-env="white-shadow" class="on" aria-pressed="true">白阴影</button></span></span>
+<span class="top-group"><span class="gt-lab">尺寸</span><span class="gt-seg" role="group" aria-label="全页尺寸">
+<button type="button" data-top-size="small" aria-pressed="false">26</button><button type="button" data-top-size="medium" aria-pressed="false">32</button><button type="button" data-top-size="large" class="on" aria-pressed="true">40</button></span></span>
+<span class="top-group"><span class="gt-lab">主题</span><span class="gt-seg" role="group" aria-label="全页主题">
+<button type="button" data-top-theme="light" class="on" aria-pressed="true">浅色</button><button type="button" data-top-theme="dark" aria-pressed="false">暗色</button><button type="button" data-top-theme="auto" aria-pressed="false">跟随系统</button></span></span>
+</div>
+<nav aria-label="文档导航"><a href="#directory" class="on">组件</a><a href="#global-preview">Playground</a><a href="#notes">说明</a></nav>
+</header>
+<div class="docs-body">
+<aside class="docs-side" aria-label="组件目录">
+<p class="side-guide">指南</p><a class="side-main on" href="#directory" data-side-overview>组件总览</a>
+<a class="side-main" href="#global-preview">Playground 全局预览</a>
+<a class="side-main" href="#notes">使用说明</a>
+<div id="side-groups"></div>
+</aside>
+<main class="docs-main">
+<article class="doc-page" id="doc-page" aria-labelledby="doc-title">
+<nav class="doc-crumb" aria-label="面包屑"><a href="#directory">组件</a><span aria-hidden="true">/</span><span id="doc-crumb-cat">总览</span></nav>
+<h1 id="doc-title">组件总览</h1>
+<p class="doc-lead" id="doc-lead"></p>
+<div class="doc-meta" id="doc-meta"></div>
+<section class="doc-sec" id="doc-when-sec"><h2 id="doc-when">何时使用</h2><p id="doc-when-text"></p></section>
+<section class="doc-sec"><h2 id="doc-demo">代码演示</h2><div class="doc-stage" id="doc-stage"></div></section>
+<section class="doc-sec" id="doc-api-sec"><h2 id="doc-api">API</h2><div id="doc-api-body"></div></section>
+<section class="doc-sec" id="doc-a11y-sec"><h2 id="doc-a11y">无障碍</h2><ul class="doc-list">
+<li>键盘可达：Tab 进入、方向键/回车/Esc 按组件语义操作，焦点有明确蓝框指示。</li>
+<li>状态不只靠颜色：选中、错误、禁用同时有文字、图标或 aria 状态。</li>
+<li>禁用底色不变、只灰字且无反应；错误说明紧贴字段并可被读屏读到。</li></ul></section>
+<nav class="doc-pager" aria-label="上一页下一页"><button type="button" id="doc-prev"></button><button type="button" id="doc-next"></button></nav>
+</article>
+<div class="doc-stash" id="doc-stash" hidden>
+<section class="overview" id="directory" aria-labelledby="overview-title">
+<h1 id="overview-title">组件总览</h1>
+<p class="overview-intro">一套我们自己的组件规则：三档尺寸 <code>26 / 32 / 40</code>、圆角 <code>4 / 6 / 8</code>，灰底、描边与白阴影三套样式（切换时只改组件本身，页面框架固定不变）。下方样板与左侧目录、总览卡片同序：通用 → 布局 → 导航 → 数据录入 → 数据展示 → 反馈 → 其他进阶，点击任意一项直接跳到对应样板；也可以用顶部搜索输入中文或英文。</p>
+<nav class="quick-jumps" aria-label="常用组件快捷入口"><span>常用</span><a href="#inputs">输入框</a><a href="#select">选择框</a><a href="#buttons">按钮</a><a href="#icons">图标</a><a href="#tables">表格</a><a href="#charts">图表</a></nav>
+<section class="principles" aria-label="设计原则">
+<h2>设计原则</h2>
+<div class="principle-grid">
+<div><b>一个核心派生</b><span>三档尺寸与三种样式共用同一组件核心，改一处全库同步，不复制副本。</span></div>
+<div><b>语义令牌</b><span>颜色、间距、圆角按用途命名，不写死数值；主题与暗色自动跟随。</span></div>
+<div><b>先定框架</b><span>先选页面外壳与区域，再放组件；密集数据用行，离散内容才用卡片。</span></div>
+<div><b>何时用 / 何时不用</b><span>每类先讲用途再看样板；一个区域只放一个最高强调操作。</span></div>
+</div>
+<div class="do-dont"><p><b>这样做</b>：标签在上、状态齐全、键盘可达、错误说明紧贴字段；文案说清下一步；无障碍目标 WCAG AA。</p><p><b>不要这样</b>：嵌套框、靠颜色单独传达状态、把每种组合重复摆满一页。</p></div>
+</section>
+<div class="foundations" aria-label="基础规范">
+<a href="#cat-general"><b>设计令牌</b><span>颜色角色 · 字阶 · 间距圆角，全库共用一套</span></a>
+<a href="#icons"><b>图标</b><span>线框 / 实心 · 16 / 20 / 24 · 描边随字重</span></a>
+<a href="#global-preview"><b>状态</b><span>Default / Hover / Focus / Disabled / Error 一处看全</span></a>
+<a href="#notes"><b>使用说明</b><span>三档尺寸 · 三种样式 · 何时用哪种</span></a>
+</div>
+<div id="overview-groups"></div>
+<p class="tbl-note" id="dir-count"></p>
+</section>
+
+<h2 id="global-preview">全局预览 Playground（状态切换）</h2>
+<p class="cat-desc">先在这里看典型用法：样式只改组件、页面框架固定，尺寸 / 主题在顶部导航切换，状态只作用于此舞台；下方每个组件只摆一份，不按样式和尺寸重复。 何时用：先确认任务属于这一类，再选具体组件。</p>
+<div class="gt-bar" role="toolbar" aria-label="全局预览工具条">
+ <span class="gt-group"><span class="gt-lab">状态：</span><span class="gt-seg" role="group" aria-label="状态">
+  <button type="button" data-gt-state="default" class="on" aria-pressed="true">Default</button><button type="button" data-gt-state="hover" aria-pressed="false">Hover</button><button type="button" data-gt-state="focus" aria-pressed="false">Focus</button><button type="button" data-gt-state="disabled" aria-pressed="false">Disabled</button><button type="button" data-gt-state="error" aria-pressed="false">Error</button></span></span>
+ <span class="gt-note" id="gt-note">样式只改组件、页面框架固定；尺寸与主题在顶部导航；状态只作用于此舞台</span>
+</div>
+<div class="gt-stage" id="gt-stage" data-state="default"><div class="gt-grid" id="gt-grid"></div></div>
+
+<h2 class="cat-title" id="cat-general" data-cat-section="通用">通用 <span>General</span></h2>
+<p class="cat-desc">按钮、图标、排版与设计令牌——所有组件共用的基础。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<h2 id="buttons">按钮</h2>
+<div class="btn-panel"><div class="btn-rows" id="grid-buttons"></div></div>
+
+
+<h2 id="icons">图标 Icon 系统（SEE SVG · 16 / 20 / 24）</h2>
+<section class="icon-system" id="icon-system" aria-label="SEE 图标系统">
+ <p class="icon-intro">这是我们自己的一套 SVG 图标，不再用字符或表情拼图标。只做两种风格：<b>线框</b>和<b>实心</b>，不做双色、渐变等第三种。两者共用 <code>24×24</code> 画布和同一轮廓，颜色跟随文字 <code>currentColor</code>；线框描边随字重走：<code>400→1.68</code>、<code>500→2.02</code>、<code>700→2.71</code>、<code>900→3.38</code>（24 画布单位），跟在哪个字重的文字后面就用哪档。粗细就按汉字「十」的笔画原粗细，不再加粗：Regular「十」约 <code>0.07em</code>（1000 网格约 <code>70</code>），Medium/Bold/Black 按「十」笔画随字重的比例约 <code>84/113/141</code>；换算到 24 画布正好是 <code>1.68/2.02/2.71/3.38</code>；实心是同轮廓填满、细节镂空，没有描边、不分字重。图标像字体一样用：<code>16 / 20 / 24</code> 是 em 框尺寸，字面约占 <code>85–90%</code>，与文字同基线；在输入框和按钮里只按档位取这三档，不随手用 18、22 这类中间尺寸。</p>
+ <div class="icon-layout">
+  <div class="icon-construction">
+   <div class="icon-canvas" data-icon-construction aria-label="24 乘 24 图标画布与安全区示意"></div>
+   <div class="icon-canvas-lab"><span>em 框 24×24</span><span>字面约 85–90%</span></div>
+  </div>
+  <div class="icon-rules">
+   <div class="icon-rule"><h3>两种风格</h3><ul>
+    <li>线框描边随字重：400→1.68、500→2.02、700→2.71、900→3.38 单位，圆头圆角，不填充。</li>
+    <li>跟在哪个字重后面用哪档：正文 400、按钮 500、标题/强调 700、极强调 900 或实心；同一行不混字重。</li>
+    <li>校准口径：只参考汉字「十」笔画原粗细，不加粗。Regular 约 0.07em（1000 网格 70），其余字重按比例约 84/113/141 → 24 画布 1.68/2.02/2.71/3.38。</li>
+    <li>实心：同一轮廓填满，内部细节靠镂空，不描细线。</li>
+    <li>像字体：em 框 16/20/24，字面约占 85–90%，同基线。</li>
+    <li>不做像素对齐；坐标可带小数，靠抗锯齿显示。</li>
+    <li>最小 em 16；400 档在 16 时实际描边约 1.12px。900 档描边 3.38 单位，图标内部间隙不足 3.38 单位时会粘连，应简化轮廓或改用实心；实心镂空和间隙至少约 2 单位。</li>
+    <li>默认方 em 像汉字；窄图标约 0.6em 宽，像半角标点。</li>
+    <li>同一组图标不混用两种风格；选中态可由线框变实心。</li>
+   </ul></div>
+   <div class="icon-rule"><h3>颜色与状态</h3><ul>
+    <li>输入框、工具栏默认线框；选中、收藏、强调可用实心。</li>
+    <li>默认次要灰；可操作图标 hover 变深或变蓝。</li>
+    <li>选中/打开用蓝色；危险才用红色，成功才用绿色。</li>
+    <li>不可用统一浅灰，移入和点击都无反应。</li>
+   </ul></div>
+   <div class="icon-rule"><h3>间距</h3><ul>
+    <li>间距从 em 框边缘量，不从字面边缘量，和字体一致。</li>
+    <li>输入框左图标距左 5 / 6 / 8，图标到文字 8。</li>
+    <li>输入框右图标距文字 8，距右 5 / 6 / 8。</li>
+    <li>按钮图标到文字 6；菜单、列表图标到文字 8。</li>
+    <li>分割线高等于图标尺寸 16 / 20 / 24，垂直居中。</li>
+   </ul></div>
+   <div class="icon-rule"><h3>使用与无障碍</h3><ul>
+    <li><code>iconSVG('search')</code> 默认 16 线框，像打一个字。</li>
+    <li><code>iconSVG('star',{size:24,style:'filled'})</code> 换档换风格；<code>{weight:700}</code> 跟粗体文字，默认 400。</li>
+    <li>模板写 <code>data-see-icon="search"</code>，可加 size/style 属性。</li>
+    <li>纯图标按钮必须有 <code>aria-label</code> 和提示文字。</li>
+    <li>图标只作装饰时隐藏给读屏，不重复朗读。</li>
+   </ul></div>
+  </div>
+ </div>
+ <table class="icon-size-table" aria-label="图标尺寸规则">
+  <thead><tr><th>档位</th><th>框高 / 圆角</th><th>em 框</th><th>字面约</th><th>距左 / 距右</th><th>图标到文字</th><th>实际描边 400 / 700</th><th>字号</th><th>用在</th></tr></thead>
+  <tbody>
+   <tr><td>small</td><td class="num">26 / 4</td><td class="num"><b>16×16</b></td><td class="num">14×14</td><td class="num">5</td><td class="num">8</td><td class="num">1.12 / 1.81px</td><td class="num">13</td><td>小输入框、小按钮、菜单</td></tr>
+   <tr><td>medium</td><td class="num">32 / 6</td><td class="num"><b>20×20</b></td><td class="num">17.5×17.5</td><td class="num">6</td><td class="num">8</td><td class="num">1.4 / 2.26px</td><td class="num">14</td><td>中输入框、中按钮、列表</td></tr>
+   <tr><td>large</td><td class="num">40 / 8</td><td class="num"><b>24×24</b></td><td class="num">21×21</td><td class="num">8</td><td class="num">8</td><td class="num">1.68 / 2.71px</td><td class="num">15</td><td>大输入框、大按钮、页头操作</td></tr>
+  </tbody>
+ </table>
+ <table class="icon-size-table" aria-label="图标字重规则">
+  <thead><tr><th>字重</th><th>汉字笔画（1000 网格）</th><th>图标描边（24 画布单位）</th><th>实际描边 em16 / 20 / 24</th><th>跟在什么文字后面</th><th>样例（图标+同字重文字）</th></tr></thead>
+  <tbody data-icon-weights></tbody>
+ </table>
+ <p class="icon-usage-note">字重只管线框描边；实心没有描边、不分字重。判断标准是与旁边同字重汉字「十」的笔画同粗，不再加粗（Regular 约 0.07em，其余按「十」字重比例缩放）：正文 Regular 用 400，按钮 Medium 用 500，标题 Bold 用 700，900 只给极强调或大标题旁。同一组、同一行不混字重。</p>
+ <p class="icon-usage-note">窄字形：下拉箭头宽 10 / 12 / 16（约 0.6em），步进箭头宽 12 / 14 / 16、每个半高；高和基线与方 em 一致，间距从窄字宽边缘量。</p>
+ <div class="icon-usage">
+  <div class="icon-usage-card"><h3>用法（随顶部样式切换）</h3><div class="icon-usage-rows" data-icon-usage></div>
+   <p class="icon-usage-note">图标尺寸和间距不随样式变；默认次要灰，拖动或操作时图标/外框变蓝。样式只改组件，页面框架固定。</p></div>
+ </div>
+ <div class="icon-toolbar">
+  <label class="icon-search"><span data-see-icon="search" data-icon-size="16"></span>
+   <input id="icon-search" type="search" placeholder="搜索图标：中文、英文或用途，如 删除 / trash / 日历" aria-label="搜索图标" autocomplete="off"></label>
+  <span class="icon-tool-lab">风格</span>
+  <span class="seg" data-icon-style-switch role="group" aria-label="图标风格">
+   <button type="button" class="on" data-icon-style="outline" aria-pressed="true">线框</button>
+   <button type="button" data-icon-style="filled" aria-pressed="false">实心</button>
+  </span>
+  <span class="icon-tool-lab">字重</span>
+  <span class="seg" data-icon-weight-switch role="group" aria-label="图标字重">
+   <button type="button" class="on" data-icon-weight="400" aria-pressed="true">400</button>
+   <button type="button" data-icon-weight="500" aria-pressed="false">500</button>
+   <button type="button" data-icon-weight="700" aria-pressed="false">700</button>
+   <button type="button" data-icon-weight="900" aria-pressed="false">900</button>
+  </span>
+  <span class="icon-tool-lab">预览尺寸</span>
+  <span class="seg" data-icon-size-switch role="group" aria-label="图标预览尺寸">
+   <button type="button" data-icon-preview="16" aria-pressed="false">16</button>
+   <button type="button" class="on" data-icon-preview="20" aria-pressed="true">20</button>
+   <button type="button" data-icon-preview="24" aria-pressed="false">24</button>
+  </span>
+ </div>
+ <div class="icon-cats" id="icon-cats" aria-label="图标分类"></div>
+ <div class="icon-catalog" id="icon-catalog"></div>
+ <p class="icon-empty" id="icon-empty">没有匹配的图标，换个词试试。</p>
+ <p class="icon-status" id="icon-status" aria-live="polite">点任意图标，复制当前风格、字重和预览尺寸的 SVG 代码。</p>
+</section>
+
+<h2 id="library">其他通用组件</h2>
+<div class="panel"><div class="lib-grid" data-tpl="tpl-general"></div></div>
+
+<h2 class="cat-title" id="cat-layout" data-cat-section="布局">布局 <span>Layout</span></h2>
+<p class="cat-desc">页面骨架、栅格与卡片：先定结构，再放组件。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<div class="panel"><div class="lib-grid" data-tpl="tpl-layout"></div></div>
+
+<h2 class="cat-title" id="cat-navigation" data-cat-section="导航">导航 <span>Navigation</span></h2>
+<p class="cat-desc">让用户知道自己在哪、能去哪：菜单、分页、标签页。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<div class="panel"><div class="lib-grid" data-tpl="tpl-navigation"></div></div>
+
+<h2 class="cat-title" id="cat-entry" data-cat-section="数据录入">数据录入 <span>Data Entry</span></h2>
+<p class="cat-desc">输入框集中一区，其后是选择框与其他录入组件。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<section class="input-section" id="inputs" aria-labelledby="inputs-title">
+<h2 id="inputs-title">输入框 Input（全部输入类型集中一处）</h2>
+<p class="input-section-note">数值、滑杆、首页面型、状态、标签位置、常用类型与表单进阶输入都在这一区，不再散在各处；选择框（下拉/勾选/单选/开关/分段）在本区之后单独成区。全局预览舞台里的输入框是状态演示、表格搜索/行内编辑是表格上下文，不算类型样板。</p>
+
+<nav class="sub-toc" aria-label="输入框子类目录"><a href="#input-number">数值</a><a href="#slider">滑杆</a><a href="#firstpage">首页面型</a><a href="#states">状态</a><a href="#label-pos">标签</a><a href="#common">常用类型</a><a href="#advanced">表单与进阶</a></nav>
+<h3 id="input-number">数值输入（无图标 / 带图标 / 带单位选择 · 带图标可拖、可点上下箭头、可输入）</h3>
+<div class="grid" id="grid-main" style="grid-template-columns:220px 220px 260px">
+  <div class="hd">无图标（百分比紧贴数字）</div><div class="hd">带图标（百分比紧贴数字）</div><div class="hd">带单位选择（段间距）</div>
+</div>
+
+<h3 id="slider">滑杆型（左图标+百分比 · 分割线 · 右滑杆）</h3>
+<div class="grid" id="grid-slider" style="grid-template-columns:340px"></div>
+
+<h3 id="firstpage">首页面型（左视角图标 · 粗数字 · 右选项盒「选项一」）</h3>
+<div class="grid" id="grid-firstpage" style="grid-template-columns:340px"></div>
+
+<h3 id="states">状态</h3>
+<div class="grid" id="grid-states" style="grid-template-columns:110px 220px">
+  <div class="rowlab">不可用</div><div data-mount="disabled"></div>
+</div>
+
+<h3 id="label-pos">标签位置（上标签 / 左标签 · 输入框与下拉通用）</h3>
+<div class="grid" id="grid-label" style="grid-template-columns:110px 300px 340px">
+  <div></div><div class="hd">上标签</div><div class="hd">左标签</div>
+</div>
+
+<h3 id="common">常用类型（基础文本 / 可清除 / 搜索 / 密码 / 前后缀 / 日期 / 颜色 / 只读 / 错误 / 多行）</h3>
+<div class="grid" id="grid-common" style="grid-template-columns:110px 340px"></div>
+
+<h3 id="advanced">表单与进阶输入（表单校验 / 自动完成 / 标签 / 验证码 / 时间 / 输入组 / 动态输入）</h3>
+<div class="panel"><div class="lib-grid" data-tpl="tpl-inputs"></div></div>
+</section>
+
+<h2 id="select">选择框（下拉 / 勾选 / 单选 / 开关 / 分段）</h2>
+<div class="grid" id="grid-select" style="grid-template-columns:110px minmax(220px,520px)"></div>
+
+<h2 id="entry-more">其他录入组件（级联 / 树选择 / 穿梭 / 日历 / 评分 / 上传）</h2>
+<div class="panel"><div class="lib-grid" data-tpl="tpl-entry"></div></div>
+
+<h2 class="cat-title" id="cat-display" data-cat-section="数据展示">数据展示 <span>Data Display</span></h2>
+<p class="cat-desc">表格、图表与列表卡片：把数据读清楚。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<h2 id="tables">表格全状态</h2>
+<div class="panel"><div class="lib-grid" data-tables></div></div>
+
+
+<h2 id="charts">图表全类型</h2>
+<div class="panel"><div class="lib-grid" data-charts></div></div>
+
+
+<h2>其他展示组件</h2>
+<div class="panel"><div class="lib-grid" data-tpl="tpl-display"></div></div>
+
+<h2 class="cat-title" id="cat-feedback" data-cat-section="反馈">反馈 <span>Feedback</span></h2>
+<p class="cat-desc">提示、弹框、进度与结果：操作后给明确回音。 何时用：先确认任务属于这一类，再选具体组件。</p>
+
+<div class="panel"><div class="lib-grid" data-tpl="tpl-feedback"></div></div>
+
+<h2 class="cat-title" id="cat-other" data-cat-section="其他进阶">其他进阶 <span>Other</span></h2>
+<p class="cat-desc" id="missing">命令面板、代码块等进阶与跨库对照样板。</p>
+
+<div class="panel"><div class="lib-grid" data-tpl="tpl-other"></div></div>
+
+<template id="table-template">
+<div class="lib-item wide"><p class="lib-lab">主表格 · 排序 / 筛选 / 搜索 / 多选 / 展开 / 可编辑 / 分页 / 密度 / 列显隐</p>
+ <div data-main-table>
+  <div class="tbl-toolbar">
+   <input class="tbl-search" type="search" placeholder="搜索名称…" aria-label="搜索名称" data-search>
+   <button type="button" class="chip on" data-filter="全部">全部</button>
+   <button type="button" class="chip" data-filter="正常">正常</button>
+   <button type="button" class="chip" data-filter="待处理">待处理</button>
+   <button type="button" class="chip" data-filter="异常">异常</button>
+   <span class="sp"></span>
+   <label style="font-size:13px;color:var(--see-muted)"><input type="checkbox" class="tbl-check" data-toggle-col checked> 状态列</label>
+   <span class="seg-mini" role="group" aria-label="行密度">
+    <button type="button" data-density="small">紧凑</button><button type="button" class="on" data-density="medium">标准</button><button type="button" data-density="large">宽松</button>
+   </span>
+   <button type="button" class="btn primary" data-size="small" data-add-row>+ 新增</button>
+  </div>
+  <div class="bulk-bar" data-bulk><span data-bulk-text>已选 0 项</span>
+   <button type="button" class="btn outline" data-size="small" data-bulk-export>批量导出</button>
+   <button type="button" class="btn outline" data-size="small" data-bulk-clear>取消选择</button></div>
+  <div class="tbl-wrap"><table class="tbl" data-size="medium" data-table>
+   <thead><tr>
+    <th><input type="checkbox" class="tbl-check" data-check-all aria-label="全选本页"></th><th aria-label="展开"></th>
+    <th class="sortable" tabindex="0" data-sort="name" aria-sort="none">名称<span class="sort-ic">↕</span></th>
+    <th data-col="status">状态</th>
+    <th class="num sortable" tabindex="0" data-sort="value" aria-sort="none">数值<span class="sort-ic">↕</span></th>
+    <th>进度</th><th class="num">环比</th><th>备注（双击编辑）</th><th>操作</th>
+   </tr></thead><tbody><tr data-row data-status="正常" data-name="华东一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">东</span><span>华东一区<div class="cell-sub">区域 #01</div></span></div></td>
+<td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
+<td class="num" data-sort-val="1280">1,280</td>
+<td><span class="mini-progress"><i style="width:72%"></i></span>72%</td>
+<td class="num trend-up">↑ +8.2%</td>
+<td class="editable" title="双击编辑备注">备注1</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">华东一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="华东二区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择华东二区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华东二区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">东</span><span>华东二区<div class="cell-sub">区域 #02</div></span></div></td>
+<td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
+<td class="num" data-sort-val="640">640</td>
+<td><span class="mini-progress"><i style="width:45%"></i></span>45%</td>
+<td class="num trend-down">↓ -2.1%</td>
+<td class="editable" title="双击编辑备注">备注2</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">华东二区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华南一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择华南一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华南一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">南</span><span>华南一区<div class="cell-sub">区域 #03</div></span></div></td>
+<td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
+<td class="num" data-sort-val="980">980</td>
+<td><span class="mini-progress"><i style="width:63%"></i></span>63%</td>
+<td class="num trend-up">↑ +5.6%</td>
+<td class="editable" title="双击编辑备注">备注3</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">华南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="异常" data-name="华北一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择华北一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华北一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">北</span><span>华北一区<div class="cell-sub">区域 #04</div></span></div></td>
+<td data-col="status"><span class="badge red"><span class="dot"></span>异常</span></td>
+<td class="num" data-sort-val="320">320</td>
+<td><span class="mini-progress"><i style="width:28%"></i></span>28%</td>
+<td class="num trend-down">↓ -9.4%</td>
+<td class="editable" title="双击编辑备注">备注4</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">华北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="西南一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择西南一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西南一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">南</span><span>西南一区<div class="cell-sub">区域 #05</div></span></div></td>
+<td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
+<td class="num" data-sort-val="760">760</td>
+<td><span class="mini-progress"><i style="width:58%"></i></span>58%</td>
+<td class="num trend-up">↑ +3.3%</td>
+<td class="editable" title="双击编辑备注">备注5</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">西南一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="待处理" data-name="西北一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择西北一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开西北一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">北</span><span>西北一区<div class="cell-sub">区域 #06</div></span></div></td>
+<td data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td>
+<td class="num" data-sort-val="410">410</td>
+<td><span class="mini-progress"><i style="width:39%"></i></span>39%</td>
+<td class="num trend-up">↑ +1.2%</td>
+<td class="editable" title="双击编辑备注">备注6</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">西北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="东北一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择东北一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开东北一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">北</span><span>东北一区<div class="cell-sub">区域 #07</div></span></div></td>
+<td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
+<td class="num" data-sort-val="540">540</td>
+<td><span class="mini-progress"><i style="width:51%"></i></span>51%</td>
+<td class="num trend-down">↓ -0.8%</td>
+<td class="editable" title="双击编辑备注">备注7</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">东北一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr><tr data-row data-status="正常" data-name="华中一区">
+<td><input type="checkbox" class="tbl-check row-check" aria-label="选择华中一区"></td>
+<td><button type="button" class="icon-act expand-btn" data-expand aria-expanded="false" aria-label="展开华中一区详情">›</button></td>
+<td><div class="cell-main"><span class="avatar sm">中</span><span>华中一区<div class="cell-sub">区域 #08</div></span></div></td>
+<td data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td>
+<td class="num" data-sort-val="890">890</td>
+<td><span class="mini-progress"><i style="width:67%"></i></span>67%</td>
+<td class="num trend-up">↑ +6.9%</td>
+<td class="editable" title="双击编辑备注">备注8</td>
+<td><button type="button" class="icon-act" data-edit>编辑</button><button type="button" class="icon-act danger" data-del>删除</button></td></tr>
+<tr class="tbl-detail" hidden><td colspan="9">华中一区详情：负责人、最近更新 2026-12-19、说明文字。展开行与主行绑定，排序/筛选/分页时一起移动。</td></tr></tbody>
+   <tfoot><tr><td colspan="4">合计（全部）</td><td class="num" data-total>5,820</td><td colspan="4"></td></tr></tfoot>
+  </table></div>
+  <div class="tbl-foot"><span data-page-info>共 8 条</span><span class="sp" style="flex:1"></span>
+   <label>每页 <select class="tbl-select" data-page-size aria-label="每页条数"><option value="4" selected>4</option><option value="8">8</option><option value="20">20</option></select> 条</label>
+   <span class="pager" data-size="small" data-pager></span></div>
+  <p class="tbl-note">点表头排序（升→降→取消）；搜索与状态筛选叠加；勾选出现批量条（全选含半选）；› 展开详情；备注双击或点“编辑”改名，回车保存、Esc 取消。</p>
+ </div></div>
+
+<div class="lib-item"><p class="lib-lab">空状态 Empty（无数据 / 筛选无结果）</p>
+ <div class="tbl-wrap tbl-state"><div class="empty"><div class="ic">◇</div>暂无数据<br>
+ <span style="font-size:12px">当前筛选条件下没有结果</span>
+ <div style="margin-top:10px"><button type="button" class="btn outline" data-size="small" data-state-action="已清除筛选">清除筛选</button></div></div></div></div>
+
+<div class="lib-item"><p class="lib-lab">加载中 Loading（骨架 + 遮罩）</p>
+ <div class="tbl-wrap tbl-state" aria-busy="true">
+  <table class="tbl" data-size="medium"><thead><tr><th>名称</th><th>状态</th><th class="num">数值</th></tr></thead>
+  <tbody><tr><td><div class="skel" style="height:14px;width:70%"></div></td><td><div class="skel" style="height:14px;width:50%"></div></td><td><div class="skel" style="height:14px;width:40%;margin-left:auto"></div></td></tr>
+  <tr><td><div class="skel" style="height:14px;width:55%"></div></td><td><div class="skel" style="height:14px;width:50%"></div></td><td><div class="skel" style="height:14px;width:40%;margin-left:auto"></div></td></tr></tbody></table>
+  <div class="tbl-loading"><span class="spinner"></span>加载中…</div></div></div>
+
+<div class="lib-item"><p class="lib-lab">错误 Error / 无权限</p>
+ <div class="lib-col">
+  <div class="alert err2"><span><b>加载失败</b>　网络异常，请重试。</span>
+   <button type="button" class="btn outline" data-size="small" data-state-action="正在重新加载…">重试</button></div>
+  <div class="tbl-wrap"><table class="tbl" data-size="medium"><tbody>
+   <tr class="disabled-row"><td>🔒 无权限查看的行</td><td class="num">—</td>
+   <td><button type="button" class="icon-act" disabled>编辑</button></td></tr>
+   <tr><td>只读行</td><td class="num">128</td><td><button type="button" class="icon-act" disabled title="只读">编辑</button></td></tr>
+  </tbody></table></div>
+  <p class="tbl-note" data-state-msg aria-live="polite"></p>
+ </div></div>
+
+<div class="lib-item"><p class="lib-lab">单元格类型（对齐 / 省略 / 换行 / 链接 / 标签 / 开关）</p>
+ <div class="tbl-wrap"><table class="tbl" data-size="medium">
+  <thead><tr><th>左对齐</th><th class="center">居中</th><th class="num">右对齐数字</th><th>省略</th></tr></thead>
+  <tbody>
+   <tr><td><a href="#tables">链接文本</a></td><td class="center"><span class="badge blue">居中徽标</span></td>
+   <td class="num">12,480.00</td><td class="ellipsis" title="这是一段很长的文本，悬停看全部">这是一段很长的文本，悬停看全部</td></tr>
+   <tr><td class="wrap">允许换行的长文本单元格，行高随内容撑开。</td>
+   <td class="center"><span class="tag">标签</span></td><td class="num">-320.50</td>
+   <td><label style="font-size:13px"><input type="checkbox" class="tbl-check" checked> 已启用</label></td></tr>
+  </tbody></table></div></div>
+
+<div class="lib-item wide"><p class="lib-lab">固定表头 + 固定首列 + 横向滚动（斑马纹 / 边框 / 分组合并表头）</p>
+ <div class="tbl-wrap tbl-scroll"><table class="tbl striped bordered" data-size="medium" style="min-width:860px">
+  <thead>
+   <tr><th class="fix-l" rowspan="2">名称</th><th class="group-th" colspan="3">线上</th><th class="group-th" colspan="3">线下</th><th rowspan="2" class="num">合计</th></tr>
+   <tr><th class="num">访问</th><th class="num">转化</th><th class="num">收入</th><th class="num">到店</th><th class="num">成交</th><th class="num">收入</th></tr>
+  </thead><tbody>
+   <tr><td class="fix-l">区域1</td><td class="num">274</td><td class="num">411</td><td class="num">548</td><td class="num">685</td><td class="num">822</td><td class="num">959</td><td class="num"><b>3,812</b></td></tr><tr><td class="fix-l">区域2</td><td class="num">548</td><td class="num">822</td><td class="num">1,096</td><td class="num">1,370</td><td class="num">1,644</td><td class="num">1,918</td><td class="num"><b>7,624</b></td></tr><tr><td class="fix-l">区域3</td><td class="num">822</td><td class="num">1,233</td><td class="num">1,644</td><td class="num">2,055</td><td class="num">2,466</td><td class="num">2,877</td><td class="num"><b>11,436</b></td></tr><tr><td class="fix-l">区域4</td><td class="num">1,096</td><td class="num">1,644</td><td class="num">2,192</td><td class="num">2,740</td><td class="num">3,288</td><td class="num">3,836</td><td class="num"><b>15,248</b></td></tr><tr><td class="fix-l">区域5</td><td class="num">1,370</td><td class="num">2,055</td><td class="num">2,740</td><td class="num">3,425</td><td class="num">4,110</td><td class="num">4,795</td><td class="num"><b>19,060</b></td></tr><tr><td class="fix-l">区域6</td><td class="num">1,644</td><td class="num">2,466</td><td class="num">3,288</td><td class="num">4,110</td><td class="num">4,932</td><td class="num">5,754</td><td class="num"><b>22,872</b></td></tr><tr><td class="fix-l">区域7</td><td class="num">1,918</td><td class="num">2,877</td><td class="num">3,836</td><td class="num">4,795</td><td class="num">5,754</td><td class="num">6,713</td><td class="num"><b>26,684</b></td></tr><tr><td class="fix-l">区域8</td><td class="num">2,192</td><td class="num">3,288</td><td class="num">4,384</td><td class="num">5,480</td><td class="num">6,576</td><td class="num">7,672</td><td class="num"><b>30,496</b></td></tr>
+  </tbody></table></div>
+ <p class="tbl-note">上下滚动表头不动，左右滚动首列不动；分组合并表头 colspan，合计列加粗。</p></div>
+
+<div class="lib-item"><p class="lib-lab">树形表格 Tree Table</p>
+ <div class="tbl-wrap"><table class="tbl" data-size="medium"><thead><tr><th>节点</th><th class="num">数量</th></tr></thead>
+ <tbody>
+  <tr><td><button type="button" class="icon-act expand-btn open" data-tree-toggle aria-expanded="true">›</button><b>全部</b></td><td class="num">1,280</td></tr>
+  <tr data-tree-child><td><span class="tree-indent"></span>子项一</td><td class="num">760</td></tr>
+  <tr data-tree-child><td><span class="tree-indent"></span>子项二</td><td class="num">520</td></tr>
+  <tr><td><span class="tree-indent"></span><span class="tree-indent"></span>叶子节点</td><td class="num">128</td></tr>
+ </tbody></table></div></div>
+
+<div class="lib-item"><p class="lib-lab">表格密度（行高随顶部全局尺寸）</p>
+ <div class="tbl-wrap"><table class="tbl" data-size="large"><tbody><tr><td>当前尺寸</td><td class="num">行高随档位</td></tr></tbody></table></div></div>
+</template>
+
+<template id="chart-template">
+<div class="lib-item wide"><p class="lib-lab">指标卡 + 迷你趋势 Sparkline</p>
+ <div class="kpi-row">
+  <div class="kpi"><div class="lab">总访问</div><div class="val">12,480</div><div class="delta-up">↑ 8.2% 较昨日</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-1" d="M8 32 L30 27 L52 29 L74 23 L96 19 L118 21 L140 15" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">转化率</div><div class="val">4.6%</div><div class="delta-up">↑ 0.4pt</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-4" d="M8 28 L30 29 L52 25 L74 26 L96 22 L118 20 L140 18" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+  <div class="kpi"><div class="lab">跳出率</div><div class="val">31%</div><div class="delta-down">↑ 2.1% 变差</div><svg class="chart-svg" viewBox="0 0 150 44" role="img"><path class="chart-fill-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26 L140 42 L8 42 Z" opacity=".14"/><path class="chart-stroke-5" d="M8 19 L30 21 L52 19 L74 23 L96 22 L118 25 L140 26" fill="none" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+ </div></div>
+
+<div class="lib-item wide"><div class="chart-card" data-chart>
+ <div class="chart-head"><h3>柱状图 Bar（分组 / 堆叠）</h3><span class="sub2">悬停看数值 · 点图例隐藏系列</span>
+ <span class="seg-mini" role="group" aria-label="柱状图模式"><button type="button" class="on" data-mode-btn="grouped">分组</button><button type="button" data-mode-btn="stacked">堆叠</button></span></div>
+ <svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">40</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">80</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">120</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">160</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><g data-chart-mode="grouped"><g data-series="a"><rect class="bar chart-fill-1" x="52" y="144" width="21" height="46" rx="3"><title>1月 线上 42</title></rect><text class="val" x="62" y="111" text-anchor="middle">42</text></g><g data-series="b"><rect class="bar chart-fill-2" x="77" y="157" width="21" height="33" rx="3"><title>1月 线下 30</title></rect><text class="val" x="87" y="132" text-anchor="middle">30</text></g><text x="76" y="208" text-anchor="middle">1月</text><g data-series="a"><rect class="bar chart-fill-1" x="119" y="126" width="21" height="64" rx="3"><title>2月 线上 58</title></rect><text class="val" x="129" y="83" text-anchor="middle">58</text></g><g data-series="b"><rect class="bar chart-fill-2" x="144" y="148" width="21" height="42" rx="3"><title>2月 线下 38</title></rect><text class="val" x="154" y="118" text-anchor="middle">38</text></g><text x="143" y="208" text-anchor="middle">2月</text><g data-series="a"><rect class="bar chart-fill-1" x="186" y="135" width="21" height="55" rx="3"><title>3月 线上 50</title></rect><text class="val" x="196" y="97" text-anchor="middle">50</text></g><g data-series="b"><rect class="bar chart-fill-2" x="211" y="139" width="21" height="51" rx="3"><title>3月 线下 46</title></rect><text class="val" x="221" y="104" text-anchor="middle">46</text></g><text x="210" y="208" text-anchor="middle">3月</text><g data-series="a"><rect class="bar chart-fill-1" x="254" y="111" width="21" height="79" rx="3"><title>4月 线上 72</title></rect><text class="val" x="264" y="58" text-anchor="middle">72</text></g><g data-series="b"><rect class="bar chart-fill-2" x="279" y="142" width="21" height="48" rx="3"><title>4月 线下 44</title></rect><text class="val" x="289" y="108" text-anchor="middle">44</text></g><text x="278" y="208" text-anchor="middle">4月</text><g data-series="a"><rect class="bar chart-fill-1" x="321" y="118" width="21" height="72" rx="3"><title>5月 线上 66</title></rect><text class="val" x="331" y="69" text-anchor="middle">66</text></g><g data-series="b"><rect class="bar chart-fill-2" x="346" y="126" width="21" height="64" rx="3"><title>5月 线下 58</title></rect><text class="val" x="356" y="83" text-anchor="middle">58</text></g><text x="345" y="208" text-anchor="middle">5月</text><g data-series="a"><rect class="bar chart-fill-1" x="388" y="93" width="21" height="97" rx="3"><title>6月 线上 88</title></rect><text class="val" x="398" y="30" text-anchor="middle">88</text></g><g data-series="b"><rect class="bar chart-fill-2" x="413" y="122" width="21" height="68" rx="3"><title>6月 线下 62</title></rect><text class="val" x="423" y="76" text-anchor="middle">62</text></g><text x="412" y="208" text-anchor="middle">6月</text></g><g data-chart-mode="stacked" hidden><g data-series="a"><rect class="bar chart-fill-1" x="59" y="144" width="34" height="46" rx="3"><title>1月 线上 42</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="59" y="111" width="34" height="33" rx="3"><title>1月 线下 30</title></rect></g><text class="val" x="76" y="106" text-anchor="middle">72</text><text x="76" y="208" text-anchor="middle">1月</text><g data-series="a"><rect class="bar chart-fill-1" x="126" y="126" width="34" height="64" rx="3"><title>2月 线上 58</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="126" y="84" width="34" height="42" rx="3"><title>2月 线下 38</title></rect></g><text class="val" x="143" y="79" text-anchor="middle">96</text><text x="143" y="208" text-anchor="middle">2月</text><g data-series="a"><rect class="bar chart-fill-1" x="193" y="135" width="34" height="55" rx="3"><title>3月 线上 50</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="193" y="84" width="34" height="51" rx="3"><title>3月 线下 46</title></rect></g><text class="val" x="210" y="79" text-anchor="middle">96</text><text x="210" y="208" text-anchor="middle">3月</text><g data-series="a"><rect class="bar chart-fill-1" x="261" y="111" width="34" height="79" rx="3"><title>4月 线上 72</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="261" y="62" width="34" height="48" rx="3"><title>4月 线下 44</title></rect></g><text class="val" x="278" y="57" text-anchor="middle">116</text><text x="278" y="208" text-anchor="middle">4月</text><g data-series="a"><rect class="bar chart-fill-1" x="328" y="117" width="34" height="73" rx="3"><title>5月 线上 66</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="328" y="54" width="34" height="64" rx="3"><title>5月 线下 58</title></rect></g><text class="val" x="345" y="49" text-anchor="middle">124</text><text x="345" y="208" text-anchor="middle">5月</text><g data-series="a"><rect class="bar chart-fill-1" x="395" y="93" width="34" height="97" rx="3"><title>6月 线上 88</title></rect></g><g data-series="b"><rect class="bar chart-fill-2" x="395" y="25" width="34" height="68" rx="3"><title>6月 线下 62</title></rect></g><text class="val" x="412" y="20" text-anchor="middle">150</text><text x="412" y="208" text-anchor="middle">6月</text></g></svg>
+ <div class="chart-legend"><button type="button" data-legend="a"><span class="sw" style="background:var(--see-chart-1)"></span>线上</button>
+ <button type="button" data-legend="b"><span class="sw" style="background:var(--see-chart-2)"></span>线下</button></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>横向条形 Horizontal Bar</h3><span class="sub2">已排序</span></div>
+ <div class="hbar-row"><span>华东</span><span class="hbar-track"><i style="width:92%;background:var(--see-chart-1)"></i></span><span class="num">92</span></div><div class="hbar-row"><span>华南</span><span class="hbar-track"><i style="width:78%;background:var(--see-chart-2)"></i></span><span class="num">78</span></div><div class="hbar-row"><span>华北</span><span class="hbar-track"><i style="width:64%;background:var(--see-chart-3)"></i></span><span class="num">64</span></div><div class="hbar-row"><span>西南</span><span class="hbar-track"><i style="width:51%;background:var(--see-violet)"></i></span><span class="num">51</span></div><div class="hbar-row"><span>西北</span><span class="hbar-track"><i style="width:37%;background:var(--see-chart-6)"></i></span><span class="num">37</span></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card" data-chart>
+ <div class="chart-head"><h3>折线图 Line</h3><span class="sub2">多系列 · 点图例隐藏</span></div>
+ <svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">25</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">50</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">75</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">100</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><g data-series="a"><path class="chart-stroke-1" d="M42 141 L109 116 L177 123 L244 91 L311 77 L379 46 L446 60" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="pt chart-fill-white chart-stroke-1" cx="42" cy="141" r="4" stroke-width="2.5"><title>周一 28</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="109" cy="116" r="4" stroke-width="2.5"><title>周二 42</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="177" cy="123" r="4" stroke-width="2.5"><title>周三 38</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="244" cy="91" r="4" stroke-width="2.5"><title>周四 56</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="311" cy="77" r="4" stroke-width="2.5"><title>周五 64</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="379" cy="46" r="4" stroke-width="2.5"><title>周六 82</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="446" cy="60" r="4" stroke-width="2.5"><title>周日 74</title></circle></g><g data-series="b"><path class="chart-stroke-3" d="M42 155 L109 137 L177 113 L244 120 L311 98 L379 88 L446 74" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="pt chart-fill-white chart-stroke-3" cx="42" cy="155" r="4" stroke-width="2.5"><title>周一 20</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="109" cy="137" r="4" stroke-width="2.5"><title>周二 30</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="177" cy="113" r="4" stroke-width="2.5"><title>周三 44</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="244" cy="120" r="4" stroke-width="2.5"><title>周四 40</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="311" cy="98" r="4" stroke-width="2.5"><title>周五 52</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="379" cy="88" r="4" stroke-width="2.5"><title>周六 58</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="446" cy="74" r="4" stroke-width="2.5"><title>周日 66</title></circle></g><text x="42" y="208" text-anchor="middle">周一</text><text x="109" y="208" text-anchor="middle">周二</text><text x="177" y="208" text-anchor="middle">周三</text><text x="244" y="208" text-anchor="middle">周四</text><text x="311" y="208" text-anchor="middle">周五</text><text x="379" y="208" text-anchor="middle">周六</text><text x="446" y="208" text-anchor="middle">周日</text></svg>
+ <div class="chart-legend"><button type="button" data-legend="a"><span class="sw line" style="background:var(--see-chart-1)"></span>今年</button>
+ <button type="button" data-legend="b"><span class="sw line" style="background:var(--see-chart-3)"></span>去年</button></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card" data-chart>
+ <div class="chart-head"><h3>面积图 Area</h3><span class="sub2">堆叠感填充</span></div>
+ <svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">25</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">50</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">75</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">100</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><g data-series="a"><path class="chart-fill-1" d="M42 141 L109 116 L177 123 L244 91 L311 77 L379 46 L446 60 L446 190 L42 190 Z" opacity=".14"/><path class="chart-stroke-1" d="M42 141 L109 116 L177 123 L244 91 L311 77 L379 46 L446 60" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="pt chart-fill-white chart-stroke-1" cx="42" cy="141" r="4" stroke-width="2.5"><title>周一 28</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="109" cy="116" r="4" stroke-width="2.5"><title>周二 42</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="177" cy="123" r="4" stroke-width="2.5"><title>周三 38</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="244" cy="91" r="4" stroke-width="2.5"><title>周四 56</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="311" cy="77" r="4" stroke-width="2.5"><title>周五 64</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="379" cy="46" r="4" stroke-width="2.5"><title>周六 82</title></circle><circle class="pt chart-fill-white chart-stroke-1" cx="446" cy="60" r="4" stroke-width="2.5"><title>周日 74</title></circle></g><g data-series="b"><path class="chart-fill-3" d="M42 155 L109 137 L177 113 L244 120 L311 98 L379 88 L446 74 L446 190 L42 190 Z" opacity=".14"/><path class="chart-stroke-3" d="M42 155 L109 137 L177 113 L244 120 L311 98 L379 88 L446 74" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle class="pt chart-fill-white chart-stroke-3" cx="42" cy="155" r="4" stroke-width="2.5"><title>周一 20</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="109" cy="137" r="4" stroke-width="2.5"><title>周二 30</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="177" cy="113" r="4" stroke-width="2.5"><title>周三 44</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="244" cy="120" r="4" stroke-width="2.5"><title>周四 40</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="311" cy="98" r="4" stroke-width="2.5"><title>周五 52</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="379" cy="88" r="4" stroke-width="2.5"><title>周六 58</title></circle><circle class="pt chart-fill-white chart-stroke-3" cx="446" cy="74" r="4" stroke-width="2.5"><title>周日 66</title></circle></g><text x="42" y="208" text-anchor="middle">周一</text><text x="109" y="208" text-anchor="middle">周二</text><text x="177" y="208" text-anchor="middle">周三</text><text x="244" y="208" text-anchor="middle">周四</text><text x="311" y="208" text-anchor="middle">周五</text><text x="379" y="208" text-anchor="middle">周六</text><text x="446" y="208" text-anchor="middle">周日</text></svg>
+ <div class="chart-legend"><button type="button" data-legend="a"><span class="sw" style="background:var(--see-chart-1)"></span>主渠道</button>
+ <button type="button" data-legend="b"><span class="sw" style="background:var(--see-chart-3)"></span>次渠道</button></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>饼图 Pie</h3><span class="sub2">占比</span></div><div class="chart-flex"><svg class="chart-svg" viewBox="0 0 200 200" role="img" aria-label="饼图"><path class="chart-fill-1 chart-stroke-white" d="M100 100 L100.0 16.0 A84 84 0 0 1 140.5 173.6 Z" stroke-width="2"><title>线上 42%</title></path><path class="chart-fill-2 chart-stroke-white" d="M100 100 L140.5 173.6 A84 84 0 0 1 21.9 130.9 Z" stroke-width="2"><title>线下 27%</title></path><path class="chart-fill-3 chart-stroke-white" d="M100 100 L21.9 130.9 A84 84 0 0 1 38.8 42.5 Z" stroke-width="2"><title>合作 18%</title></path><path class="chart-fill-6 chart-stroke-white" d="M100 100 L38.8 42.5 A84 84 0 0 1 100.0 16.0 Z" stroke-width="2"><title>其他 13%</title></path></svg><ul class="pie-legend"><li><span class="sw" style="background:var(--see-chart-1)"></span>线上<b>42%</b></li><li><span class="sw" style="background:var(--see-chart-2)"></span>线下<b>27%</b></li><li><span class="sw" style="background:var(--see-chart-3)"></span>合作<b>18%</b></li><li><span class="sw" style="background:var(--see-chart-6)"></span>其他<b>13%</b></li></ul></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>环形图 Donut</h3><span class="sub2">中心总量</span></div><div class="chart-flex"><svg class="chart-svg" viewBox="0 0 200 200" role="img" aria-label="环形图"><path class="chart-fill-1 chart-stroke-white" d="M100 100 L100.0 16.0 A84 84 0 0 1 140.5 173.6 Z" stroke-width="2"><title>线上 42%</title></path><path class="chart-fill-2 chart-stroke-white" d="M100 100 L140.5 173.6 A84 84 0 0 1 21.9 130.9 Z" stroke-width="2"><title>线下 27%</title></path><path class="chart-fill-3 chart-stroke-white" d="M100 100 L21.9 130.9 A84 84 0 0 1 38.8 42.5 Z" stroke-width="2"><title>合作 18%</title></path><path class="chart-fill-6 chart-stroke-white" d="M100 100 L38.8 42.5 A84 84 0 0 1 100.0 16.0 Z" stroke-width="2"><title>其他 13%</title></path><circle cx="100" cy="100" r="50" class="chart-donut-hole"/><text x="100" y="96" text-anchor="middle" style="font-size:20px;font-weight:700;fill:var(--see-ink)">1,280</text><text x="100" y="116" text-anchor="middle">总量</text></svg><ul class="pie-legend"><li><span class="sw" style="background:var(--see-chart-1)"></span>线上<b>42%</b></li><li><span class="sw" style="background:var(--see-chart-2)"></span>线下<b>27%</b></li><li><span class="sw" style="background:var(--see-chart-3)"></span>合作<b>18%</b></li><li><span class="sw" style="background:var(--see-chart-6)"></span>其他<b>13%</b></li></ul></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>散点 / 气泡 Scatter · Bubble</h3><span class="sub2">大小=规模 · 虚线=趋势</span></div><svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">25</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">50</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">75</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">100</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><circle class="pt chart-fill-1 chart-stroke-1" cx="90" cy="137" r="7" opacity=".55"><title>投入 12 · 产出 30 · 规模 7</title></circle><circle class="pt chart-fill-1 chart-stroke-1" cx="139" cy="113" r="10" opacity=".55"><title>投入 24 · 产出 44 · 规模 10</title></circle><circle class="pt chart-fill-2 chart-stroke-2" cx="187" cy="123" r="6" opacity=".55"><title>投入 36 · 产出 38 · 规模 6</title></circle><circle class="pt chart-fill-1 chart-stroke-1" cx="236" cy="81" r="13" opacity=".55"><title>投入 48 · 产出 62 · 规模 13</title></circle><circle class="pt chart-fill-3 chart-stroke-3" cx="276" cy="93" r="8" opacity=".55"><title>投入 58 · 产出 55 · 规模 8</title></circle><circle class="pt chart-fill-2 chart-stroke-2" cx="325" cy="56" r="15" opacity=".55"><title>投入 70 · 产出 76 · 规模 15</title></circle><circle class="pt chart-fill-1 chart-stroke-1" cx="373" cy="67" r="9" opacity=".55"><title>投入 82 · 产出 70 · 规模 9</title></circle><circle class="pt chart-fill-3 chart-stroke-3" cx="406" cy="35" r="12" opacity=".55"><title>投入 90 · 产出 88 · 规模 12</title></circle><line class="chart-stroke-6" x1="52" y1="156" x2="430" y2="40" stroke-dasharray="5 5"/><text x="244" y="208" text-anchor="middle">投入 →</text></svg>
+</div></div>
+
+<div class="lib-item"><div class="chart-card" data-chart>
+ <div class="chart-head"><h3>雷达图 Radar</h3><span class="sub2">多维对比</span></div><svg class="chart-svg" viewBox="0 0 230 230" role="img" aria-label="雷达图" style="max-width:300px;margin:auto"><polygon class="chart-stroke-line" points="115,94 133,105 133,125 115,136 97,125 97,105" fill="none"/><polygon class="chart-stroke-line" points="115,74 151,94 151,136 115,156 79,136 79,94" fill="none"/><polygon class="chart-stroke-line" points="115,54 168,84 168,146 115,176 62,146 62,84" fill="none"/><polygon class="chart-stroke-line" points="115,33 186,74 186,156 115,197 44,156 44,74" fill="none"/><line class="chart-stroke-line" x1="115" y1="115" x2="115" y2="33"/><text x="115" y="21" text-anchor="middle">速度</text><line class="chart-stroke-line" x1="115" y1="115" x2="186" y2="74"/><text x="200" y="70" text-anchor="middle">质量</text><line class="chart-stroke-line" x1="115" y1="115" x2="186" y2="156"/><text x="200" y="168" text-anchor="middle">稳定</text><line class="chart-stroke-line" x1="115" y1="115" x2="115" y2="197"/><text x="115" y="217" text-anchor="middle">易用</text><line class="chart-stroke-line" x1="115" y1="115" x2="44" y2="156"/><text x="30" y="168" text-anchor="middle">功能</text><line class="chart-stroke-line" x1="115" y1="115" x2="44" y2="74"/><text x="30" y="70" text-anchor="middle">成本</text><g data-series="a"><polygon class="chart-fill-1 chart-stroke-1" points="115,44 166,85 179,152 115,167 60,147 74,91" opacity=".18" stroke-width="2"/></g><g data-series="b"><polygon class="chart-fill-3 chart-stroke-3" points="115,64 175,81 162,142 115,181 74,139 61,84" opacity=".18" stroke-width="2"/></g></svg>
+ <div class="chart-legend" style="justify-content:center"><button type="button" data-legend="a"><span class="sw" style="background:var(--see-chart-1)"></span>方案 A</button>
+ <button type="button" data-legend="b"><span class="sw" style="background:var(--see-chart-3)"></span>方案 B</button></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>仪表盘 Gauge</h3><span class="sub2">单指标进度</span></div><svg class="chart-svg" viewBox="0 0 230 150" role="img" aria-label="仪表盘 72%" style="max-width:320px;margin:auto"><path class="chart-stroke-line" d="M27 118 A88 88 0 0 1 203 118" fill="none" stroke-width="18" stroke-linecap="round"/><path class="chart-stroke-1" d="M27 118 A88 88 0 0 1 171 50" fill="none" stroke-width="18" stroke-linecap="round"/><text x="115" y="100" text-anchor="middle" style="font-size:30px;font-weight:700;fill:var(--see-ink)">72%</text><text x="115" y="122" text-anchor="middle">完成率</text><text x="27" y="138" text-anchor="middle">0</text><text x="203" y="138" text-anchor="middle">100</text></svg>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>热力图 Heatmap</h3><span class="sub2">悬停看数值</span></div><div class="heat"><span></span><span style="text-align:center">周一</span><span style="text-align:center">周二</span><span style="text-align:center">周三</span><span style="text-align:center">周四</span><span style="text-align:center">周五</span><span style="text-align:center">周六</span><span style="text-align:center">周日</span><span>上午</span><span class="cell" title="周一上午 18" style="background:color-mix(in srgb,var(--see-chart-1) 23%,transparent);color:var(--see-blue-dark)">18</span><span class="cell" title="周二上午 26" style="background:color-mix(in srgb,var(--see-chart-1) 29%,transparent);color:var(--see-blue-dark)">26</span><span class="cell" title="周三上午 34" style="background:color-mix(in srgb,var(--see-chart-1) 36%,transparent);color:var(--see-blue-dark)">34</span><span class="cell" title="周四上午 42" style="background:color-mix(in srgb,var(--see-chart-1) 42%,transparent);color:var(--see-blue-dark)">42</span><span class="cell" title="周五上午 55" style="background:color-mix(in srgb,var(--see-chart-1) 53%,transparent);color:var(--see-blue-dark)">55</span><span class="cell" title="周六上午 72" style="background:color-mix(in srgb,var(--see-chart-1) 67%,transparent);color:var(--see-on-accent)">72</span><span class="cell" title="周日上午 64" style="background:color-mix(in srgb,var(--see-chart-1) 60%,transparent);color:var(--see-blue-dark)">64</span><span>中午</span><span class="cell" title="周一中午 38" style="background:color-mix(in srgb,var(--see-chart-1) 39%,transparent);color:var(--see-blue-dark)">38</span><span class="cell" title="周二中午 46" style="background:color-mix(in srgb,var(--see-chart-1) 46%,transparent);color:var(--see-blue-dark)">46</span><span class="cell" title="周三中午 58" style="background:color-mix(in srgb,var(--see-chart-1) 56%,transparent);color:var(--see-blue-dark)">58</span><span class="cell" title="周四中午 66" style="background:color-mix(in srgb,var(--see-chart-1) 62%,transparent);color:var(--see-blue-dark)">66</span><span class="cell" title="周五中午 74" style="background:color-mix(in srgb,var(--see-chart-1) 69%,transparent);color:var(--see-on-accent)">74</span><span class="cell" title="周六中午 88" style="background:color-mix(in srgb,var(--see-chart-1) 80%,transparent);color:var(--see-on-accent)">88</span><span class="cell" title="周日中午 80" style="background:color-mix(in srgb,var(--see-chart-1) 74%,transparent);color:var(--see-on-accent)">80</span><span>下午</span><span class="cell" title="周一下午 44" style="background:color-mix(in srgb,var(--see-chart-1) 44%,transparent);color:var(--see-blue-dark)">44</span><span class="cell" title="周二下午 52" style="background:color-mix(in srgb,var(--see-chart-1) 51%,transparent);color:var(--see-blue-dark)">52</span><span class="cell" title="周三下午 62" style="background:color-mix(in srgb,var(--see-chart-1) 59%,transparent);color:var(--see-blue-dark)">62</span><span class="cell" title="周四下午 70" style="background:color-mix(in srgb,var(--see-chart-1) 65%,transparent);color:var(--see-on-accent)">70</span><span class="cell" title="周五下午 82" style="background:color-mix(in srgb,var(--see-chart-1) 75%,transparent);color:var(--see-on-accent)">82</span><span class="cell" title="周六下午 94" style="background:color-mix(in srgb,var(--see-chart-1) 85%,transparent);color:var(--see-on-accent)">94</span><span class="cell" title="周日下午 86" style="background:color-mix(in srgb,var(--see-chart-1) 79%,transparent);color:var(--see-on-accent)">86</span><span>晚上</span><span class="cell" title="周一晚上 30" style="background:color-mix(in srgb,var(--see-chart-1) 33%,transparent);color:var(--see-blue-dark)">30</span><span class="cell" title="周二晚上 38" style="background:color-mix(in srgb,var(--see-chart-1) 39%,transparent);color:var(--see-blue-dark)">38</span><span class="cell" title="周三晚上 48" style="background:color-mix(in srgb,var(--see-chart-1) 47%,transparent);color:var(--see-blue-dark)">48</span><span class="cell" title="周四晚上 58" style="background:color-mix(in srgb,var(--see-chart-1) 56%,transparent);color:var(--see-blue-dark)">58</span><span class="cell" title="周五晚上 76" style="background:color-mix(in srgb,var(--see-chart-1) 70%,transparent);color:var(--see-on-accent)">76</span><span class="cell" title="周六晚上 90" style="background:color-mix(in srgb,var(--see-chart-1) 82%,transparent);color:var(--see-on-accent)">90</span><span class="cell" title="周日晚上 72" style="background:color-mix(in srgb,var(--see-chart-1) 67%,transparent);color:var(--see-on-accent)">72</span></div><div class="heat-scale">低 <i style="background:color-mix(in srgb,var(--see-chart-1) 10%,transparent)"></i><i style="background:color-mix(in srgb,var(--see-chart-1) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--see-chart-1) 50%,transparent)"></i><i style="background:color-mix(in srgb,var(--see-chart-1) 70%,transparent)"></i><i style="background:color-mix(in srgb,var(--see-chart-1) 90%,transparent)"></i> 高</div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>漏斗图 Funnel</h3><span class="sub2">转化率</span></div>
+ <div class="funnel">
+  <div class="funnel-row"><span>访问</span><span class="funnel-bar" style="width:100%;background:var(--see-chart-1)">12,800</span><span class="conv">100%</span></div><div class="funnel-row"><span>注册</span><span class="funnel-bar" style="width:72%;background:var(--see-chart-2)">9,216</span><span class="conv">72%</span></div><div class="funnel-row"><span>试用</span><span class="funnel-bar" style="width:48%;background:var(--see-chart-3)">6,144</span><span class="conv">67%</span></div><div class="funnel-row"><span>付费</span><span class="funnel-bar" style="width:26%;background:var(--see-violet)">3,328</span><span class="conv">54%</span></div>
+ </div></div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>瀑布图 Waterfall</h3><span class="sub2">增减构成</span></div><svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">30</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">60</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">90</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">120</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><rect class="bar chart-fill-1" x="62" y="131" width="40" height="59" rx="3"><title>期初 +40</title></rect><text class="val" x="82" y="126" text-anchor="middle">+40</text><text x="82" y="208" text-anchor="middle">期初</text><line class="chart-stroke-6" x1="143" y1="131" x2="143" y2="131" stroke-dasharray="4 4"/><rect class="bar chart-fill-4" x="143" y="84" width="40" height="47" rx="3"><title>新增 +32</title></rect><text class="val" x="163" y="79" text-anchor="middle">+32</text><text x="163" y="208" text-anchor="middle">新增</text><line class="chart-stroke-6" x1="224" y1="84" x2="224" y2="84" stroke-dasharray="4 4"/><rect class="bar chart-fill-5" x="224" y="84" width="40" height="3" rx="3"><title>流失 -14</title></rect><text class="val" x="244" y="79" text-anchor="middle">-14</text><text x="244" y="208" text-anchor="middle">流失</text><line class="chart-stroke-6" x1="304" y1="84" x2="305" y2="84" stroke-dasharray="4 4"/><rect class="bar chart-fill-4" x="305" y="73" width="40" height="32" rx="3"><title>扩容 +22</title></rect><text class="val" x="325" y="68" text-anchor="middle">+22</text><text x="325" y="208" text-anchor="middle">扩容</text><rect class="bar chart-fill-1" x="386" y="73" width="40" height="117" rx="3"><title>期末 +80</title></rect><text class="val" x="406" y="68" text-anchor="middle">+80</text><text x="406" y="208" text-anchor="middle">期末</text></svg>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>K 线 Candlestick</h3><span class="sub2">开高低收</span></div><svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">30</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">60</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">90</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">120</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><line class="chart-stroke-4" x1="67" y1="105" x2="67" y2="134" stroke-width="2"/><rect class="chart-fill-4" x="56" y="114" width="22" height="15" rx="2"><title>开 42 高 58 低 38 收 52</title></rect><text x="67" y="208" text-anchor="middle">1日</text><line class="chart-stroke-4" x1="118" y1="93" x2="118" y2="120" stroke-width="2"/><rect class="chart-fill-4" x="107" y="102" width="22" height="12" rx="2"><title>开 52 高 66 低 48 收 60</title></rect><text x="118" y="208" text-anchor="middle">2日</text><line class="chart-stroke-5" x1="168" y1="96" x2="168" y2="125" stroke-width="2"/><rect class="chart-fill-5" x="157" y="102" width="22" height="18" rx="2"><title>开 60 高 64 低 44 收 48</title></rect><text x="168" y="208" text-anchor="middle">3日</text><line class="chart-stroke-4" x1="219" y1="84" x2="219" y2="123" stroke-width="2"/><rect class="chart-fill-4" x="208" y="90" width="22" height="29" rx="2"><title>开 48 高 72 低 46 收 68</title></rect><text x="219" y="208" text-anchor="middle">4日</text><line class="chart-stroke-4" x1="269" y1="67" x2="269" y2="99" stroke-width="2"/><rect class="chart-fill-4" x="258" y="76" width="22" height="15" rx="2"><title>开 68 高 84 低 62 收 78</title></rect><text x="269" y="208" text-anchor="middle">5日</text><line class="chart-stroke-5" x1="320" y1="58" x2="320" y2="87" stroke-width="2"/><rect class="chart-fill-5" x="309" y="76" width="22" height="6" rx="2"><title>开 78 高 90 低 70 收 74</title></rect><text x="320" y="208" text-anchor="middle">6日</text><line class="chart-stroke-4" x1="370" y1="49" x2="370" y2="84" stroke-width="2"/><rect class="chart-fill-4" x="359" y="55" width="22" height="26" rx="2"><title>开 74 高 96 低 72 收 92</title></rect><text x="370" y="208" text-anchor="middle">7日</text><line class="chart-stroke-4" x1="421" y1="37" x2="421" y2="64" stroke-width="2"/><rect class="chart-fill-4" x="410" y="46" width="22" height="9" rx="2"><title>开 92 高 104 低 86 收 98</title></rect><text x="421" y="208" text-anchor="middle">8日</text></svg>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>箱线图 Box Plot</h3><span class="sub2">四分位 / 中位</span></div><svg class="chart-svg" viewBox="0 0 460 220" role="img"><line class="grid" x1="42" y1="190" x2="446" y2="190"/><text x="36" y="194" text-anchor="end">0</text><line class="grid" x1="42" y1="146" x2="446" y2="146"/><text x="36" y="150" text-anchor="end">25</text><line class="grid" x1="42" y1="102" x2="446" y2="102"/><text x="36" y="106" text-anchor="end">50</text><line class="grid" x1="42" y1="58" x2="446" y2="58"/><text x="36" y="62" text-anchor="end">75</text><line class="grid" x1="42" y1="14" x2="446" y2="14"/><text x="36" y="18" text-anchor="end">100</text><line class="axis" x1="42" y1="190" x2="446" y2="190"/><line class="chart-stroke-6" x1="92" y1="35" x2="92" y2="158" stroke-width="2"/><rect class="chart-fill-1 chart-stroke-1" x="68" y="67" width="48" height="63" rx="3" opacity=".22"><title>A组 中位 52</title></rect><line class="chart-stroke-1" x1="68" y1="98" x2="116" y2="98" stroke-width="2.5"/><line class="chart-stroke-6" x1="80" y1="35" x2="104" y2="35" stroke-width="2"/><line class="chart-stroke-6" x1="80" y1="158" x2="104" y2="158" stroke-width="2"/><text x="92" y="208" text-anchor="middle">A组</text><line class="chart-stroke-6" x1="194" y1="28" x2="194" y2="144" stroke-width="2"/><rect class="chart-fill-1 chart-stroke-1" x="170" y="60" width="48" height="56" rx="3" opacity=".22"><title>B组 中位 58</title></rect><line class="chart-stroke-1" x1="170" y1="88" x2="218" y2="88" stroke-width="2.5"/><line class="chart-stroke-6" x1="182" y1="28" x2="206" y2="28" stroke-width="2"/><line class="chart-stroke-6" x1="182" y1="144" x2="206" y2="144" stroke-width="2"/><text x="194" y="208" text-anchor="middle">B组</text><line class="chart-stroke-6" x1="294" y1="49" x2="294" y2="169" stroke-width="2"/><rect class="chart-fill-1 chart-stroke-1" x="270" y="84" width="48" height="56" rx="3" opacity=".22"><title>C组 中位 44</title></rect><line class="chart-stroke-1" x1="270" y1="113" x2="318" y2="113" stroke-width="2.5"/><line class="chart-stroke-6" x1="282" y1="49" x2="306" y2="49" stroke-width="2"/><line class="chart-stroke-6" x1="282" y1="169" x2="306" y2="169" stroke-width="2"/><text x="294" y="208" text-anchor="middle">C组</text><line class="chart-stroke-6" x1="396" y1="21" x2="396" y2="134" stroke-width="2"/><rect class="chart-fill-1 chart-stroke-1" x="372" y="46" width="48" height="56" rx="3" opacity=".22"><title>D组 中位 66</title></rect><line class="chart-stroke-1" x1="372" y1="74" x2="420" y2="74" stroke-width="2.5"/><line class="chart-stroke-6" x1="384" y1="21" x2="408" y2="21" stroke-width="2"/><line class="chart-stroke-6" x1="384" y1="134" x2="408" y2="134" stroke-width="2"/><text x="396" y="208" text-anchor="middle">D组</text></svg>
+</div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>矩形树图 Treemap</h3><span class="sub2">面积=占比</span></div>
+ <div class="treemap">
+  <div style="background:var(--see-chart-1);grid-row:span 2">线上<small>42% · 5,376</small></div>
+  <div style="background:var(--see-chart-2)">线下<small>27%</small></div>
+  <div style="background:var(--see-chart-3)">合作<small>18%</small></div>
+  <div style="background:var(--see-violet)">活动<small>8%</small></div>
+  <div style="background:var(--see-chart-6)">其他<small>5%</small></div>
+ </div></div></div>
+
+<div class="lib-item"><div class="chart-card">
+ <div class="chart-head"><h3>图表空状态 Empty</h3></div>
+ <div class="chart-state"><div class="ic">◇</div>暂无数据<br><span style="font-size:12px">换个时间范围试试</span></div>
+</div></div>
+
+<div class="lib-item"><div class="chart-card" aria-busy="true">
+ <div class="chart-head"><h3>图表加载 / 错误状态</h3></div>
+ <div class="lib-col">
+  <div class="skel" style="height:120px"></div>
+  <div class="alert err2"><span><b>图表加载失败</b>　请重试。</span>
+  <button type="button" class="btn outline" data-size="small" data-state-action="正在重新加载图表…">重试</button></div>
+  <p class="tbl-note" data-state-msg aria-live="polite"></p>
+ </div></div></div>
+</template>
+
+
+
+<template id="tpl-general">
+<div class="lib-item"><p class="lib-lab">排版 Typography（标题 / 正文 / 标记 / 删除线）</p>
+ <div class="adv-card typo"><h1>一级标题</h1><h2>二级标题</h2><p>正文段落，<mark>标记文字</mark>、<s>删除线</s>、<u>下划线</u>、<code>code</code>。</p><p class="small">辅助小字 · 12px · 次要颜色</p></div></div>
+<div class="lib-item"><p class="lib-lab">图标 Icon（SEE SVG 系统 · 16/20/24 三档）</p>
+ <div class="adv-card"><div class="lib-row" style="color:var(--see-muted)">
+  <span data-see-icon="home" data-icon-size="20"></span><span data-see-icon="search" data-icon-size="20"></span>
+  <span data-see-icon="edit" data-icon-size="20"></span><span data-see-icon="trash" data-icon-size="20"></span>
+  <span data-see-icon="settings" data-icon-size="20"></span><span data-see-icon="star" data-icon-size="20"></span>
+ </div><p class="tbl-note" style="margin:10px 0">完整目录、尺寸、描边和间距规则已独立成区。</p>
+ <a class="btn outline" data-size="medium" href="#icons">查看图标系统</a></div></div>
+<div class="lib-item"><p class="lib-lab">悬浮按钮 FloatButton / SpeedDial（点开子操作）</p>
+ <div class="float-demo"><div class="float-actions" data-float-actions><button type="button" aria-label="新增">＋</button><button type="button" aria-label="编辑">✎</button><button type="button" aria-label="分享">↗</button></div><button type="button" class="float-btn" data-float aria-label="展开悬浮操作" aria-expanded="false">＋</button></div></div>
+<div class="lib-item wide"><p class="lib-lab">评论 Comment / 动态项 ActivityItem（Arco · Fluent）</p>
+ <div class="adv-card"><div class="comment"><span class="avatar">乐</span><div class="body"><div class="who">乐乐姐姐<span class="when">2 小时前</span></div><p>这一版输入框的拖动回位很好用，百分比局部改字也不丢 % 了。</p>
+ <div class="acts"><button type="button" data-like>♥ 赞 12</button><button type="button">回复</button><button type="button">分享</button></div></div></div>
+ <div class="comment reply"><span class="avatar sm grey">回</span><div class="body"><div class="who">回复者<span class="when">1 小时前</span></div><p>同感，目录搜索也方便。</p></div></div></div></div>
+<div class="lib-item wide"><p class="lib-lab">页头 PageHeader（Element：返回 / 标题 / 操作）</p>
+ <div class="page-head"><div class="crumb" style="margin-bottom:8px"><a href="#directory">组件</a><span class="sep">/</span><span class="cur">表格</span></div>
+ <div class="row"><button type="button" class="btn text" data-size="medium">← 返回</button><h3>表格全状态</h3><span class="badge blue">已发布</span>
+ <button type="button" class="btn outline" data-size="medium">导出</button><button type="button" class="btn solid" data-size="medium">新建</button></div>
+ <p>页头把面包屑、标题、状态和主操作放在一起，详情页常用。</p></div></div>
+<div class="lib-item"><p class="lib-lab">复合按钮 CompoundButton / 行内加载 InlineLoading（Fluent · Carbon）</p>
+ <div class="lib-col"><button type="button" class="btn solid compound" data-size="large">立即发布<small>发布后所有人可见</small></button>
+ <span class="inline-loading"><span class="spin" style="width:16px;height:16px;border-width:2px"></span>正在保存…</span></div></div>
+<div class="lib-item wide"><p class="lib-lab">设计令牌 Tokens（颜色 / 字阶 / 间距圆角 — 全库共用）</p>
+ <div class="adv-card"><div class="tokens">
+  <div><div class="sw2" style="background:var(--see-chart-1)"></div><b>主色 Blue</b>#1257f5</div>
+  <div><div class="sw2" style="background:var(--see-ink)"></div><b>文字 Ink</b>#1f2937</div>
+  <div><div class="sw2" style="background:var(--see-muted)"></div><b>次文字</b>#5b6b82</div>
+  <div><div class="sw2" style="background:var(--see-bg)"></div><b>灰底</b>#f3f4f6</div>
+  <div><div class="sw2" style="background:var(--see-chart-4)"></div><b>成功</b>#16a34a</div>
+  <div><div class="sw2" style="background:var(--see-chart-3)"></div><b>警告</b>#d97706</div>
+  <div><div class="sw2" style="background:var(--see-chart-5)"></div><b>错误</b>#dc2626</div>
+  <div><div class="sw2" style="background:var(--see-surface)"></div><b>圆角</b>4 / 6 / 8</div>
+ </div>
+ <div class="type-scale" style="margin-top:12px">
+  <div><span>标题 20 / 700</span><b style="font-size:20px">页面标题</b></div>
+  <div><span>小标题 15 / 600</span><b style="font-size:15px">分区标题</b></div>
+  <div><span>正文 13–15</span><span style="width:auto;color:var(--see-ink);font-size:13px">正文文字，三档输入框字号 13 / 14 / 15</span></div>
+  <div><span>辅助 12</span><span style="width:auto;font-size:12px">辅助说明、标签、表头</span></div>
+ </div></div></div>
+</template>
+<template id="tpl-layout">
+<div class="lib-item"><p class="lib-lab">布局 Layout（页头 / 侧栏 / 内容 / 页脚）</p>
+ <div class="layout-demo"><div class="hd2">Header 页头</div><div>Sider</div><div>Content 内容区</div><div class="ft2">Footer 页脚</div></div></div>
+<div class="lib-item"><p class="lib-lab">弹性 / 栅格 / 间距 Flex · Grid · Space</p>
+ <div class="adv-card"><div class="flex-demo"><i></i><i></i><i></i><span style="font-size:12px;color:var(--see-muted)">Flex 横向间距 8</span></div>
+ <div class="grid-demo" style="margin-top:12px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p class="tbl-note">Grid 12 栅格 · Space 统一间距 · 响应式断点窄屏单列</p></div></div>
+<div class="lib-item"><p class="lib-lab">分割面板 Splitter（拖中间条改宽）</p>
+ <div class="splitter" data-splitter><div class="pane" data-pane style="flex:0 0 42%">左面板</div><div class="bar" data-split-bar role="separator" aria-label="拖动调整面板宽度" tabindex="0"></div><div class="pane" style="flex:1">右面板</div></div></div>
+<div class="lib-item"><p class="lib-lab">瀑布流 Masonry（不等高卡片）</p>
+ <div class="masonry"><div style="height:64px">卡片 A</div><div style="height:104px">卡片 B<br>内容多一点</div><div style="height:48px">卡片 C</div><div style="height:84px">卡片 D</div><div style="height:56px">卡片 E</div><div style="height:92px">卡片 F</div></div></div>
+<div class="lib-item"><p class="lib-lab">卡片 Card</p>
+ <div class="card"><h3>卡片标题</h3><p>卡片正文说明文字，操作在右下。</p>
+ <div class="card-foot"><button type="button" class="btn outline" data-size="small">取消</button>
+ <button type="button" class="btn primary" data-size="small">确定</button></div></div></div>
+</template>
+<template id="tpl-navigation">
+<div class="lib-item"><p class="lib-lab">顶部导航 / 锚点 / 回到顶部</p>
+ <div class="lib-col">
+  <nav class="top-nav" data-top-nav aria-label="顶部导航"><span class="logo">SEE</span><button type="button" class="on">首页</button><button type="button">组件</button><button type="button">文档</button><span class="sp"></span><span class="avatar sm">乐</span></nav>
+  <div style="display:flex;gap:22px;align-items:flex-start">
+   <nav class="anchor-nav" aria-label="锚点"><a href="#advanced" class="on">表单</a><a href="#advanced">日历</a><a href="#advanced">导航</a></nav>
+   <button type="button" class="backtop" data-backtop aria-label="回到顶部">↑</button>
+  </div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">面包屑 Breadcrumb / 分割线 Divider</p>
+ <div class="lib-col">
+  <nav class="crumb" aria-label="面包屑"><a href="#library">首页</a><span class="sep">/</span><a href="#library">组件</a><span class="sep">/</span><span class="cur">表格</span></nav>
+  <hr class="divider"><hr class="divider dashed">
+  <div class="divider-text">带文字分割线</div>
+  <div style="font-size:13px">左 <span class="divider-v"></span> 右（竖分割线）</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">下拉菜单 Dropdown（触发器 + 菜单）</p>
+ <div class="dd-wrap"><button type="button" class="btn outline" data-size="medium" data-dropdown aria-haspopup="menu" aria-expanded="false">更多操作 ▾</button>
+ <div class="menu dd-menu" role="menu"><button type="button">编辑</button><button type="button">复制</button><div class="menu-sep"></div><button type="button" class="danger">删除</button></div></div></div>
+<div class="lib-item"><p class="lib-lab">菜单 Menu</p>
+ <div class="menu" role="menu">
+  <div class="menu-lab">分组</div>
+  <button type="button" class="on" role="menuitem">已选中</button>
+  <button type="button" role="menuitem">普通项</button>
+  <button type="button" disabled role="menuitem">禁用项</button>
+  <div class="menu-sep"></div>
+  <button type="button" class="danger" role="menuitem">删除</button>
+ </div></div>
+<div class="lib-item wide"><p class="lib-lab">分页 Pagination</p>
+ <div class="pager" data-size="large"><button type="button" disabled>‹</button><button type="button" class="on">1</button><button type="button">2</button><button type="button">3</button><button type="button">›</button></div></div>
+<div class="lib-item wide"><p class="lib-lab">步骤条 Steps</p>
+ <div class="steps">
+  <span class="step done"><span class="n">✓</span>已完成<span class="line"></span></span>
+  <span class="step cur"><span class="n">2</span>进行中<span class="line"></span></span>
+  <span class="step"><span class="n">3</span>待处理</span>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">标签页 Tabs</p>
+ <div class="tabs" role="tablist"><button type="button" class="on" role="tab" aria-selected="true">概览</button>
+ <button type="button" role="tab" aria-selected="false" tabindex="-1">详情</button><button type="button" role="tab" aria-selected="false" tabindex="-1" disabled>禁用</button></div>
+ <div class="tab-pane">当前标签页内容。</div></div>
+<div class="lib-item"><p class="lib-lab">侧边导航 Sidebar</p>
+ <nav class="side-nav" data-side-nav aria-label="侧边导航">
+  <button type="button" class="on">⌂ 概览</button><button type="button">▦ 组件<span class="badge blue cnt">12</span></button>
+  <button type="button">▤ 表格</button><button type="button">◔ 图表</button><button type="button">⚙ 设置</button>
+ </nav></div>
+<div class="lib-item"><p class="lib-lab">固钉 Affix（滚动时吸顶）</p>
+ <div class="affix-demo"><div class="pin">📌 吸顶工具条（滚动此框试试）</div><p>内容一<br>内容二<br>内容三<br>内容四<br>内容五<br>内容六</p></div></div>
+<div class="lib-item"><p class="lib-lab">应用栏 / 底部导航 AppBar · BottomNavigation</p>
+ <div class="appbar"><span>☰</span><b style="flex:1">应用标题</b><span>⌕</span><span>⋮</span></div>
+ <div class="bottom-nav" data-bottom-nav><button type="button" class="on"><b>⌂</b>首页</button><button type="button"><b>▦</b>组件</button><button type="button"><b>★</b>收藏</button><button type="button"><b>☺</b>我的</button></div></div>
+<div class="lib-item wide"><p class="lib-lab">菜单栏 Menubar / 命令栏 CommandBar（Radix · Fluent · Carbon）</p>
+ <div class="menubar" data-menubar><button type="button" class="on">文件</button><button type="button">编辑</button><button type="button">视图</button><button type="button">插入</button><button type="button">帮助</button></div>
+ <div class="cmdbar"><button type="button" class="btn solid" data-size="small">＋ 新建</button><button type="button" class="btn outline" data-size="small">上传</button><button type="button" class="btn outline" data-size="small">分享</button><span style="flex:1"></span><button type="button" class="btn text" data-size="small">筛选 ▾</button><button type="button" class="btn text" data-size="small">⋯ 更多</button></div></div>
+</template>
+<template id="tpl-inputs">
+<div class="lib-item wide"><p class="lib-lab">表单 Form（标签 / 必填 / 帮助 / 校验四态）</p>
+ <div class="adv-card">
+  <div class="form-row"><label for="form-name"><span class="req" aria-hidden="true">*</span>名称</label><div><input id="form-name" class="adv-input err" value="" placeholder="请输入名称" aria-invalid="true" aria-describedby="form-name-msg" required><div class="form-msg err" id="form-name-msg">名称不能为空</div></div></div>
+  <div class="form-row"><label for="form-email">邮箱</label><div><input id="form-email" class="adv-input ok" type="email" value="a@example.com" aria-describedby="form-email-msg"><div class="form-msg ok" id="form-email-msg">✓ 格式正确</div></div></div>
+  <div class="form-row"><label for="form-note">备注</label><div><input id="form-note" class="adv-input warn" value="接近上限" aria-describedby="form-note-msg"><div class="form-msg warn" id="form-note-msg">内容较长，请确认</div></div></div>
+  <div class="form-row"><label for="form-disabled">禁用</label><div><input id="form-disabled" class="adv-input" value="不可编辑" disabled><div class="form-help">帮助文字：说明填写规则。</div></div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" data-size="medium">取消</button><button type="button" class="btn primary" data-size="medium" data-adv-toast="已提交（演示）">提交</button></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">自动完成 / 提及 Autocomplete · Mention</p>
+ <div class="lib-col"><input class="adv-input" data-ac placeholder="输入关键词，如：表" aria-label="自动完成">
+ <div class="suggest" data-ac-list>
+  <button type="button" class="on">表格 Table<span class="meta">组件</span></button>
+  <button type="button">表单 Form<span class="meta">组件</span></button>
+  <button type="button">@乐乐姐姐<span class="meta">提及</span></button>
+ </div></div></div>
+<div class="lib-item"><p class="lib-lab">标签输入 Tags Input（回车添加）</p>
+ <div class="tag-input" data-tag-input><span class="tag">设计<button type="button" aria-label="移除">×</button></span><span class="tag">前端<button type="button" aria-label="移除">×</button></span><input placeholder="输入后回车" aria-label="添加标签"></div>
+ <div class="form-help">点 × 移除；输入框内回车新增。</div></div>
+<div class="lib-item"><p class="lib-lab">验证码 OTP（自动跳格）</p>
+ <div class="otp" data-otp><input maxlength="1" inputmode="numeric" aria-label="第1位"><input maxlength="1" inputmode="numeric" aria-label="第2位"><input maxlength="1" inputmode="numeric" aria-label="第3位"><input maxlength="1" inputmode="numeric" aria-label="第4位"><input maxlength="1" inputmode="numeric" aria-label="第5位"><input maxlength="1" inputmode="numeric" aria-label="第6位"></div>
+ <div class="form-help">输入后自动跳下一格，退格回上一格。</div></div>
+<div class="lib-item"><p class="lib-lab">密码强度 / 多行字数</p>
+ <div class="lib-col"><div><input class="adv-input" type="password" value="abc12345" data-pwd aria-label="密码"><div class="pwd-meter" data-pwd-meter><i></i><i></i><i></i></div><div class="form-help" data-pwd-text>强度：中</div></div>
+ <div><textarea class="adv-input" maxlength="100" data-count placeholder="多行输入…"></textarea><div class="char-count" data-count-text>0 / 100</div></div></div></div>
+<div class="lib-item"><p class="lib-lab">时间选择 / 双滑杆 / 刻度</p>
+ <div class="lib-col">
+  <div class="addon"><span class="pre">时间</span><input class="adv-input" type="time" value="09:30" aria-label="时间"></div>
+  <div><div class="range2" data-range2><div class="track"></div><div class="fill" style="left:20%;width:50%"></div><span class="knob" style="left:20%" data-range-knob tabindex="0" role="slider" aria-label="范围下限" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"></span><span class="knob" style="left:70%" data-range-knob tabindex="0" role="slider" aria-label="范围上限" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70"></span></div>
+  <div class="marks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+  <div class="form-help">双滑杆范围：20 – 70（带刻度）</div></div>
+  <div><div class="lib-lab" style="margin-bottom:6px">颜色选择 Color</div>
+  <div class="swatches" data-swatches>
+   <button type="button" class="on" style="background:var(--see-chart-1)" aria-label="蓝" aria-pressed="true"></button><button type="button" style="background:var(--see-chart-2)" aria-label="青" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-4)" aria-label="绿" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-3)" aria-label="橙" aria-pressed="false"></button><button type="button" style="background:var(--see-chart-5)" aria-label="红" aria-pressed="false"></button><button type="button" style="background:var(--see-ink)" aria-label="黑" aria-pressed="false"></button>
+  </div></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀）</p>
+ <div class="lib-col">
+  <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
+  <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
+  <div class="addon"><input class="adv-input" placeholder="域名" aria-label="域名"><span class="post">.com</span></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">动态输入 DynamicInput（Naive：增删行）</p>
+ <div class="adv-card" data-dynamic><div class="dyn-row"><input class="adv-input" value="第一项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
+ <div class="dyn-row"><input class="adv-input" value="第二项" aria-label="动态输入项"><button type="button" class="btn outline" data-size="medium" data-dyn-del>删除</button></div>
+ <button type="button" class="btn dashed outline" data-size="medium" data-dyn-add style="width:100%">＋ 添加一项</button></div></div>
+<div class="lib-item"><p class="lib-lab">可清除 / 搜索按钮 Clearable · Search</p>
+ <div class="lib-col">
+  <div class="field" data-size="large" data-clearable><input value="可一键清除的内容" aria-label="可清除输入框"><button type="button" class="icon-btn clear-btn" aria-label="清除内容"><span data-see-icon="close" aria-hidden="true"></span></button></div>
+  <div class="field" data-size="large"><input placeholder="输入关键词" aria-label="带按钮搜索" data-search-action-input><button type="button" class="field-action" data-search-action>搜索</button></div>
+  <div class="form-help">有内容才显示清除 ×；搜索按钮与框同高、贴右缘。</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">数字范围 / 金额格式化 Range · Amount</p>
+ <div class="lib-col">
+  <div class="range-input" data-size="large"><div class="field" data-size="large"><input inputmode="decimal" value="10" aria-label="最小值"></div><span class="range-sep" aria-hidden="true">–</span><div class="field" data-size="large"><input inputmode="decimal" value="100" aria-label="最大值"></div></div>
+  <div class="field" data-size="large"><span class="affix">¥</span><input inputmode="decimal" value="12,800.50" aria-label="金额（千分位）" data-amount></div>
+  <div class="form-help">金额失焦自动千分位、保留两位小数；范围两框同档同样式。</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">日期时间 / 月份 DateTime · Month</p>
+ <div class="lib-col">
+  <div class="field" data-size="large"><input type="datetime-local" value="2026-12-20T09:30" aria-label="日期时间"></div>
+  <div class="field" data-size="large"><input type="month" value="2026-12" aria-label="月份"></div>
+  <div class="form-help">与日期/时间同框型；周/季度选择器暂缺，见审计清单。</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">掩码 / 前置下拉组合 Mask · PrefixSelect</p>
+ <div class="lib-col">
+  <div class="field" data-size="large"><input inputmode="tel" value="138 0000 0000" aria-label="手机号（掩码）" data-mask-phone></div>
+  <div class="addon" data-size="large"><select class="addon-select" aria-label="区号"><option>+86</option><option>+852</option><option>+886</option></select><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
+  <div class="form-help">手机号自动 3-4-4 分组；区号是真下拉，与输入框整组一层框。</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">自适应多行 AutoResize Textarea</p>
+ <div class="lib-col"><div class="field textarea" data-size="large"><textarea data-autoresize aria-label="自适应多行文本">输入多行内容，框高随内容长高，不用手动拖。</textarea></div>
+ <div class="form-help">随内容自动长高，上限后内部滚动。</div></div></div>
+</template>
+<template id="tpl-entry">
+<div class="lib-item wide"><p class="lib-lab">级联选择 Cascader（点选逐级展开）</p>
+ <div class="cascader" data-cascader>
+  <ul><li><button type="button" class="on" data-cas="0">华东<span>›</span></button></li><li><button type="button" data-cas="0">华北<span>›</span></button></li><li><button type="button" data-cas="0">华南<span>›</span></button></li></ul>
+  <ul><li><button type="button" class="on" data-cas="1">上海<span>›</span></button></li><li><button type="button" data-cas="1">江苏<span>›</span></button></li><li><button type="button" data-cas="1">浙江<span>›</span></button></li></ul>
+  <ul><li><button type="button" data-cas="2">浦东新区</button></li><li><button type="button" class="on" data-cas="2">徐汇区</button></li><li><button type="button" data-cas="2">静安区</button></li></ul>
+ </div><div class="form-help" data-cas-path>已选：华东 / 上海 / 徐汇区</div></div>
+<div class="lib-item"><p class="lib-lab">树选择 TreeSelect（下拉里选树节点）</p>
+ <div class="adv-card"><button type="button" class="adv-input" data-treeselect aria-expanded="false" style="text-align:left;cursor:pointer">请选择部门 ▾</button>
+ <div class="tree" data-tree-panel hidden style="margin-top:8px"><ul><li><button type="button" class="tn on" data-tree-pick aria-pressed="true">总部</button><ul><li><button type="button" class="tn" data-tree-pick aria-pressed="false">设计部</button></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">开发部</button></li></ul></li><li><button type="button" class="tn" data-tree-pick aria-pressed="false">分公司</button></li></ul></div></div></div>
+<div class="lib-item wide"><p class="lib-lab">穿梭框 Transfer（勾选后移动）</p>
+ <div class="transfer" data-transfer>
+  <div class="box"><h4>待选</h4><div data-from>
+   <label><input type="checkbox" class="tbl-check">选项一</label><label><input type="checkbox" class="tbl-check">选项二</label><label><input type="checkbox" class="tbl-check">选项三</label></div></div>
+  <div class="mid"><button type="button" class="btn outline" data-size="small" data-move="right" aria-label="右移">›</button><button type="button" class="btn outline" data-size="small" data-move="left" aria-label="左移">‹</button></div>
+  <div class="box"><h4>已选</h4><div data-to><label><input type="checkbox" class="tbl-check">选项四</label></div></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">日历 Calendar / 日期范围</p>
+ <div class="calendar" data-calendar>
+  <div class="cal-head"><button type="button" class="icon-act" aria-label="上月" data-cal-prev>‹</button><span data-cal-head>2026 年 12 月</span><button type="button" class="icon-act" aria-label="下月" data-cal-next>›</button></div>
+  <div class="cal-grid"><span class="dow">一</span><span class="dow">二</span><span class="dow">三</span><span class="dow">四</span><span class="dow">五</span><span class="dow">六</span><span class="dow">日</span></div>
+  <div class="cal-grid" data-cal-days></div>
+  <div class="form-help" data-cal-text>已选范围：12 月 10 日 – 16 日</div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">评分 Rate / 上传 Upload</p>
+ <div class="lib-col">
+  <div class="rate" role="radiogroup" aria-label="评分">
+   <button type="button" class="on" role="radio" aria-checked="false" aria-label="1 星">★</button><button type="button" class="on" role="radio" aria-checked="false" aria-label="2 星">★</button>
+   <button type="button" class="on" role="radio" aria-checked="true" aria-label="3 星">★</button><button type="button" role="radio" aria-checked="false" aria-label="4 星">★</button>
+   <button type="button" role="radio" aria-checked="false" aria-label="5 星">★</button>
+  </div>
+  <div class="upload" role="button" tabindex="0">点击或拖拽文件到这里上传</div>
+ </div></div>
+<div class="lib-item wide"><p class="lib-lab">文件列表 Upload List（进度 / 失败重试 / 移除）</p>
+ <div class="file-list" data-file-list>
+  <div class="file-item"><span>▤</span><span class="grow">报告.pdf<div class="progress sm" style="margin-top:5px"><i style="width:72%"></i></div></span><span class="meta">72%</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
+  <div class="file-item"><span>▦</span><span class="grow">数据.xlsx<div class="meta">上传完成 · 2.4 MB</div></span><span class="badge green">完成</span><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
+  <div class="file-item err2"><span>▧</span><span class="grow">图片.png<div class="meta" style="color:var(--see-chart-5)">上传失败</div></span><button type="button" class="btn text" data-size="small" data-adv-toast="重试中（演示）">重试</button><button type="button" class="icon-act" data-file-remove aria-label="移除">×</button></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">人员卡 Persona / 人员选择 PeoplePicker（Fluent）</p>
+ <div class="adv-card"><div class="persona"><span class="avatar">乐</span><span><b>乐乐姐姐</b><span>在线 · 创作者</span></span><span class="badge green" style="margin-left:auto"><span class="dot"></span>在线</span></div>
+ <div class="people-pick" data-people><button type="button" class="on">乐乐姐姐 ✓</button><button type="button">设计师</button><button type="button">开发</button><button type="button">运营</button></div></div></div>
+<div class="lib-item"><p class="lib-lab">开关按钮组 ToggleGroup / 内容切换 ContentSwitcher（Radix · Carbon）</p>
+ <div class="toggle-group" data-toggle-group><button type="button" class="on" aria-pressed="true">列表</button><button type="button" aria-pressed="false">卡片</button><button type="button" aria-pressed="false">图表</button></div>
+ <p class="tbl-note">和分段选择的区别：可多选开关、图标按钮组也归这类</p></div>
+</template>
+<template id="tpl-display">
+<div class="lib-item wide"><p class="lib-lab">表格 Table（密度随顶部全局尺寸）</p>
+ <div class="tbl-wrap"><table class="tbl" data-size="large"><thead><tr><th>名称</th><th>状态</th><th class="num">数值</th></tr></thead>
+  <tbody><tr><td>示例一</td><td><span class="badge green"><span class="dot"></span>正常</span></td><td class="num">1,280</td></tr>
+  <tr><td>示例二</td><td><span class="badge amber"><span class="dot"></span>待处理</span></td><td class="num">640</td></tr></tbody></table></div></div>
+<div class="lib-item"><p class="lib-lab">列表 List</p>
+ <ul class="list"><li><span class="avatar sm">乐</span><span class="grow">列表项一<div class="meta">辅助说明</div></span><span class="badge blue">新</span></li>
+ <li><span class="avatar sm grey">二</span><span class="grow">列表项二</span><span class="meta">12:30</span></li></ul></div>
+<div class="lib-item"><p class="lib-lab">头像 Avatar</p>
+ <div class="lib-row"><span class="avatar sm">小</span><span class="avatar">中</span><span class="avatar lg">大</span>
+ <span class="avatar sq">方</span>
+ <span class="avatar-stack"><span class="avatar">一</span><span class="avatar grey">二</span><span class="avatar">+3</span></span></div></div>
+<div class="lib-item"><p class="lib-lab">徽标 Badge / 标签 Tag</p>
+ <div class="lib-col">
+  <div class="lib-row"><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span></div>
+  <div class="lib-row"><span class="tag">标签一<button type="button" aria-label="移除标签一">×</button></span><span class="tag">标签二<button type="button" aria-label="移除标签二">×</button></span></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">轮播 Carousel</p>
+ <div class="carousel" data-carousel>
+  <button type="button" class="arrow" style="left:10px" data-car="-1" aria-label="上一张">‹</button>
+  <div class="slide"><h3 data-car-title>第一张</h3><p data-car-text>轮播说明文字</p></div>
+  <button type="button" class="arrow" style="right:10px" data-car="1" aria-label="下一张">›</button>
+  <div class="dots" data-car-dots></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">图片画廊 / 预览 Gallery</p>
+ <div class="gallery" data-gallery>
+  <button type="button" class="on" style="background:var(--see-chart-1)" aria-pressed="true">图一</button><button type="button" style="background:var(--see-chart-2)" aria-pressed="false">图二</button>
+  <button type="button" style="background:var(--see-chart-3)" aria-pressed="false">图三</button><button type="button" style="background:var(--see-muted)" aria-pressed="false">图四</button>
+ </div><div class="form-help" data-gallery-text>预览：图一（点选切换）</div></div>
+<div class="lib-item"><p class="lib-lab">折叠面板 Accordion</p>
+ <div class="acc">
+  <details open><summary>第一项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
+  <details><summary>第二项<span>⌄</span></summary><div class="acc-body">展开内容。</div></details>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">描述列表 Descriptions</p>
+ <dl class="desc"><dt>名称</dt><dd>示例</dd><dt>状态</dt><dd>正常</dd><dt>更新</dt><dd>2026-12-19</dd></dl></div>
+<div class="lib-item"><p class="lib-lab">图片 Image（预览放大 / 加载失败）</p>
+ <div class="img-demo" data-image role="button" tabindex="0" aria-label="图片预览，点按放大">图片预览（点按放大）</div>
+ <p class="tbl-note">加载失败态：灰底 + 破图图标 + 重试按钮</p></div>
+<div class="lib-item"><p class="lib-lab">文字提示 Tooltip / 气泡卡片 Popover</p>
+ <div class="lib-row">
+  <span class="tip"><button type="button" class="btn outline" data-size="medium">悬停提示</button><span class="tip-box" role="tooltip">这是提示文字</span></span>
+  <span class="pop-wrap"><button type="button" class="btn secondary" data-size="medium" data-pop aria-haspopup="true" aria-expanded="false">气泡卡片</button>
+  <span class="pop" role="dialog"><h4>气泡标题</h4><p>气泡正文，点击外面关闭。</p></span></span>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">二维码 QRCode（状态 / 刷新）</p>
+ <div class="lib-row"><div class="qr" role="img" aria-label="二维码演示"></div><div><p style="font-size:13px;color:var(--see-muted);margin:0 0 8px">扫码打开页面</p><button type="button" class="btn outline" data-size="small" data-toast="二维码已刷新">刷新</button></div></div></div>
+<div class="lib-item"><p class="lib-lab">统计数值 Statistic</p>
+ <div class="stat"><div class="lab">总访问量</div><div class="val">12,480</div><div class="delta">↑ 较昨日 +8.2%</div></div></div>
+<div class="lib-item"><p class="lib-lab">时间轴 Timeline</p>
+ <ul class="timeline">
+  <li class="done">已提交<div class="t">09:00</div></li>
+  <li class="done">审核中<div class="t">10:30</div></li>
+  <li>完成</li>
+ </ul></div>
+<div class="lib-item"><p class="lib-lab">新手引导 Tour（分步高亮说明）</p>
+ <div class="tour-box">被引导的目标区域<div class="tour-pop"><b data-tour-title>第 1 步：先看这里</b><div data-tour-text style="opacity:.85;margin-top:3px">这是功能入口。</div>
+ <div class="row"><button type="button" class="btn text" data-size="small" data-tour-skip style="color:var(--see-surface)">跳过</button><button type="button" class="btn solid" data-size="small" data-tour-next>下一步</button></div></div></div></div>
+<div class="lib-item"><p class="lib-lab">树形 Tree</p>
+ <div class="tree"><ul>
+  <li><span class="tn on">根节点</span><ul>
+   <li><span class="tn">子节点一</span></li>
+   <li><span class="tn">子节点二</span><ul><li><span class="tn">孙节点</span></li></ul></li>
+  </ul></li>
+ </ul></div></div>
+<div class="lib-item wide"><p class="lib-lab">看板 Kanban</p>
+ <div class="kanban">
+  <div class="col"><h4>待处理 · 2</h4><div class="kcard">整理组件清单</div><div class="kcard">补日历状态</div></div>
+  <div class="col"><h4>进行中 · 1</h4><div class="kcard">组件库精进<span class="badge blue" style="margin-left:6px">高优先</span></div></div>
+  <div class="col"><h4>已完成 · 1</h4><div class="kcard">表格全状态 ✓</div></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">虚拟列表 Virtual List（长列表滚动）</p>
+ <div class="vlist" data-vlist tabindex="0" aria-label="长列表"></div>
+ <div class="form-help">共 1000 项，只渲染可见区（演示滚动）。</div></div>
+<div class="lib-item"><p class="lib-lab">数字动画 NumberAnimation / 渐变字 GradientText（Naive）</p>
+ <div class="adv-card"><div class="grad-text">组件库</div><div class="num-anim" data-num-anim>0</div>
+ <button type="button" class="btn outline" data-size="small" data-num-play>播放数字动画</button></div></div>
+<div class="lib-item"><p class="lib-lab">跑马灯 Marquee（Naive：横向滚动通知）</p>
+ <div class="marquee"><div>📢 新版组件库已补齐：目录搜索、表格全状态、图表全类型，鼠标移入暂停滚动。</div></div></div>
+<div class="lib-item"><p class="lib-lab">纵横比 AspectRatio（Radix：16/9 固定比例）</p>
+ <div class="ratio">16 : 9</div></div>
+<div class="lib-item"><p class="lib-lab">结构列表 StructuredList / 瓦片 Tile（Carbon）</p>
+ <div class="struct-list"><div><span>名称</span><b>输入框套件</b><span class="badge green">完成</span></div>
+ <div><span>尺寸</span><b>26 / 32 / 40</b><span>三档</span></div><div><span>样式</span><b>灰底 / 描边</b><span>两套</span></div></div>
+ <div class="tile-grid" style="margin-top:10px" data-tiles><div class="tile on" role="button" tabindex="0" aria-pressed="true"><b>方案 A</b><span>灰底样式</span></div><div class="tile" role="button" tabindex="0" aria-pressed="false"><b>方案 B</b><span>描边样式</span></div></div></div>
+<div class="lib-item"><p class="lib-lab">文本省略 Ellipsis / 高亮 Highlight（Naive · Radix）</p>
+ <div class="adv-card ellipsis-box"><span data-ellipsis>这是一段很长的说明文字，默认只显示两行左右，点展开可以看全文，里面有<mark style="background:var(--see-warning-surface)">高亮关键词</mark>，也有普通文字继续往后写，写到足够长才会触发省略，方便列表和卡片里控制高度。</span>
+ <button type="button" class="more" data-ellipsis-btn>展开</button></div></div>
+</template>
+<template id="tpl-feedback">
+<div class="lib-item wide"><p class="lib-lab">警告提示 Alert</p>
+ <div class="lib-col">
+  <div class="alert info"><span><b>提示</b>　这是一条信息提示。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+  <div class="alert ok"><span><b>成功</b>　操作已完成。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+  <div class="alert warn"><span><b>警告</b>　请检查输入。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+  <div class="alert err2"><span><b>错误</b>　操作失败。</span><button type="button" class="x" aria-label="关闭">×</button></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">弹框 / 抽屉 / 轻提示</p>
+ <div class="lib-row">
+  <button type="button" class="btn primary" data-size="medium" data-open-modal>打开弹框</button>
+  <button type="button" class="btn outline" data-size="medium" data-open-drawer>打开抽屉</button>
+  <button type="button" class="btn secondary" data-size="medium" data-toast="保存成功">轻提示</button>
+  <button type="button" class="btn secondary" data-size="medium" data-toast-err="操作失败">错误提示</button>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">全局提示 Message / Snackbar（成功 / 警告 / 错误）</p>
+ <div class="lib-row"><button type="button" class="btn solid" data-size="medium" data-toast="保存成功">成功</button>
+ <button type="button" class="btn outline" data-size="medium" data-adv-toast="请先填写名称">警告</button>
+ <button type="button" class="btn outline" data-size="medium" data-toast-err="保存失败，请重试">错误</button></div></div>
+<div class="lib-item"><p class="lib-lab">通知 Notification（右上角式）</p>
+ <div class="lib-col">
+  <div class="notice"><b>新消息</b><span>你有一条待处理事项。</span></div>
+  <div class="notice ok"><b>保存成功</b><span>修改已生效。</span></div>
+  <div class="notice warn"><b>注意</b><span>配额即将用完。</span></div>
+  <div class="notice err2"><b>失败</b><span>网络异常，请重试。</span></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">气泡确认 Popconfirm / 确认框</p>
+ <div class="lib-col">
+  <div class="popconfirm"><b>确定删除吗？</b><div style="color:var(--see-muted);margin-top:4px">删除后不可恢复。</div>
+   <div class="row"><button type="button" class="btn secondary" data-size="small">取消</button><button type="button" class="btn danger" data-size="small" data-adv-toast="已删除（演示）">删除</button></div></div>
+  <div class="lib-row"><button type="button" class="btn outline" data-size="medium" data-open-modal>确认弹框</button>
+  <button type="button" class="btn outline" data-size="medium" data-adv-toast="操作完成（演示）">成功反馈</button></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">进度条 Progress</p>
+ <div class="lib-col">
+  <div class="progress sm"><i style="width:72%"></i></div>
+  <div class="progress"><i style="width:45%"></i></div>
+  <div class="progress lg ok"><i style="width:100%"></i></div>
+  <div class="progress err2"><i style="width:30%"></i></div>
+  <div class="ring" role="img" aria-label="进度 72%"><span>72%</span></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">结果页 Result</p>
+ <div class="result"><div class="ric">✓</div><h3>提交成功</h3><p>结果说明文字。</p>
+ <button type="button" class="btn primary" data-size="medium">返回</button></div></div>
+<div class="lib-item"><p class="lib-lab">骨架屏 Skeleton / 空状态 Empty</p>
+ <div class="lib-col">
+  <div class="lib-row"><div class="skel" style="width:40px;height:40px;border-radius:50%"></div>
+  <div style="flex:1"><div class="skel" style="height:14px;width:60%;margin-bottom:8px"></div><div class="skel" style="height:14px;width:90%"></div></div></div>
+  <div class="empty"><div class="ic">◇</div>暂无数据<div style="margin-top:10px"><button type="button" class="btn outline" data-size="small">刷新</button></div></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">加载中 Spin（小 / 中 / 大 + 遮罩）</p>
+ <div class="lib-row" style="gap:22px"><span class="spin" style="width:16px;height:16px;border-width:2px"></span><span class="spin"></span><span class="spin" style="width:38px;height:38px;border-width:4px"></span><span style="font-size:13px;color:var(--see-muted)">加载中…</span></div></div>
+<div class="lib-item"><p class="lib-lab">加载遮罩 / 水印 / 倒计时</p>
+ <div class="lib-col">
+  <div class="spin-wrap adv-card"><div style="font-size:13px;color:var(--see-muted)">内容区域</div><div class="spin-overlay"><span class="spin"></span>加载中…</div></div>
+  <div class="watermark">带水印的正文区域，重要文档防外泄。</div>
+  <div class="countdown" aria-label="倒计时"><div><b>02</b><span>天</span></div><div><b>08</b><span>时</span></div><div><b>36</b><span>分</span></div><div><b>12</b><span>秒</span></div></div>
+ </div></div>
+<div class="lib-item wide"><p class="lib-lab">异常页 Exception（403 / 404 / 500）</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+  <div class="adv-card exc"><div class="code">403</div><h3>无权限</h3><p>你没有访问权限。</p><button type="button" class="btn primary" data-size="medium">返回首页</button></div>
+  <div class="adv-card exc"><div class="code">404</div><h3>页面不存在</h3><p>链接可能已失效。</p><button type="button" class="btn primary" data-size="medium">返回首页</button></div>
+  <div class="adv-card exc"><div class="code">500</div><h3>服务器错误</h3><p>请稍后再试。</p><button type="button" class="btn primary" data-size="medium">刷新</button></div>
+ </div></div>
+</template>
+<template id="tpl-other">
+<div class="lib-item wide"><p class="lib-lab">命令面板 Command Palette（输入过滤 · <kbd>⌘</kbd><kbd>K</kbd>）</p>
+ <div class="cmdk" data-cmdk>
+  <input placeholder="搜索命令…" aria-label="搜索命令" data-cmdk-input>
+  <div data-cmdk-list>
+   <button type="button" class="item on">新建表格<span class="meta">⌘N</span></button>
+   <button type="button" class="item">导出数据<span class="meta">⌘E</span></button>
+   <button type="button" class="item">打开设置<span class="meta">⌘,</span></button>
+   <button type="button" class="item">切换主题<span class="meta">⌘T</span></button>
+  </div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">代码块 Code / 链接 / 快捷键</p>
+ <div class="lib-col">
+  <div class="code-block"><button type="button" class="btn secondary copy" data-size="small" data-copy-code>复制</button>const size = 32; // medium
+field.height = size;</div>
+  <div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap"><a class="link" href="#advanced">普通链接</a><a class="link danger" href="#advanced">危险链接</a><a class="link disabled" aria-disabled="true" tabindex="-1">禁用链接</a><span><kbd>Ctrl</kbd>+<kbd>S</kbd> 保存</span></div>
+ </div></div>
+<div class="lib-item"><p class="lib-lab">主题配置 ConfigProvider（主色切换演示）</p>
+ <div class="adv-card"><div class="lib-row"><button type="button" class="theme-dot" data-theme="var(--see-chart-1)" style="background:var(--see-chart-1)" aria-label="蓝色主题"></button>
+ <button type="button" class="theme-dot" data-theme="var(--see-chart-2)" style="background:var(--see-chart-2)" aria-label="青色主题"></button>
+ <button type="button" class="theme-dot" data-theme="var(--see-violet)" style="background:var(--see-violet)" aria-label="紫色主题"></button>
+ <button type="button" class="btn solid" data-size="medium" data-theme-demo>主按钮跟随主题</button></div>
+ <p class="tbl-note">全库共用一套令牌：主色 / 圆角 4·6·8 / 三档 26·32·40</p></div></div>
+<div class="lib-item"><p class="lib-lab">边框光效 BorderBeam / 应用外壳 App</p>
+ <div class="beam">重点卡片：边框一道光，突出但不吵。App 外壳负责全局提示、弹框、主题的统一入口。</div></div>
+<div class="lib-item"><p class="lib-lab">日志 Log（Naive：控制台）</p>
+ <div class="log-box"><div><span class="ok">[ok]</span> 组件库加载完成</div><div>[info] 目录 7 大类已生成</div><div><span class="warn">[warn]</span> 预览面板拒绝指针锁定</div><div><span class="err">[error]</span> 示例错误行</div><div>[info] 等待操作…</div></div></div>
+<div class="lib-item"><p class="lib-lab">无限滚动 InfiniteScroll / 滚动区 ScrollArea（Naive · Radix）</p>
+ <div class="inf-scroll" data-infinite tabindex="0" aria-label="无限滚动列表"></div>
+ <p class="tbl-note">滚到底自动加载更多（演示）</p></div>
+<div class="lib-item"><p class="lib-lab">右键菜单 ContextMenu（Radix / shadcn）</p>
+ <div class="ctx-area" data-context>在此区域点右键
+  <div class="menu ctx-menu" data-ctx-menu role="menu"><button type="button">打开</button><button type="button">重命名</button><div class="menu-sep"></div><button type="button" class="danger">删除</button></div></div></div>
+<div class="lib-item"><p class="lib-lab">悬停卡 HoverCard（Radix · Fluent）</p>
+ <div class="adv-card">把鼠标移到 <span class="hover-card"><a class="link" href="#missing" tabindex="0">@乐乐姐姐</a>
+ <span class="hc"><span class="persona"><span class="avatar">乐</span><span><b>乐乐姐姐</b><span>YouTube 创作者 · 读经典</span></span></span>
+ <span style="display:block;margin-top:8px;font-size:12px;color:var(--see-muted)">悬停显示人物卡，不用点开页面。</span></span></span> 上试试。</div></div>
+</template>
+
+<div class="overlay" id="lib-modal" role="dialog" aria-modal="true" aria-labelledby="lib-modal-title">
+ <div class="modal">
+  <div class="m-head"><h3 id="lib-modal-title">弹框标题</h3><button type="button" class="x-btn" data-close aria-label="关闭">×</button></div>
+  <div class="m-body">弹框正文。点击遮罩、关闭按钮或按 Esc 关闭。</div>
+  <div class="m-foot"><button type="button" class="btn secondary" data-size="medium" data-close>取消</button>
+  <button type="button" class="btn primary" data-size="medium" data-close>确定</button></div>
+ </div>
+</div>
+<div class="drawer-wrap" id="lib-drawer">
+ <div class="drawer-bg" data-close-drawer></div>
+ <aside class="drawer" role="dialog" aria-modal="true" aria-label="抽屉">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+   <h3>抽屉标题</h3><button type="button" class="x-btn" data-close-drawer aria-label="关闭">×</button></div>
+  <p>抽屉正文。点击遮罩、关闭按钮或按 Esc 关闭。</p>
+ </aside>
+</div>
+<div class="toasts" id="lib-toasts" aria-live="polite"></div>
+
+<div class="note" id="notes">
+  <b>几何（算出来的，不是估的）</b><br>
+  拖动区：small 图标16、上下左右距5、图标到文字8 → 区宽29；medium 图标20、距6 → 区宽34；large 图标24、距8 → 区宽40。<br>
+  上下箭头：每图标 8×12（用户 SVG），上下相接合并 16×12，距右5/上5/下5；可操作区上下各 21×13，右贴框缘；hover 灰底 16×10、圆角1、贴中线互不越界。<br>
+  下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 24×16 距右8。<br>
+  默认灰底；hover 只显示稍深的外框、底色不变；操作中外框变蓝；移入拖动区只图标变蓝；内层输入无边框（去嵌套）。不可用时底色不变，只文字和图标变灰，移入/点击都无反应。<br>
+  拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
+  百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；单位分割线高=图标尺寸（16/20/24）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
+  <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
+  <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
+<b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共152个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
+<b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
+<b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>
+<b>进阶补全</b>：设计令牌、表单校验四态、自动完成/提及、标签输入、验证码、密码强度、级联、穿梭框、日历日期范围、双滑杆刻度、颜色选择、侧边/顶部/锚点导航、轮播、画廊、通知、气泡确认、命令面板、文件列表、异常页403/404/500、代码块、加载遮罩、水印、倒计时、看板、虚拟列表、输入组；正文只摆一份，交互可点。<br>
+<b>分类与查找</b>：文档式布局，左侧按七大类（通用/布局/导航/数据录入/数据展示/反馈/其他进阶）列组件，右侧先是组件总览卡片，点击左侧或卡片直接跳到对应样板并高亮、左侧同步选中；顶部搜索支持中文/英文、Ctrl+K 聚焦、上下键+回车跳转，总览搜索可即时筛选卡片。对照 Ant Design/MUI 补齐排版、图标、悬浮按钮、布局/弹性/栅格/间距、分割面板、瀑布流、下拉菜单、固钉、树选择、二维码、新手引导、图片预览、全局提示、加载 Spin、应用栏/底部导航、主题配置、边框光效；再对照 Material/Arco/Element/Naive/Radix-shadcn/Fluent/Carbon 补独有项：评论、页头、动态输入、数字动画/渐变字、文本省略/高亮、无限滚动/滚动区、日志、跑马灯、纵横比、右键菜单、悬停卡、菜单栏/命令栏、开关按钮组/内容切换、人员卡/人员选择、复合按钮/行内加载、结构列表/瓦片；正文只摆一份，风格不变。<br>
+<b>组件库补全</b>：表格、弹框、抽屉、分割线、标签页、面包屑、分页、提示/气泡、轻提示/警告、徽标/标签、头像、卡片、列表、进度、骨架屏、空状态、步骤条、折叠面板、菜单、统计、描述列表、时间轴、评分、上传、树形、结果页；正文只摆一份，尺寸沿用三档与同一套颜色圆角。<br>
+<br><b>架构口径</b>：样式、尺寸与主题在顶部导航（样式不是环境、只改组件本身，页面框架固定一份不随样式变、仅演示框底随白阴影变灰；正文每种类型只摆一行，随顶部样式与尺寸统一呈现，不再按小/中/大重复分组），全局预览只切换状态；旧 library/advanced/missing 锚点保留兼容；全部输入类型集中在「输入框」一区（数值/滑杆/首页面型/状态/标签/常用类型/表单进阶输入），选择框在其后、其他录入组件再后，目录与正文同序；组件按七大类目录归属，跨库项是同风格实现不是别名块；.field 为数值/单位/拖动唯一标准，.adv-input 仅表单文本类（自动完成/密码/动态行等）且共用蓝框与禁用契约；目录/搜索/总览由同一组件清单生成。
+</div>
+</div>
+</main>
+<aside class="docs-toc" aria-label="本页目录"><p>本页目录</p><nav id="page-toc"></nav></aside>
+</div>
+</div>
+<script src="../src/see-ui.js"></script>
+<script src="../src/demo.js"></script>
+</body>
+</html>
