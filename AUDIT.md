@@ -1,3 +1,7 @@
+## v2.0.5 密码眼睛切换隐藏图标（2026-12-20）
+- 原演示只切 input type 与 aria，图标一直是 eye。现核心 init 绑定
+  .pw-toggle：show 时 innerHTML 换 eye-off、aria-label 隐藏密码；
+  hide 时换回 eye。禁用守卫齐全，destroy 随字段解绑。
 ## v2.0.4 长度/高度图标（2026-12-20）
 - length 左右双向箭头、height 上下双向箭头，与 angle 视角同为第一页
   语义图标组；线框描边随字重、实心同轮廓，搜索词含距离/左右/上下。

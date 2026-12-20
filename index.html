@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v2.0.4</title>
+<title>SEE 组件库 v2.0.5</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -2662,7 +2662,7 @@ field.height = size;</div>
 </div>
 <script>
 /* SEE UI 行为脚本：图标/字段/选择等。演示区初始化在宿主页面自动跳过（按元素存在守卫）。 */
-window.SEE_UI=window.SEE_UI||{version:'2.0.4'};
+window.SEE_UI=window.SEE_UI||{version:'2.0.5'};
 /* 生命周期：每个已绑字段登记全部监听与清理动作，SeeUI.destroy(root) 可整批解绑
    （宿主单页增删字段不残留 document/window 监听）；destroy 后可重新 init。
    不依赖 AbortController，旧浏览器同样可用。 */
@@ -3151,6 +3151,22 @@ function initField(field){
   if(!['plain','icon','unit','slider','firstpage'].includes(type) || !input){
     if(input && !['date','color','file'].includes(input.type))
       listen(ctx,input,'keydown', e=>{ if(e.key==='Enter'&&!field.classList.contains('disabled')&&!input.disabled){ e.preventDefault(); input.blur(); } });
+    /* 密码显隐（核心行为，宿主动态字段 init 后同样生效）：
+       隐藏态眼睛图标，点击显示后换隐藏图标（eye-off），再点换回 */
+    const pwBtn=field.querySelector('.pw-toggle');
+    if(pwBtn&&input){
+      pwBtn.setAttribute('aria-pressed',input.type==='text'?'true':'false');
+      pwBtn.setAttribute('aria-label',input.type==='text'?'隐藏密码':'显示密码');
+      pwBtn.innerHTML=iconSVG(input.type==='text'?'eye-off':'eye');
+      listen(ctx,pwBtn,'click',()=>{
+        if(field.classList.contains('disabled')||input.disabled||pwBtn.disabled) return;
+        const show=input.type==='password';
+        input.type=show?'text':'password';
+        pwBtn.innerHTML=iconSVG(show?'eye-off':'eye');
+        pwBtn.setAttribute('aria-pressed',show?'true':'false');
+        pwBtn.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+      });
+    }
     return;
   }
   const isPercent = type === 'plain' || type === 'icon' || type === 'slider';
@@ -3931,7 +3947,7 @@ document.addEventListener('click', e=>{
  const rows=[
   ['基础文本','<div class="field" data-size="SIZE"><input value="普通文本" aria-label="基础文本"></div>'],
   ['搜索','<div class="field" data-size="SIZE"><span class="drag" style="cursor:default">'+search+'</span><input placeholder="搜索…"></div>'],
-  ['密码','<div class="field" data-size="SIZE"><input type="password" value="123456"><button type="button" class="icon-btn pw-toggle" aria-label="显示密码">'+eye+'</button></div>'],
+  ['密码','<div class="field" data-size="SIZE"><input type="password" value="123456"><button type="button" class="icon-btn pw-toggle" aria-label="显示密码" aria-pressed="false">'+eye+'</button></div>'],
   ['前后缀','<div class="field" data-size="SIZE"><span class="affix">¥</span><input value="100"><span class="affix suffix">元</span></div>'],
   ['日期/时间','<div class="field" data-size="SIZE"><input type="date" value="2026-12-19"></div>'],
   ['颜色','<div class="field" data-size="SIZE"><input type="color" value="#1257f5"><input class="hex" value="#1257F5"></div>'],
@@ -3945,7 +3961,7 @@ document.addEventListener('click', e=>{
   '<div class="rowlab">多行文本</div><div><div class="field textarea"><textarea>多行文本…</textarea></div></div>';
  g.insertAdjacentHTML('beforeend',extra);
 
- document.querySelectorAll('.pw-toggle').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>{const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show?'true':'false');b.setAttribute('aria-label',show?'隐藏密码':'显示密码');};});
+ /* 密码显隐由核心 SeeUI.init 绑定（图标 eye/eye-off 同步切换），演示不再重复绑 */
  document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(b.previousElementSibling.value);ok=true;}catch(e){}b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制',1200);});
  document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});
  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});}));

@@ -119,7 +119,7 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.0.4'")&&read('package.json').includes('"version": "2.0.4"')&&read('README.md').includes('v2.0.4'));
+t('version synced pkg/js/readme',js.includes("version:'2.0.5'")&&read('package.json').includes('"version": "2.0.5"')&&read('README.md').includes('v2.0.5'));
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -551,7 +551,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
   t('no duplicate labeled medium / unused .sub in core',
     (css.match(/\.labeled\[data-size="medium"\]\{/g)||[]).length===1&&!css.includes('.sub{'));
   t('password/color/aria state sync in demo',
-    demoJs.includes("b.setAttribute('aria-pressed',show?'true':'false')")&&
+    js.includes("pwBtn.setAttribute('aria-pressed',show?'true':'false')")&&
     demoJs.includes('/^#[0-9a-fA-F]{6}$/')&&demoJs.includes("pp.setAttribute('aria-pressed'"));
 }
 
@@ -661,6 +661,14 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
   t('length+height icons in registry, outline+filled same contour, count 154',
     js.includes("['length','长度','界面与工具'")&&js.includes("['height','高度','界面与工具'")&&
     body.includes('共154个图标7类'));
+}
+
+// v2.0.5 密码眼睛切换隐藏图标（核心绑定，演示不重复绑）
+{
+  const demoJs=read('src/demo.js');
+  t('password toggle swaps eye/eye-off icon in core, demo has no duplicate binding',
+    js.includes("iconSVG(show?'eye-off':'eye')")&&js.includes("querySelector('.pw-toggle')")&&
+    !demoJs.includes("querySelectorAll('.pw-toggle')"));
 }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

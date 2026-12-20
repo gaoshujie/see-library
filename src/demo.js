@@ -251,7 +251,7 @@ document.addEventListener('click', e=>{
  const rows=[
   ['基础文本','<div class="field" data-size="SIZE"><input value="普通文本" aria-label="基础文本"></div>'],
   ['搜索','<div class="field" data-size="SIZE"><span class="drag" style="cursor:default">'+search+'</span><input placeholder="搜索…"></div>'],
-  ['密码','<div class="field" data-size="SIZE"><input type="password" value="123456"><button type="button" class="icon-btn pw-toggle" aria-label="显示密码">'+eye+'</button></div>'],
+  ['密码','<div class="field" data-size="SIZE"><input type="password" value="123456"><button type="button" class="icon-btn pw-toggle" aria-label="显示密码" aria-pressed="false">'+eye+'</button></div>'],
   ['前后缀','<div class="field" data-size="SIZE"><span class="affix">¥</span><input value="100"><span class="affix suffix">元</span></div>'],
   ['日期/时间','<div class="field" data-size="SIZE"><input type="date" value="2026-12-19"></div>'],
   ['颜色','<div class="field" data-size="SIZE"><input type="color" value="#1257f5"><input class="hex" value="#1257F5"></div>'],
@@ -265,7 +265,7 @@ document.addEventListener('click', e=>{
   '<div class="rowlab">多行文本</div><div><div class="field textarea"><textarea>多行文本…</textarea></div></div>';
  g.insertAdjacentHTML('beforeend',extra);
 
- document.querySelectorAll('.pw-toggle').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>{const i=b.previousElementSibling;const show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show?'true':'false');b.setAttribute('aria-label',show?'隐藏密码':'显示密码');};});
+ /* 密码显隐由核心 SeeUI.init 绑定（图标 eye/eye-off 同步切换），演示不再重复绑 */
  document.querySelectorAll('.copy-btn').forEach(b=>b.onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(b.previousElementSibling.value);ok=true;}catch(e){}b.textContent=ok?'已复制':'复制失败';setTimeout(()=>b.textContent='复制',1200);});
  document.querySelectorAll('.switch').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on')?'true':'false');});
  document.querySelectorAll('.seg').forEach(seg=>seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;seg.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});}));
