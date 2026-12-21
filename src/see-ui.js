@@ -1046,28 +1046,62 @@ function setupIconDrag(field,input,drag,ctx,showValue){
    （缺省 1），守 min/max，小数位随步长，派发 input/change 让宿主联动照常。
    前置图标 .pre[data-drag] 走核心等差拖动（同 .field）；宿主旧把手 .sd-drag 仍由宿主承接。 */
 function setupAddon(field,ctx){
-  const input=field.querySelector('.adv-input[type=number]');
+  const input=field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]');
   if(!input||input.readOnly||input.disabled) return;
+  /* 单单位贴数字（data-attached-unit="′"：24.2′，单位紧贴数字不靠右）
+     与比例合一（data-ratio：1.25:1，拖拽/步进只调前数；输入 1.2 完成
+     自动 1.2:1，改后数如 1.25:0.9 完成自动归一 X:1）。同百分比形式：
+     输入中途不打扰，完成（失焦/回车）才格式化。 */
+  const attached=input.dataset.attachedUnit||'', isRatio=input.hasAttribute('data-ratio');
+  const attrNum=n=>parseFloat(input.getAttribute(n));
+  const parseVal=v=>{ if(isRatio){ const m=String(v).split(':'); const a=parseFloat(m[0]),b=m.length>1?parseFloat(m[1]):1;
+      return (isFinite(a)&&isFinite(b)&&b!==0)?a/b:NaN; } return parseFloat(v); };
+  const trimNum=(v,dec)=>{ let t=v.toFixed(Math.max(dec,isRatio?4:dec));
+    if(t.includes('.'))t=t.replace(/0+$/,'').replace(/\.$/,''); return t; };
+  const formatVal=(v,dec)=> isRatio?trimNum(v,dec)+':1' : attached?trimNum(v,dec)+attached
+    : (dec?v.toFixed(dec):String(Math.round(v)));
+  const normalize=()=>{ if(!attached&&!isRatio) return;
+    const v=parseVal(input.value); if(!isFinite(v)) return;
+    const step=attrNum('step')>0?attrNum('step'):1;
+    const dec=(String(step).split('.')[1]||'').length;
+    const nv=formatVal(v,dec);
+    if(nv!==input.value){ input.value=nv;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true})); } };
+  if(attached||isRatio){
+    listen(ctx,input,'blur',normalize);
+    listen(ctx,input,'keydown',e=>{
+      if(input.disabled||input.readOnly) return;
+      if(e.key==='Enter'){ e.preventDefault(); normalize(); input.blur(); }
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault();
+        const step=attrNum('step')>0?attrNum('step'):1;
+        let v=stepSnap(parseVal(input.value)||0,e.key==='ArrowUp'?1:-1,step);
+        const min=attrNum('min'),max=attrNum('max');
+        if(isFinite(min))v=Math.max(min,v); if(isFinite(max))v=Math.min(max,v);
+        input.value=formatVal(v,(String(step).split('.')[1]||'').length);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true})); } });
+  }
   /* 前置图标拖动：.pre[data-drag] 与 .field 同套等差拖动（1px=一个 step，
      data-drag-step 可覆盖），钳 min/max、小数位随 step、派发 input/change */
   const dragHandle=field.querySelector('.pre[data-drag]');
   if(dragHandle&&!dragHandle.dataset.seeDrag){
     dragHandle.dataset.seeDrag='1';
     const dragStepOf=()=>parseFloat(dragHandle.dataset.dragStep)>0?parseFloat(dragHandle.dataset.dragStep)
-      :(parseFloat(input.step)>0?parseFloat(input.step):1); /* 单位切换会改 step，拖动时现读 */
+      :(attrNum('step')>0?attrNum('step'):1); /* 单位切换会改 step，拖动时现读 */
     setupIconDrag(field,input,dragHandle,ctx,v=>{
       const base=parseFloat(input.dataset.seeDragBase)||0;
       const dragStep=dragStepOf();
       let nv=base+(v-base)*dragStep; /* v=起步值+像素差，等差换算 1px=dragStep */
-      const min=parseFloat(input.min),max=parseFloat(input.max);
+      const min=attrNum('min'),max=attrNum('max');
       if(isFinite(min))nv=Math.max(min,nv);
       if(isFinite(max))nv=Math.min(max,nv);
       const dec=(String(dragStep).split('.')[1]||'').length;
-      input.value=dec?nv.toFixed(dec):String(Math.round(nv));
+      input.value=formatVal(nv,dec);
       input.dispatchEvent(new Event('input',{bubbles:true}));
       input.dispatchEvent(new Event('change',{bubbles:true}));
     });
-    dragHandle.addEventListener('pointerdown',()=>{input.dataset.seeDragBase=input.value;},true);
+    dragHandle.addEventListener('pointerdown',()=>{ if(attached||isRatio){const v=parseVal(input.value); if(isFinite(v))input.value=formatVal(v,3);} input.dataset.seeDragBase=String(parseVal(input.value)||0); },true);
   }
   /* 单位盒：.addon 内 button.unit-box[data-unit-groups] 可切换单位。
      选项 {value,label,face,factor,step,decimals}，factor=折合基准单位倍数；
@@ -1160,13 +1194,13 @@ function setupAddon(field,ctx){
   ctx.cleanups.push(()=>{ stepper.remove&&stepper.remove(); });
   const stepBy=(dir,e)=>{
     if(input.disabled||input.readOnly) return;
-    const step=parseFloat(input.step)>0?parseFloat(input.step):1;
-    let v=stepSnap(parseFloat(input.value)||0,dir,step);
-    const min=parseFloat(input.min),max=parseFloat(input.max);
+    const step=attrNum('step')>0?attrNum('step'):1;
+    let v=stepSnap(parseVal(input.value)||0,dir,step);
+    const min=attrNum('min'),max=attrNum('max');
     if(isFinite(min))v=Math.max(min,v);
     if(isFinite(max))v=Math.min(max,v);
     const dec=(String(step).split('.')[1]||'').length;
-    input.value=dec?v.toFixed(dec):String(Math.round(v));
+    input.value=formatVal(v,dec);
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.dispatchEvent(new Event('change',{bubbles:true}));
     if(e.detail>0) releaseFieldFocus(field);
@@ -1783,7 +1817,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.14.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());

@@ -854,7 +854,7 @@
   <div class="field color-field" data-size="large" data-color-picker data-value="#244594"><button type="button" class="color-trigger" aria-label="选择颜色"><span class="color-chip"><i></i></span></button><input class="color-hex" value="#244594" aria-label="颜色十六进制值"><span class="color-alpha-wrap"><input class="color-alpha" value="100" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span></span></div>
   <div class="form-help">SV 方块、色相/透明度条、吸管、HSB/RGB/HSL/HEX 与本页预设色。</div></div>
  </div></div>
-<div class="lib-item"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀）</p>
+<div class="lib-item" data-demo-unit="addon"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀 / 单位贴数字 / 比例）</p>
  <div class="lib-col">
   <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
   <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
@@ -862,6 +862,10 @@
   <div class="addon" data-size="small"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="2560" min="1" aria-label="宽度（移入显示步进）"></div>
   <div class="addon" data-size="small"><span class="pre"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1600" readonly aria-label="高度只读"></div>
   <div class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="500" min="50" step="10" aria-label="距离（单位可切换，默认毫米）"><button type="button" class="unit-box" data-unit="millimeters" aria-label="选择距离单位" data-unit-groups='[{"label":"公制","options":[{"value":"millimeters","label":"毫米 mm","face":"mm","factor":1,"step":10,"decimals":0},{"value":"centimeters","label":"厘米 cm","face":"cm","factor":10,"step":1,"decimals":1},{"value":"meters","label":"米 m","face":"m","factor":1000,"step":0.01,"decimals":3}]},{"label":"英制","options":[{"value":"inches","label":"英寸 in","face":"in","factor":25.4,"step":0.5,"decimals":2},{"value":"feet","label":"英尺 ft","face":"ft","factor":304.8,"step":0.1,"decimals":3}]}]'><span class="unit-label">mm</span></button></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="angle" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="24.2′" data-attached-unit="′" min="0.1" max="180" step="0.1" aria-label="视角（单位贴数字）"></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="16px" data-attached-unit="px" min="0" step="1" aria-label="字号（px，单位贴数字）"></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="percent" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（拖拽调前数，改后数自动归一）"></div>
+  <div class="form-help">单单位贴数字（24.2′ / 16px，同百分比形式，输入完成自动补单位）；比例合一 1.25:1（拖拽调前数，输 1.2 完成变 1.2:1，改成 1.25:0.9 完成自动归一）。</div>
   <div class="addon select-only"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">动态输入 DynamicInput（Naive：增删行）</p>
@@ -986,6 +990,8 @@
   <span class="tip" data-demo-unit="tooltip"><button type="button" class="btn outline" data-size="medium">悬停提示</button><span class="tip-box" role="tooltip">这是提示文字</span></span>
   <span class="pop-wrap" data-demo-unit="popover"><button type="button" class="btn secondary" data-size="medium" data-pop aria-haspopup="true" aria-expanded="false">气泡卡片</button>
   <span class="pop" role="dialog"><h4>气泡标题</h4><p>气泡正文，点击外面关闭。</p></span></span>
+  <span class="pop-wrap" data-demo-unit="popover"><button type="button" class="btn secondary" data-size="medium" data-pop aria-haspopup="true" aria-expanded="false">气泡向上</button>
+  <span class="pop up" role="dialog"><h4>向上气泡</h4><p>底部悬浮条等靠下场景用 .pop.up，默认向下。</p></span></span>
  </div></div>
 <div class="lib-item"><p class="lib-lab">二维码 QRCode（状态 / 刷新）</p>
  <div class="lib-row"><div class="qr" role="img" aria-label="二维码演示"></div><div><p style="font-size:13px;color:var(--see-muted);margin:0 0 8px">扫码打开页面</p><button type="button" class="btn outline" data-size="small" data-toast="二维码已刷新">刷新</button></div></div></div>

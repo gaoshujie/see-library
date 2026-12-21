@@ -227,3 +227,7 @@ Uber Base 底部全宽主操作条与 sheet 为主容器。几何：触控 ≥48
   clear/confirm，确认派发 `confirm`）、`.m-progress.wavy`、
   `.m-sheet.side`、`.m-dialog.fullscreen`、`.m-bottom-appbar`。
 
+
+## 单单位贴数字 / 比例合一（v4.15.0）
+- `.addon` 内 `<input class="adv-input" type="text" inputmode="decimal" data-attached-unit="′" value="24.2′" step="0.1">`：单位紧贴数字（同百分比），拖拽/步进/上下键调数值并保留单位，输入完成（失焦/回车）自动补单位；min/max/step 照常。
+- `<input ... data-ratio value="1.25:1" step="0.001">`：比例合一，拖拽/步进只调前数；输 `1.2` 完成自动 `1.2:1`，改后数如 `1.25:0.9` 完成自动归一 `1.3889:1`。
