@@ -100,6 +100,8 @@ function compatCss(){
   // 输入组错误/禁用整组框降级为内层输入红框（无 :has 时的近似）
   out=out.replace(/\.addon(?:\.white-shadow)?:has\(\.adv-input\.err\)/g,'.addon .adv-input.err');
   out=out.replace(/\.addon:has\(\.adv-input:disabled\)(?: \.pre,\.addon:has\(\.adv-input:disabled\) \.post)?/g,'.addon .adv-input:disabled');
+  // 前后缀下拉操作区悬停：compat 无 :has，降级为直接 hover（禁用下拉近似仍显灰底）
+  out=out.replace(/\.addon-select-wrap:not\(:has\(\.addon-select:disabled\)\)/g,'.addon-select-wrap');
   // 去 @scope 包裹并前缀化选择器（递归处理 @media/@supports，@keyframes 不动）
   const splitSel=sel=>{const out=[];let d=0,cur='';for(const ch of sel){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
   const prefixSel=sel=>splitSel(sel).map(s=>{s=s.trim();

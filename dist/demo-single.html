@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.12.3</title>
+<title>SEE 组件库 v4.14.2</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -127,18 +127,18 @@
 .field{
   --h:var(--see-size-small); --r:var(--see-radius-small); --icon:var(--see-icon-small); --m:5px; --drag-w:29px; --icon-gap:8px;
   --step-w:12px; --step-h:8px; --chev-w:10px; --chev-h:16px; --chev-dy:.5px;
-  --font:13px;
+  --op-inset:3px; --op-r:2px; --font:13px;
   position:relative;display:flex;align-items:center;
   height:var(--h);border-radius:var(--r);background:var(--see-bg);
   width:100%;
 }
 .field[data-size="medium"]{
   --h:var(--see-size-medium);--r:var(--see-radius-medium);--icon:var(--see-icon-medium);--m:6px;--drag-w:34px;
-  --step-w:14px;--step-h:10px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--font:14px;
+  --step-w:14px;--step-h:10px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--op-inset:4px;--op-r:3px;--font:14px;
 }
 .field[data-size="large"]{
   --h:var(--see-size-large);--r:var(--see-radius-large);--icon:var(--see-icon-large);--m:8px;--drag-w:40px;
-  --step-w:16px;--step-h:12px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--font:15px;
+  --step-w:16px;--step-h:12px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--op-inset:5px;--op-r:4px;--font:15px;
 }
 /* 默认灰底；hover 只显示稍深的外框，底色不变 */
 .field:hover{box-shadow:inset 0 0 0 1px var(--see-border-hover)}
@@ -245,31 +245,42 @@
 .field .stepper .down:hover .ic::before,.addon .stepper .down:hover .ic::before,
 .field .stepper .down:focus-visible .ic::before,.addon .stepper .down:focus-visible .ic::before{inset:0 -2px -2px -2px}
 
-/* ---------- 下拉箭头（窄图标区） ---------- */
+/* ---------- 右侧操作区统一移入效果（用户参考图定版） ----------
+   单位选择/下拉箭头/图标按钮/文字按钮/时间开关/前后缀下拉同理：
+   操作区是内嵌圆角盒，上/下/右距框等距 --op-inset（小3/中4/大5，
+   同单位盒几何），盒圆角小2/中3/大4；鼠标移入整块灰底
+   （--see-unit-hover）+ 文字/箭头变墨色，展开/键盘聚焦同态，
+   移出恢复；禁用/锁定无效果。灰底框上灰底更深一档、描边/白阴影
+   框上同灰，均可区分。步进区沿用其定版灰底块（图标四周扩2）。 */
 .field .chev{
-  flex:0 0 calc(var(--icon-gap) + var(--chev-w) + var(--m));
-  padding-left:var(--icon-gap);
-  height:var(--h);display:flex;align-items:center;justify-content:flex-start;
-  cursor:pointer;color:var(--see-muted);margin-left:auto;
+  flex:0 0 calc(var(--icon-gap) + var(--chev-w) + var(--m) - var(--op-inset));
+  padding:0 calc(var(--m) - var(--op-inset)) 0 var(--icon-gap);
+  height:calc(var(--h) - 2*var(--op-inset));display:flex;align-items:center;justify-content:flex-start;
+  cursor:pointer;color:var(--see-muted);margin:0 var(--op-inset) 0 auto;
+  border-radius:var(--op-r);transition:background .12s,color .12s;
 }
 .field .chev svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy));transition:transform .15s} /* 箭头光学中心略低于几何中心 */
-.field .chev:hover{color:var(--see-ink)}
+.field:not(.disabled) .chev:hover,.field.select-field.open .chev{background:var(--see-unit-hover);color:var(--see-ink)}
 
 /* ---------- 单位选择（仅段间距这类多单位字段） ---------- */
 .field .unit{
-  flex:0 0 auto;height:var(--h);display:flex;align-items:center;gap:2px;
-  padding:0 var(--m) 0 8px;margin-left:2px;position:relative;
-  cursor:pointer;color:var(--see-muted);
+  flex:0 0 auto;height:calc(var(--h) - 2*var(--op-inset));display:flex;align-items:center;gap:4px;
+  padding:0 8px 0 10px;margin:0 var(--op-inset) 0 2px;position:relative;
+  cursor:pointer;color:var(--see-muted);border-radius:var(--op-r);
   font-size:var(--font);background:transparent;border:0;
-  font-family:inherit;
+  font-family:inherit;white-space:nowrap;transition:background .12s,color .12s;
 }
-/* 分割线：宽1px，高=图标尺寸 small16/medium20/large24，垂直居中，不占满框高 */
+.field[data-size="large"] .unit{padding:0 10px 0 12px}
+/* 分割线：宽1px，高=后面单位文字字号×90%（汉字字面率≈EM的90%，用户定版），
+   field字号小13/中14/大15→线高11.7/12.6/13.5，垂直居中，不占满框高 */
 .field .unit::before{
   content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
-  width:1px;height:var(--icon);background:var(--see-line-strong);
+  width:1px;height:calc(var(--font)*.9);background:var(--see-line-strong);
 }
 .field .unit svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy))}
-.field .unit:hover{color:var(--see-ink)}
+.field .unit:not(:disabled):hover,.field .unit:focus-visible,.field .unit[aria-expanded="true"]{background:var(--see-unit-hover);color:var(--see-ink)}
+.field .unit:not(:disabled):hover::before,.field .unit:focus-visible::before,.field .unit[aria-expanded="true"]::before{opacity:0}
+.field.disabled .unit{background:transparent}
 .field .unit:focus-visible,.field .unit-box:focus-visible{outline:none} /* 整框蓝框已指示焦点，不叠默认外圈 */
 /* 单位弹框 */
 .unit-menu{
@@ -296,29 +307,28 @@
 
 /* ---------- 首页面型（第一页主数值框）：左语义图标 + 粗数字 + 右单位盒 ----------
    截图定版（large 40）：白框，左视角符号，数字粗体大号，
-   右边选项不是通高分割线，而是内嵌的灰色圆角小盒（选项一 + 窄箭头），
+   右边单位默认透明底+左侧分割线（选项一 + 窄箭头），移入/展开/聚焦才整块灰底圆角，
    盒高=框高-2×内距（small20/medium24/large30，large 与原页 30 内嵌块一致），
    盒圆角小2/中3/大4（不跟框圆角走），上/下/右距框均为 --unit-inset（小3/中4/大5）；数字字号 15/17/20、字重700。
-   灰底样式：框灰、单位盒白；描边样式：框白+浅边框、单位盒灰；白阴影：框纯白+阴影。样式只改组件，页面框架固定。 */
+   三样式单位盒默认均透明+分割线，移入灰底（灰底框上深一档）。样式只改组件，页面框架固定。 */
 .field.firstpage{--unit-inset:3px;--unit-box-r:2px;--num-font:15px}
 .field.firstpage[data-size="medium"]{--unit-inset:4px;--unit-box-r:3px;--num-font:17px}
 .field.firstpage[data-size="large"]{--unit-inset:5px;--unit-box-r:4px;--num-font:20px}
 .field.firstpage input{font-size:var(--num-font);font-weight:700;letter-spacing:.01em}
 .field.firstpage .unit-box{
   flex:0 0 auto;height:calc(var(--h) - 2*var(--unit-inset));display:flex;align-items:center;gap:4px;
-  margin:0 var(--unit-inset) 0 0;padding:0 8px 0 10px;
-  background:var(--see-surface);border:0;border-radius:var(--unit-box-r);
+  margin:0 var(--unit-inset) 0 0;padding:0 8px 0 10px;position:relative;
+  background:transparent;border:0;border-radius:var(--unit-box-r);transition:background .12s,color .12s;
   cursor:pointer;color:var(--see-muted);font-size:var(--font);font-family:inherit;
   white-space:nowrap;
 }
 .field.firstpage[data-size="large"] .unit-box{padding:0 10px 0 12px}
 .field.firstpage .unit-box svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy))}
-.field.firstpage .unit-box:hover{color:var(--see-ink)}
-.field.white.firstpage .unit-box{background:var(--see-surface-muted)}
-.field.white.firstpage .unit-box:hover{background:var(--see-unit-hover);color:var(--see-ink)}
-.field.firstpage.disabled .unit-box{background:var(--see-surface-subtle);color:var(--see-disabled-text);cursor:default}
-/* 单位盒前不要分割线（unit 通用规则的 ::before 在此去掉） */
-.field.firstpage .unit-box::before{content:none}
+.field.firstpage .unit-box:not(:disabled):hover,.field.firstpage .unit-box:focus-visible,.field.firstpage .unit-box[aria-expanded="true"]{background:var(--see-unit-hover);color:var(--see-ink)}
+.field.firstpage.disabled .unit-box{background:transparent;color:var(--see-disabled-text);cursor:default}
+/* 默认左侧分割线（同段间距单位：1px、高=单位文字字号×90%、垂直居中），移入灰底时让位消失 */
+.field.firstpage .unit-box::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:calc(var(--font)*.9);background:var(--see-line-strong);transition:opacity .12s}
+.field.firstpage .unit-box:not(:disabled):hover::before,.field.firstpage .unit-box:focus-visible::before,.field.firstpage .unit-box[aria-expanded="true"]::before{opacity:0}
 /* 步进箭头间距与上面已应用标准同步，不另定数值：
    图标右缘到单位盒左缘 = --m（small5 / medium6 / large8，
    同普通步进距右=左距、下拉箭头距右；单位盒距右另按三边等距=--unit-inset）；
@@ -360,11 +370,11 @@
 .labeled .help.err{color:var(--see-danger-mid);margin-top:0}
 
 /* ---------- 滑杆型：左图标+百分比，分割线，右滑杆 ---------- */
-/* 左区宽=拖动区+文字区固定；分割线宽1高=图标16/20/24居中；滑杆蓝填充白旋钮 */
+/* 左区宽=拖动区+文字区固定；分割线宽1、高=文字字号×90%居中（同单位盒）；滑杆蓝填充白旋钮 */
 .field.slider-type .slider-val{flex:0 0 52px}
 .field.slider-type[data-size="medium"] .slider-val{flex-basis:58px}
 .field.slider-type[data-size="large"] .slider-val{flex-basis:64px}
-.field .slider-divider{flex:0 0 1px;width:1px;height:var(--icon);background:var(--see-line-strong)}
+.field .slider-divider{flex:0 0 1px;width:1px;height:calc(var(--font)*.9);background:var(--see-line-strong)}
 .field .slider-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;padding:0 var(--m) 0 var(--icon-gap);height:var(--h)}
 /* 滑杆拖动气泡：旋钮上方小标签提示当前数字，拖动/键盘调节时显示，松手消失；
    单滑杆位置按旋钮中心算（轨道宽减旋钮宽），边缘钳制不溢出；双滑杆挂旋钮内 */
@@ -426,23 +436,21 @@
 /* ---------- 白阴影样式：纯白、无描边，靠阴影区分（与灰底/描边并列） ----------
    默认纯白+极轻阴影；鼠标移入阴影加深出现，底色不变、无描边；
    操作中（focus/拖动）蓝框1.5px+阴影；不可用纯白无阴影、灰字、无反应；
-   首页面型单位盒灰（同描边样式）；stepper hover灰底略浅 */
+   首页面型单位盒默认透明+分割线、移入灰底；stepper hover灰底略浅 */
 .field.white-shadow{background:var(--see-surface);box-shadow:0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent);transition:box-shadow .15s}
 .field.white-shadow:hover{box-shadow:0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
 .field.white-shadow:focus-within,.field.white-shadow:has(.drag.dragging){box-shadow:inset 0 0 0 1.5px var(--see-blue),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
 .field.white-shadow.disabled{background:var(--see-surface);box-shadow:none}
 .field.white-shadow.disabled:hover,.field.white-shadow.disabled:focus-within,.field.white-shadow.disabled:has(.drag.dragging){box-shadow:none}
 .field.white-shadow .stepper button:hover .ic::before{background:var(--see-surface-muted)}
-.field.white-shadow.firstpage .unit-box{background:var(--see-surface-muted)}
-.field.white-shadow.firstpage .unit-box:hover{background:var(--see-unit-hover)}
 .field.white-shadow input.slider::-webkit-slider-thumb{box-shadow:0 1px 4px color-mix(in srgb,var(--see-shadow) 25%,transparent),inset 0 0 0 1px var(--see-line-strong)}
 .field.white-shadow input.slider::-moz-range-thumb{box-shadow:0 1px 4px color-mix(in srgb,var(--see-shadow) 25%,transparent),inset 0 0 0 1px var(--see-line-strong)}
 
 /* ---------- 常用补充类型（同三档变量） ---------- */
 .field .affix{flex:0 0 auto;color:var(--see-muted);font-size:var(--font);padding:0 var(--icon-gap) 0 var(--m)}
 .field .affix.suffix{padding:0 var(--m) 0 var(--icon-gap);margin-left:auto}
-.field .icon-btn{flex:0 0 calc(var(--icon-gap) + var(--icon) + var(--m));height:var(--h);border:0;background:transparent;color:var(--see-muted);cursor:pointer;display:flex;align-items:center;justify-content:flex-start;padding:0 var(--m) 0 var(--icon-gap);margin-left:auto}
-.field .icon-btn:hover{color:var(--see-blue)}
+.field .icon-btn{flex:0 0 calc(var(--icon-gap) + var(--icon) + var(--m) - var(--op-inset));height:calc(var(--h) - 2*var(--op-inset));border:0;background:transparent;color:var(--see-muted);cursor:pointer;display:flex;align-items:center;justify-content:flex-start;padding:0 calc(var(--m) - var(--op-inset)) 0 var(--icon-gap);margin:0 var(--op-inset) 0 auto;border-radius:var(--op-r);transition:background .12s,color .12s}
+.field .icon-btn:not(:disabled):hover,.field .icon-btn:focus-visible{background:var(--see-unit-hover);color:var(--see-ink);outline:none}
 .field .icon-btn>[data-see-icon]{display:flex;align-items:center;line-height:0}
 .field .icon-btn svg{display:block;width:var(--icon)!important;height:var(--icon)!important;vertical-align:0}
 .field textarea{flex:1;border:0;outline:none;background:transparent;resize:vertical;font:inherit;font-size:var(--font);padding:6px 8px;min-height:64px}
@@ -459,7 +467,7 @@
 .field:has(>input[readonly]) .drag{cursor:default}
 .field:has(>input[readonly]) .drag:hover{color:var(--see-muted)}
 /* 可清除：× 只在有内容时出现（演示脚本切换 hidden），位置同右侧图标区 */
-.field .clear-btn{font-size:18px;line-height:1;justify-content:center;padding:0 var(--m) 0 var(--icon-gap)}
+.field .clear-btn{font-size:18px;line-height:1;justify-content:center}
 .field .clear-btn[hidden]{display:none}
 /* 搜索按钮：与框同高贴右缘的主色段，圆角随档位右两角 */
 .field .field-action{flex:0 0 auto;height:var(--h);border:0;cursor:pointer;margin-left:auto;
@@ -486,8 +494,13 @@
   font:inherit;font-size:var(--font,13px);padding:0 8px 0 var(--m,6px);cursor:pointer;outline:none}
 .addon .addon-select:focus{border:0;box-shadow:none;outline:none}
 .addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;cursor:pointer;
-  padding:0 calc(8px - var(--chev-w,12px)/5) 0 var(--m,6px);color:var(--see-muted)}
-.addon .addon-select-wrap:hover{color:var(--see-ink)}
+  align-self:center;height:calc(var(--h,32px) - 2*var(--unit-inset,4px));
+  margin-left:var(--unit-inset,4px);border-radius:var(--unit-box-r,3px);
+  padding:0 calc(8px - var(--chev-w,12px)/5) 0 calc(var(--m,6px) - var(--unit-inset,4px));color:var(--see-muted);
+  transition:background .12s,color .12s}
+.addon:not(.select-only) .addon-select-wrap:not(:has(.addon-select:disabled)):hover,
+.addon:not(.select-only) .addon-select-wrap:focus-within{background:var(--see-unit-hover);color:var(--see-ink)}
+.addon.select-only .addon-select-wrap{height:var(--h,32px);margin-left:0;border-radius:0}
 .addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);
   padding:0 calc(var(--chev-w,12px) + 8px) 0 0;
   margin-right:calc(-1*(var(--chev-w,12px) + 8px - var(--chev-w,12px)/5))}
@@ -747,8 +760,8 @@
 }
 
 /* 复制按钮是文字按钮不是图标按钮：宽度随文字，不换行 */
-.field .text-btn{flex:0 0 auto;height:var(--h);border:0;background:transparent;color:var(--see-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:auto;padding:0 var(--m) 0 var(--icon-gap);white-space:nowrap;font-size:13px}
-.field .text-btn:hover{color:var(--see-blue)}
+.field .text-btn{flex:0 0 auto;height:calc(var(--h) - 2*var(--op-inset));border:0;background:transparent;color:var(--see-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 var(--op-inset) 0 auto;padding:0 8px 0 10px;white-space:nowrap;font-size:13px;border-radius:var(--op-r);transition:background .12s,color .12s}
+.field .text-btn:not(:disabled):hover,.field .text-btn:focus-visible{background:var(--see-unit-hover);color:var(--see-ink);outline:none}
 
 /* ---------- 按钮：整套定版 ----------
    三档与输入框同高同圆角：small26/圆角4/字13/图标16，
@@ -908,14 +921,33 @@ a.btn{text-decoration:none}
 .pager button:disabled{color:var(--see-disabled-text);cursor:default}
 .pager.white button:disabled{background:var(--see-surface-subtle);border-color:var(--see-line)}
 .pager button:focus-visible{outline:2px solid var(--see-blue);outline-offset:1px}
+/* 表格体系（对照 Ant/MUI/Carbon/Fluent/Primer/Polaris/Arco/Element，见
+   docs/TABLE-SYSTEM.md）：尺寸三档 data-size=small 紧凑/medium 中等（默认）/
+   large 大。Ant 官方 cellPaddingBlock 8/12/16、Inline 8/8/16、字号恒 14；
+   MUI 密度行高 36/52/67；Carbon 行高 24/32/40/48/64。本库按自身三档
+   控件 26/32/40 协调：紧凑行高≈26（配小控件）、中等≈36、大≈48，
+   内边距/字号如下，宿主可覆盖 --tbl-pad-block/--tbl-pad-inline。 */
 .tbl-wrap{overflow-x:auto;border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);background:var(--see-surface)}
-.tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th,.tbl td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--see-surface-muted);white-space:nowrap}
+.tbl{--tbl-pad-block:8px;--tbl-pad-inline:12px;width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+.tbl[data-size="small"]{--tbl-pad-block:4px;--tbl-pad-inline:8px;font-size:12px}
+.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:16px;font-size:14px}
+.tbl caption{padding:10px 12px;text-align:left;font-weight:600}
+.tbl th,.tbl td{padding:var(--tbl-pad-block) var(--tbl-pad-inline);text-align:left;border-bottom:1px solid var(--see-surface-muted);white-space:nowrap}
 .tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600;font-size:12px}
+.tbl[data-size="large"] th{font-size:13px}
 .tbl tbody tr:hover{background:var(--see-blue-surface)}.tbl tbody tr:last-child td{border-bottom:0}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
-.tbl[data-size="small"] th,.tbl[data-size="small"] td{padding:5px 10px}
-.tbl[data-size="large"]{font-size:15px}.tbl[data-size="large"] th,.tbl[data-size="large"] td{padding:12px 14px}
+.tbl-fixed{table-layout:fixed}.tbl-fixed td{overflow:hidden;text-overflow:ellipsis}
+.tbl tfoot.sticky td{position:sticky;bottom:0;z-index:3}
+.tbl .col-resize{position:absolute;top:0;right:-4px;width:8px;height:100%;cursor:col-resize;touch-action:none;z-index:4}
+.tbl th{position:relative}
+.tbl .th-filter{border:0;background:transparent;color:var(--see-muted);cursor:pointer;padding:2px 4px;border-radius:4px;font:inherit}
+.tbl .th-filter:hover,.tbl .th-filter.on{color:var(--see-blue);background:var(--see-blue-surface)}
+.tbl-virtual{overflow:auto;max-height:var(--tbl-virtual-height,240px)}
+@media(max-width:640px){.tbl-responsive thead{display:none}
+.tbl-responsive tr{display:block;padding:6px 0;border-bottom:1px solid var(--see-surface-muted)}
+.tbl-responsive td{display:flex;justify-content:space-between;gap:16px;border:0;white-space:normal}
+.tbl-responsive td::before{content:attr(data-label);color:var(--see-muted);font-weight:600}}
 .card{background:var(--see-surface);border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);padding:16px}
 .white-ctx .card{background:var(--see-surface-subtle)}
 .card h3{margin:0 0 6px;font-size:14px}.card p{margin:0;font-size:13px;color:var(--see-muted);line-height:1.6}
@@ -1162,51 +1194,35 @@ a.btn{text-decoration:none}
 .white-ctx .tbl-loading{background:color-mix(in srgb,var(--see-surface-subtle) 78%,transparent)}
 .tbl-loading .spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--see-line-strong);border-top-color:var(--see-blue);animation:btn-spin .7s linear infinite}
 @media(prefers-reduced-motion:reduce){.tbl-loading .spinner{animation-duration:1.6s}}
-/* 表格固定列（Ant Design fixed columns 官方形式，整块替换旧阴影实现）：
-   左侧列 sticky 不动，右侧内容滑过去被固定列完全遮住（同表头吸顶遮住
-   下方行）。多列固定时每列设 --fix-left=前面固定列宽之和，最后一列加
-   .fix-l-last。边界阴影照官方数值：最后一列 ::after 恒在（宽 30px、
-   top:0/right:0/bottom:-1px、translateX(100%) 移到列外、transition
-   box-shadow .3s），未滑无阴影，横滑离左端（容器 .is-xscrolled，
-   SeeUI.init 自动切换）才给 ::after 官方 inset 阴影
-   inset 10px 0 8px -8px 黑 15%——阴影只在列外 30px 条的左缘内侧
-   淡淡一条，不给固定格本身加外阴影、不铺渐变带（旧实现双层叠加过重，
-   固定列像浮起来，已删）。固定格背景必须不透明（--fix-bg 可覆盖，
-   斑马/悬停行同变量），否则滑过内容透出。表头固定格 z 高于普通表头、
-   分组行左侧空白格同样固定不透明，交叉处不透字。grid 布局（div 行）
-   用 .fix-cell 同规则。容器本身是 @scope 根时普通后代选择器选不中根，
-   故阴影选择器带作用域根变体。
-   双行表头（v4.12.3 字阶页实查）：上行分组行也属于表格，分组行左侧
-   跨全部固定列的空白格用 .fix-group-lead——它右缘就是固定边界，
-   自带同一条 ::after 阴影带，遮罩与阴影贯穿表头全高（分组行+列名行）；
-   只给列名行最后一列加 .fix-l-last 时，分组行那段无阴影、分组条
-   贴着边界露头（红框实查）。表格形双行表头用 rowspan 固定格同理。
-   右侧真固定列（操作/设置）用 .fix-cell-r（表头格），阴影 opt-in
-   .fix-r-first（左缘外 30px 条 inset -10px，未滑到底才有）。
-   表体空占位格禁止 sticky+不透明：它会停在内容区中间形成一条
-   来历不明的竖条盖住滑过内容（字阶页预览列实查），占位格保持
-   透明、不定位，内容从下面完整滑过。 */
-.tbl-scroll{max-height:210px;overflow:auto}
-.tbl-scroll .tbl thead th{position:sticky;top:0;z-index:3;background:var(--see-surface-subtle)}
-.tbl-scroll .tbl th.fix-l,.tbl-scroll .tbl td.fix-l{position:sticky;left:var(--fix-left,0);z-index:2;background:var(--fix-bg,var(--see-surface))}
-.tbl-scroll .tbl thead th.fix-l{z-index:5;background:var(--fix-bg,var(--see-surface-subtle))}
+/* 滑动表格 ScrollTable：容器内上下滑表头吸顶、左右滑左固定列遮住滑过内容。
+   双行表头：首行高 --scroll-head-row，次行吸在其下；末行下缘 1px 分割线。
+   固定列每列设 --fix-left=前面固定列宽之和，末列加 .fix-l-last；横滑离左端
+   （容器 .is-xscrolled，SeeUI.init 自动切换）才显 Ant Design 官方边界阴影：
+   末列外 30px 条 inset 10px 0 8px -8px 黑 15%，未滑无阴影、不叠第二层。
+   固定格背景不透明（--fix-bg 可覆盖）。grid 行形用 .fix-scroll+.fix-cell
+   （表头行 .fix-head，分组行跨固定列空白格 .fix-group-lead 自带阴影带，
+   遮罩贯穿表头全高）；右侧真固定列 .fix-cell-r，阴影 opt-in .fix-r-first。
+   表体空占位格禁止 sticky+不透明（会停在内容中间成竖条），保持透明不定位。
+   阴影各段首尾相接禁重叠；吸顶不叠横向阴影，表头下缘用分割线。 */
+.scroll-table,.tbl-scroll{overflow:auto;max-height:var(--scroll-table-height,210px)}
 .fix-scroll{overflow-x:auto}
-.fix-cell{position:sticky;left:var(--fix-left,0);z-index:5;background:var(--fix-bg,var(--see-surface))}
-.fix-head .fix-cell{z-index:7}
-.fix-group-lead{position:sticky;left:var(--fix-left,0);z-index:7;background:var(--fix-bg,var(--see-surface))}
-.tbl .fix-l-last::after,.fix-cell.fix-l-last::after,.fix-group-lead::after{content:"";position:absolute;top:0;right:0;bottom:-1px;width:30px;
-  transform:translateX(100%);transition:box-shadow .3s;pointer-events:none}
-.tbl-scroll.is-xscrolled .tbl .fix-l-last::after,.fix-scroll.is-xscrolled .fix-l-last::after,
-.fix-scroll.is-xscrolled .fix-group-lead::after,
-:scope.tbl-scroll.is-xscrolled .tbl .fix-l-last::after,:scope.fix-scroll.is-xscrolled .fix-l-last::after,
-:scope.fix-scroll.is-xscrolled .fix-group-lead::after{
-  box-shadow:inset 10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)}
+.scroll-table thead th,.tbl-scroll .tbl thead th{position:sticky;top:0;z-index:3;background:var(--see-surface-subtle)}
+.scroll-table thead tr:first-child th{height:var(--scroll-head-row,34px)}
+.scroll-table thead tr:nth-child(2) th{top:var(--scroll-head-row,34px)}
+.scroll-table thead tr:last-child th,.scroll-table thead th[rowspan]{box-shadow:inset 0 -1px var(--see-line)}
+.fix-l,.fix-cell,.fix-group-lead{position:sticky;left:var(--fix-left,0)}
+.tbl td.fix-l{z-index:2}
+.tbl thead th.fix-l,.fix-cell{z-index:5}
+.tbl td.fix-l,.fix-cell,.fix-group-lead{background:var(--fix-bg,var(--see-surface))}
+.fix-head .fix-cell,.fix-group-lead{z-index:7}
+.fix-head{position:relative}
+.fix-head-end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--see-line);z-index:8;pointer-events:none}
+:is(.fix-l-last,.fix-group-lead)::after{content:"";position:absolute;top:0;right:0;bottom:-1px;width:30px;transform:translateX(100%);transition:box-shadow .3s;pointer-events:none}
+.fix-cell.fix-l-last::after,.fix-group-lead::after{bottom:0}
+.is-xscrolled :is(.fix-l-last,.fix-group-lead)::after,:scope.is-xscrolled :is(.fix-l-last,.fix-group-lead)::after{box-shadow:inset 10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)}
 .fix-cell-r{position:sticky;right:var(--fix-right,0);z-index:7;background:var(--fix-bg,var(--see-surface))}
-.fix-cell-r.fix-r-first::before{content:"";position:absolute;top:0;left:0;bottom:-1px;width:30px;
-  transform:translateX(-100%);transition:box-shadow .3s;pointer-events:none}
-.fix-scroll.is-xscrollable:not(.is-xend) .fix-cell-r.fix-r-first::before,
-:scope.fix-scroll.is-xscrollable:not(.is-xend) .fix-cell-r.fix-r-first::before{
-  box-shadow:inset -10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)}
+.fix-cell-r.fix-r-first::before{content:"";position:absolute;top:0;left:0;bottom:-1px;width:30px;transform:translateX(-100%);transition:box-shadow .3s;pointer-events:none}
+.is-xscrollable:not(.is-xend) .fix-r-first::before,:scope.is-xscrollable:not(.is-xend) .fix-r-first::before{box-shadow:inset -10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)}
 /* 字阶页盘点沉淀（页面有的库里必须有）：info 提示 / 底部横滚动条 /
    浮动工具条 / 弹层面板 / 虚线添加按钮 */
 .info-tip{position:relative;display:inline-flex;vertical-align:middle;margin-left:2px}
@@ -1279,11 +1295,10 @@ a.btn{text-decoration:none}
 .em-ch.em-join.em-end::before,.em-word.em-join::before{
   background-image:linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent)),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent)),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent));
   background-size:100% 0.5px,100% 0.5px,0.5px 100%;background-position:0 0,0 100%,100% 0}
-.tbl-scroll .tbl tbody tr:hover td.fix-l{background:var(--see-blue-surface)}
 .white-ctx .tbl-scroll .tbl td.fix-l{background:var(--see-surface-subtle)}
 .tbl.striped tbody tr:nth-child(even){background:var(--see-surface-subtle)}
 .tbl-scroll .tbl.striped tbody tr:nth-child(even) td.fix-l{background:var(--see-surface-subtle)}
-.tbl-scroll .tbl tbody tr:hover td.fix-l{background:var(--see-blue-surface)}
+.tbl-scroll .tbl tbody tr:hover td.fix-l,.tbl-scroll .tbl.striped tbody tr:nth-child(even):hover td.fix-l{background:var(--see-blue-surface)}
 .tbl.striped tbody tr:nth-child(even):hover{background:var(--see-blue-surface)}
 .tbl.bordered th,.tbl.bordered td{border-right:1px solid var(--see-surface-muted)}
 .tbl.bordered th:last-child,.tbl.bordered td:last-child{border-right:0}
@@ -1509,26 +1524,27 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
 .addon .pre,.addon .post{display:flex;align-items:center;background:transparent;
   font-size:var(--font);color:var(--see-muted);white-space:nowrap}
 .addon .pre{padding:0 8px 0 var(--m)}
-/* 输入组单位盒（可切换单位）：同首页面型单位盒几何——内嵌灰圆角小盒，
-   上/下/右距框等距 --unit-inset（小3/中4/大5），盒圆角小2/中3/大4，
-   窄箭头封顶中号；灰底框上盒白、描边/白阴影框上盒灰。选项与换算由
+/* 输入组单位盒（可切换单位）：同首页面型单位盒——默认透明底+左侧分割线，
+   移入/展开/聚焦整块灰底圆角（分割线消失）；分割线高=单位文字字号×90%
+   （addon字号小13/中13/大15→线高11.7/11.7/13.5）；上/下/右距框等距
+   --unit-inset（小3/中4/大5），盒圆角小2/中3/大4，窄箭头封顶中号。选项与换算由
    宿主在按钮 data-unit-groups 写分组 JSON（value/label/face/factor/step/
    decimals，factor=该单位折合基准单位的倍数），核心切换时按 factor
    换算数值保持实际量不变，并派发 input/change 与 see-unit-change。 */
 .addon{--unit-inset:4px;--unit-box-r:3px}
 .addon[data-size="small"]{--unit-inset:3px;--unit-box-r:2px}
 .addon[data-size="large"]{--unit-inset:5px;--unit-box-r:4px}
-.addon .unit-box{flex:0 0 auto;align-self:center;height:calc(var(--h) - 2*var(--unit-inset));
-  display:flex;align-items:center;gap:4px;margin:0 var(--unit-inset) 0 0;padding:0 8px 0 10px;
-  background:var(--see-surface);border:0;border-radius:var(--unit-box-r);
+.addon .unit-box{flex:0 0 auto;align-self:center;height:calc(var(--h) - 2*var(--unit-inset));transition:background .12s,color .12s;
+  display:flex;align-items:center;gap:4px;margin:0 var(--unit-inset) 0 0;padding:0 8px 0 10px;position:relative;
+  background:transparent;border:0;border-radius:var(--unit-box-r);
   cursor:pointer;color:var(--see-muted);font-size:var(--font);font-family:inherit;white-space:nowrap}
 .addon[data-size="large"] .unit-box{padding:0 10px 0 12px}
 .addon .unit-box svg{width:var(--chev-w)!important;height:var(--chev-h)!important;display:block;transform:translateY(var(--chev-dy))}
-.addon .unit-box:hover{background:var(--see-unit-hover);color:var(--see-ink)}
-.addon.white .unit-box,.addon.white-shadow .unit-box{background:var(--see-surface-muted)}
-.addon.white .unit-box:hover,.addon.white-shadow .unit-box:hover{background:var(--see-unit-hover)}
+.addon .unit-box:not(:disabled):hover,.addon .unit-box:focus-visible,.addon .unit-box[aria-expanded="true"]{background:var(--see-unit-hover);color:var(--see-ink)}
+.addon .unit-box::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:calc(var(--font)*.9);background:var(--see-line-strong);transition:opacity .12s}
+.addon .unit-box:not(:disabled):hover::before,.addon .unit-box:focus-visible::before,.addon .unit-box[aria-expanded="true"]::before{opacity:0}
 .addon .unit-box:focus-visible{outline:none}
-.addon .unit-box:disabled{background:var(--see-surface-subtle);color:var(--see-disabled-text);cursor:default}
+.addon .unit-box:disabled{background:transparent;color:var(--see-disabled-text);cursor:default}
 .addon .post{padding:0 var(--m) 0 8px}
 .addon .adv-input{flex:1;min-width:0;height:var(--h);min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;transition:none;
   padding:0;font:inherit;font-size:var(--font);color:var(--see-ink);-webkit-text-fill-color:var(--see-ink);font-variant-numeric:tabular-nums}
@@ -1568,11 +1584,11 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
    浏览器内部、页面样式改不到）。时/分两列滚动，选中蓝底白字、无黑框；
    键盘焦点用蓝内圈指示，不用黑色 outline。 */
 .addon.time-picker{overflow:visible}
-.addon .time-toggle{flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-  width:calc(var(--icon) + 2*var(--m));height:var(--h);border:0;background:transparent;
-  color:var(--see-muted);cursor:pointer;padding:0}
-.addon .time-toggle:hover{color:var(--see-ink)}
-.addon .time-toggle:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--see-blue);border-radius:var(--r)}
+.addon .time-toggle{flex:0 0 auto;display:flex;align-items:center;justify-content:center;align-self:center;
+  width:calc(var(--icon) + 2*var(--m) - var(--unit-inset,4px));height:calc(var(--h) - 2*var(--unit-inset,4px));
+  margin-right:var(--unit-inset,4px);border:0;background:transparent;border-radius:var(--unit-box-r,3px);
+  color:var(--see-muted);cursor:pointer;padding:0;transition:background .12s,color .12s}
+.addon .time-toggle:not(:disabled):hover,.addon .time-toggle:focus-visible,.addon .time-toggle[aria-expanded="true"]{background:var(--see-unit-hover);color:var(--see-ink);outline:none}
 .addon .time-toggle svg{width:var(--icon)!important;height:var(--icon)!important;display:block}
 .addon.time-picker.open{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
 .addon.time-picker.white-shadow.open{box-shadow:inset 0 0 0 1.5px var(--see-blue),0 4px 14px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
@@ -4421,7 +4437,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
    <span class="sp"></span>
    <label style="font-size:13px;color:var(--see-muted)"><input type="checkbox" class="tbl-check" data-toggle-col checked> 状态列</label>
    <span class="seg-mini" role="group" aria-label="行密度">
-    <button type="button" data-density="small">紧凑</button><button type="button" class="on" data-density="medium">标准</button><button type="button" data-density="large">宽松</button>
+    <button type="button" data-density="small">紧凑</button><button type="button" class="on" data-density="medium">中等</button><button type="button" data-density="large">大</button>
    </span>
    <button type="button" class="btn primary" data-size="small" data-add-row>+ 新增</button>
   </div>
@@ -4555,16 +4571,43 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  </div>
 </div>
 
-<div class="lib-item wide" data-demo-unit="fixed-columns"><p class="lib-lab">表格固定列 FixedColumns · 左侧三列固定，横滑时右侧内容滑到固定列下面被遮住</p>
- <p class="tbl-note" style="margin:0 0 8px">往左滑试试：名称/编号/状态不动，指标列从固定列下面滑过、完全被遮住；滑离左端后固定边界出现阴影，未滑时无阴影。表头吸顶与固定列交叉处不透字。</p>
- <div class="tbl-wrap tbl-scroll" style="max-height:240px"><table class="tbl striped bordered" data-size="medium" style="min-width:1180px">
-  <thead><tr><th class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">名称</th><th class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">编号</th><th class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">状态</th><th class="num">指标1</th><th class="num">指标2</th><th class="num">指标3</th><th class="num">指标4</th><th class="num">指标5</th><th class="num">指标6</th><th class="num">指标7</th><th class="num">指标8</th></tr></thead><tbody><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目1</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-101</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">1137</td><td class="num">1274</td><td class="num">1411</td><td class="num">1548</td><td class="num">1685</td><td class="num">1822</td><td class="num">1959</td><td class="num">2096</td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目2</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-102</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">待处理</td><td class="num">2137</td><td class="num">2274</td><td class="num">2411</td><td class="num">2548</td><td class="num">2685</td><td class="num">2822</td><td class="num">2959</td><td class="num">3096</td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目3</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-103</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">3137</td><td class="num">3274</td><td class="num">3411</td><td class="num">3548</td><td class="num">3685</td><td class="num">3822</td><td class="num">3959</td><td class="num">4096</td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目4</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-104</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">待处理</td><td class="num">4137</td><td class="num">4274</td><td class="num">4411</td><td class="num">4548</td><td class="num">4685</td><td class="num">4822</td><td class="num">4959</td><td class="num">5096</td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目5</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-105</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">5137</td><td class="num">5274</td><td class="num">5411</td><td class="num">5548</td><td class="num">5685</td><td class="num">5822</td><td class="num">5959</td><td class="num">6096</td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目6</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-106</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">待处理</td><td class="num">6137</td><td class="num">6274</td><td class="num">6411</td><td class="num">6548</td><td class="num">6685</td><td class="num">6822</td><td class="num">6959</td><td class="num">7096</td></tr></tbody></table></div>
-
- <p class="tbl-note" style="margin:12px 0 8px">双行表头（分组行+列名行）：上行也属于表格，分组行左侧跨固定列的空白格用 .fix-group-lead，遮罩与阴影贯穿表头全高，分组条滑到固定区被完全遮住。右端齿轮是表头真固定列 .fix-cell-r；表体对应空占位格透明不定位，不会在内容中间留竖条。</p>
- <div class="tbl-wrap fix-scroll" data-fix-demo="double-head" style="overflow-x:auto">
-<div class="fix-head" style="display:grid;grid-template-columns:110px 90px 80px 150px 150px 150px 150px 42px;gap:4px;align-items:center;padding:5px 12px;background:var(--see-surface);font-size:12.5px;min-width:946px"><span class="fix-group-lead" style="grid-column:1/4;--fix-left:0;align-self:stretch;margin:-5px -4px -5px -12px"></span><span class="tbl-group-name" style="grid-column:4/6;background:var(--see-blue-surface);color:var(--see-blue)"><i style="background:var(--see-blue)"></i>分组一</span><span class="tbl-group-name" style="grid-column:6/8;background:var(--see-surface-muted)"><i style="background:var(--see-muted)"></i>分组二</span><span></span></div><div class="fix-head" style="display:grid;grid-template-columns:110px 90px 80px 150px 150px 150px 150px 42px;gap:4px;align-items:center;padding:5px 12px;background:var(--see-surface);font-size:12.5px;min-width:946px"><span class="fix-cell" style="--fix-left:0">名称</span><span class="fix-cell" style="--fix-left:114px">编号</span><span class="fix-cell fix-l-last" style="--fix-left:208px">状态</span><span>指标1</span><span>指标2</span><span>指标3</span><span>指标4</span><span class="fix-cell-r" style="--fix-right:12px;display:flex;justify-content:flex-end"><span data-see-icon="settings" data-icon-size="18" data-icon-weight="500" aria-hidden="true"></span></span></div><div class="" style="display:grid;grid-template-columns:110px 90px 80px 150px 150px 150px 150px 42px;gap:4px;align-items:center;padding:5px 12px;background:var(--see-surface);font-size:12.5px;min-width:946px"><span class="fix-cell" style="--fix-left:0;--fix-bg:var(--see-surface)">项目1</span><span class="fix-cell" style="--fix-left:114px;--fix-bg:var(--see-surface)">NO-101</span><span class="fix-cell fix-l-last" style="--fix-left:208px;--fix-bg:var(--see-surface)">已启用</span><span>1137</span><span>1274</span><span>1411</span><span>1548</span><span></span></div><div class="" style="display:grid;grid-template-columns:110px 90px 80px 150px 150px 150px 150px 42px;gap:4px;align-items:center;padding:5px 12px;background:var(--see-surface-subtle);font-size:12.5px;min-width:946px"><span class="fix-cell" style="--fix-left:0;--fix-bg:var(--see-surface-subtle)">项目2</span><span class="fix-cell" style="--fix-left:114px;--fix-bg:var(--see-surface-subtle)">NO-102</span><span class="fix-cell fix-l-last" style="--fix-left:208px;--fix-bg:var(--see-surface-subtle)">已启用</span><span>2137</span><span>2274</span><span>2411</span><span>2548</span><span></span></div><div class="" style="display:grid;grid-template-columns:110px 90px 80px 150px 150px 150px 150px 42px;gap:4px;align-items:center;padding:5px 12px;background:var(--see-surface);font-size:12.5px;min-width:946px"><span class="fix-cell" style="--fix-left:0;--fix-bg:var(--see-surface)">项目3</span><span class="fix-cell" style="--fix-left:114px;--fix-bg:var(--see-surface)">NO-103</span><span class="fix-cell fix-l-last" style="--fix-left:208px;--fix-bg:var(--see-surface)">已启用</span><span>3137</span><span>3274</span><span>3411</span><span>3548</span><span></span></div>
- </div>
+<div class="lib-item wide" data-demo-unit="scroll-table"><p class="lib-lab">滑动表格 ScrollTable · 表头吸顶 + 左固定列横滑（双行表头）</p>
+ <p class="tbl-note" style="margin:0 0 8px">上下滑：双行表头吸顶不动，表头下有分割线。左右滑：名称/编号/状态固定，指标列从固定列下面滑过被完全遮住，分组行也一样；滑离左端固定边界出现阴影，未滑时无阴影。</p>
+ <div class="tbl-wrap scroll-table" data-scroll-demo style="--scroll-table-height:300px"><table class="tbl striped bordered" style="min-width:1420px">
+  <thead><tr><th class="fix-l" rowspan="2" style="--fix-left:0px;width:110px;min-width:110px">名称</th><th class="fix-l" rowspan="2" style="--fix-left:110px;width:90px;min-width:90px">编号</th><th class="fix-l fix-l-last" rowspan="2" style="--fix-left:200px;width:80px;min-width:80px">状态</th><th colspan="4"><span class="tbl-group-name" style="background:var(--see-blue-surface);color:var(--see-blue)"><i style="background:var(--see-blue)"></i>分组一</span></th><th colspan="4"><span class="tbl-group-name" style="background:var(--see-surface-muted)"><i style="background:var(--see-muted)"></i>分组二</span></th><th class="fix-cell-r" rowspan="2" style="--fix-right:0;width:42px;min-width:42px"><span data-see-icon="settings" data-icon-size="18" data-icon-weight="500" aria-hidden="true"></span></th></tr>
+  <tr><th class="num">指标1</th><th class="num">指标2</th><th class="num">指标3</th><th class="num">指标4</th><th class="num">指标5</th><th class="num">指标6</th><th class="num">指标7</th><th class="num">指标8</th></tr></thead>
+  <tbody><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目1</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-101</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">1137</td><td class="num">1274</td><td class="num">1411</td><td class="num">1548</td><td class="num">1685</td><td class="num">1822</td><td class="num">1959</td><td class="num">2096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目2</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-102</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">2137</td><td class="num">2274</td><td class="num">2411</td><td class="num">2548</td><td class="num">2685</td><td class="num">2822</td><td class="num">2959</td><td class="num">3096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目3</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-103</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">3137</td><td class="num">3274</td><td class="num">3411</td><td class="num">3548</td><td class="num">3685</td><td class="num">3822</td><td class="num">3959</td><td class="num">4096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目4</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-104</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">4137</td><td class="num">4274</td><td class="num">4411</td><td class="num">4548</td><td class="num">4685</td><td class="num">4822</td><td class="num">4959</td><td class="num">5096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目5</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-105</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">5137</td><td class="num">5274</td><td class="num">5411</td><td class="num">5548</td><td class="num">5685</td><td class="num">5822</td><td class="num">5959</td><td class="num">6096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目6</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-106</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">6137</td><td class="num">6274</td><td class="num">6411</td><td class="num">6548</td><td class="num">6685</td><td class="num">6822</td><td class="num">6959</td><td class="num">7096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目7</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-107</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">7137</td><td class="num">7274</td><td class="num">7411</td><td class="num">7548</td><td class="num">7685</td><td class="num">7822</td><td class="num">7959</td><td class="num">8096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目8</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-108</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">8137</td><td class="num">8274</td><td class="num">8411</td><td class="num">8548</td><td class="num">8685</td><td class="num">8822</td><td class="num">8959</td><td class="num">9096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目9</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-109</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">9137</td><td class="num">9274</td><td class="num">9411</td><td class="num">9548</td><td class="num">9685</td><td class="num">9822</td><td class="num">9959</td><td class="num">10096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目10</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-110</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">10137</td><td class="num">10274</td><td class="num">10411</td><td class="num">10548</td><td class="num">10685</td><td class="num">10822</td><td class="num">10959</td><td class="num">11096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目11</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-111</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">11137</td><td class="num">11274</td><td class="num">11411</td><td class="num">11548</td><td class="num">11685</td><td class="num">11822</td><td class="num">11959</td><td class="num">12096</td><td></td></tr><tr><td class="fix-l" style="--fix-left:0px;width:110px;min-width:110px">项目12</td><td class="fix-l" style="--fix-left:110px;width:90px;min-width:90px">NO-112</td><td class="fix-l fix-l-last" style="--fix-left:200px;width:80px;min-width:80px">已启用</td><td class="num">12137</td><td class="num">12274</td><td class="num">12411</td><td class="num">12548</td><td class="num">12685</td><td class="num">12822</td><td class="num">12959</td><td class="num">13096</td><td></td></tr></tbody></table></div>
 </div>
+
+<div class="lib-item wide" data-demo-unit="table-size"><p class="lib-lab">表格尺寸与列设置 TableSize · 紧凑 / 中等 / 大 + 单选 / 表头筛选 / 列宽拖动 / 列显隐</p>
+ <p class="tbl-note" style="margin:0 0 8px">三档：紧凑行高≈26（配小控件 26）、中等≈36（默认）、大≈48。点尺寸切换；状态表头漏斗筛选；列右缘拖动改宽；勾选列设置显隐；单选行高亮。</p>
+ <div data-table-size-demo>
+  <div class="tbl-toolbar"><span class="seg-mini" role="group" aria-label="表格尺寸">
+   <button type="button" data-tbl-size="small">紧凑</button><button type="button" class="on" data-tbl-size="medium">中等</button><button type="button" data-tbl-size="large">大</button></span>
+   <span class="sp"></span>
+   <label style="font-size:13px;color:var(--see-muted)"><input type="checkbox" class="tbl-check" data-col-toggle="status" checked> 状态列</label>
+   <label style="font-size:13px;color:var(--see-muted)"><input type="checkbox" class="tbl-check" data-col-toggle="note" checked> 备注列</label>
+  </div>
+  <div class="tbl-wrap"><table class="tbl tbl-responsive" data-size="medium" data-size-table>
+   <caption>尺寸对照表（caption 标题）</caption>
+   <thead><tr><th aria-label="单选"></th><th style="width:160px">名称<span class="col-resize" data-col-resize title="拖动改列宽"></span></th>
+   <th data-col="status">状态 <button type="button" class="th-filter" data-th-filter aria-haspopup="true" aria-expanded="false" aria-label="按状态筛选"><span data-see-icon="filter" data-icon-size="16" data-icon-weight="500" aria-hidden="true"></span></button></th>
+   <th class="num">数值</th><th data-col="note">备注</th></tr></thead>
+   <tbody>
+   <tr data-status="正常"><td data-label="选择"><input type="radio" name="tbl-radio" class="tbl-check" aria-label="选择项目一"></td><td data-label="名称">项目一</td><td data-label="状态" data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td><td data-label="数值" class="num">1,280</td><td data-label="备注" data-col="note">备注一</td></tr>
+   <tr data-status="待处理"><td data-label="选择"><input type="radio" name="tbl-radio" class="tbl-check" aria-label="选择项目二"></td><td data-label="名称">项目二</td><td data-label="状态" data-col="status"><span class="badge amber"><span class="dot"></span>待处理</span></td><td data-label="数值" class="num">640</td><td data-label="备注" data-col="note">备注二</td></tr>
+   <tr data-status="正常"><td data-label="选择"><input type="radio" name="tbl-radio" class="tbl-check" aria-label="选择项目三"></td><td data-label="名称">项目三</td><td data-label="状态" data-col="status"><span class="badge green"><span class="dot"></span>正常</span></td><td data-label="数值" class="num">980</td><td data-label="备注" data-col="note">备注三</td></tr>
+   </tbody>
+   <tfoot class="sticky"><tr><td colspan="3">合计</td><td class="num">2,900</td><td data-col="note"></td></tr></tfoot>
+  </table></div>
+  <div class="menu" data-filter-menu hidden style="position:relative;margin-top:6px;max-width:220px">
+   <button type="button" class="menu-item on" data-filter-val="全部">全部</button>
+   <button type="button" class="menu-item" data-filter-val="正常">正常</button>
+   <button type="button" class="menu-item" data-filter-val="待处理">待处理</button>
+  </div>
+  <p class="tbl-note">虚拟滚动（1000 行只渲染可见段）：</p>
+  <div class="tbl-wrap tbl-virtual" data-virtual tabindex="0" aria-label="虚拟滚动表格 1000 行"><table class="tbl" data-size="small"><thead><tr><th>行号</th><th class="num">数值</th></tr></thead><tbody data-virtual-body></tbody></table></div>
+ </div></div>
 
 <div class="lib-item"><p class="lib-lab">加载中 Loading（骨架 + 遮罩）</p>
  <div class="tbl-wrap tbl-state" aria-busy="true">
@@ -4596,16 +4639,6 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
    <td><label style="font-size:13px"><input type="checkbox" class="tbl-check" checked> 已启用</label></td></tr>
   </tbody></table></div></div>
 
-<div class="lib-item wide"><p class="lib-lab">固定表头 + 固定首列 + 横向滚动（斑马纹 / 边框 / 分组合并表头）</p>
- <div class="tbl-wrap tbl-scroll"><table class="tbl striped bordered" data-size="medium" style="min-width:860px">
-  <thead>
-   <tr><th class="fix-l" rowspan="2">名称</th><th class="group-th" colspan="3">线上</th><th class="group-th" colspan="3">线下</th><th rowspan="2" class="num">合计</th></tr>
-   <tr><th class="num">访问</th><th class="num">转化</th><th class="num">收入</th><th class="num">到店</th><th class="num">成交</th><th class="num">收入</th></tr>
-  </thead><tbody>
-   <tr><td class="fix-l">区域1</td><td class="num">274</td><td class="num">411</td><td class="num">548</td><td class="num">685</td><td class="num">822</td><td class="num">959</td><td class="num"><b>3,812</b></td></tr><tr><td class="fix-l">区域2</td><td class="num">548</td><td class="num">822</td><td class="num">1,096</td><td class="num">1,370</td><td class="num">1,644</td><td class="num">1,918</td><td class="num"><b>7,624</b></td></tr><tr><td class="fix-l">区域3</td><td class="num">822</td><td class="num">1,233</td><td class="num">1,644</td><td class="num">2,055</td><td class="num">2,466</td><td class="num">2,877</td><td class="num"><b>11,436</b></td></tr><tr><td class="fix-l">区域4</td><td class="num">1,096</td><td class="num">1,644</td><td class="num">2,192</td><td class="num">2,740</td><td class="num">3,288</td><td class="num">3,836</td><td class="num"><b>15,248</b></td></tr><tr><td class="fix-l">区域5</td><td class="num">1,370</td><td class="num">2,055</td><td class="num">2,740</td><td class="num">3,425</td><td class="num">4,110</td><td class="num">4,795</td><td class="num"><b>19,060</b></td></tr><tr><td class="fix-l">区域6</td><td class="num">1,644</td><td class="num">2,466</td><td class="num">3,288</td><td class="num">4,110</td><td class="num">4,932</td><td class="num">5,754</td><td class="num"><b>22,872</b></td></tr><tr><td class="fix-l">区域7</td><td class="num">1,918</td><td class="num">2,877</td><td class="num">3,836</td><td class="num">4,795</td><td class="num">5,754</td><td class="num">6,713</td><td class="num"><b>26,684</b></td></tr><tr><td class="fix-l">区域8</td><td class="num">2,192</td><td class="num">3,288</td><td class="num">4,384</td><td class="num">5,480</td><td class="num">6,576</td><td class="num">7,672</td><td class="num"><b>30,496</b></td></tr>
-  </tbody></table></div>
- <p class="tbl-note">上下滚动表头不动，左右滚动首列不动；分组合并表头 colspan，合计列加粗。</p></div>
-
 <div class="lib-item"><p class="lib-lab">树形表格 Tree Table</p>
  <div class="tbl-wrap"><table class="tbl" data-size="medium"><thead><tr><th>节点</th><th class="num">数量</th></tr></thead>
  <tbody>
@@ -4615,8 +4648,6 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <tr><td><span class="tree-indent"></span><span class="tree-indent"></span>叶子节点</td><td class="num">128</td></tr>
  </tbody></table></div></div>
 
-<div class="lib-item"><p class="lib-lab">表格密度（行高随顶部全局尺寸）</p>
- <div class="tbl-wrap"><table class="tbl" data-size="large"><tbody><tr><td>当前尺寸</td><td class="num">行高随档位</td></tr></tbody></table></div></div>
 </template>
 
 <template id="chart-template">
@@ -5321,7 +5352,7 @@ field.height = size;</div>
   下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 封顶中号 20×12 距右8（大号框不放大箭头）。<br>
   默认灰底；hover 只显示稍深的外框、底色不变；操作中外框变蓝；移入拖动区只图标变蓝；内层输入无边框（去嵌套）。不可用时底色不变，只文字和图标变灰，移入/点击都无反应。<br>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
-  百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；单位分割线高=图标尺寸（16/20/24）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
+  百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；右侧操作区（单位选择/选项盒/下拉箭头/图标按钮）鼠标移入整块灰底圆角、文字变墨色，展开与键盘聚焦同态，禁用无效果；单位分割线高=单位文字字号×90%（小11.7/中12.6/大13.5）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
   <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
 <b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
@@ -7078,24 +7109,20 @@ function restoreHostLayers(root){
   });
 }
 
-/* 固定列表格横滑状态：滑离左端给容器加 .is-xscrolled（固定边界阴影出现），
-   滑到底加 .is-xend。幂等绑定，destroy 时解绑。 */
+/* 滑动表格横滑状态：离左端 .is-xscrolled（边界阴影出现），到底 .is-xend。 */
 const boundFixScrolls=new WeakMap();
-function initFixScrolls(root){
-  const scope=root&&root.querySelectorAll?root:document;
-  const els=[...(scope.querySelectorAll?scope.querySelectorAll('.tbl-scroll,.fix-scroll'):[])];
-  if(root&&root.classList&&(root.classList.contains('tbl-scroll')||root.classList.contains('fix-scroll')))els.unshift(root);
-  els.forEach(el=>{
-    if(boundFixScrolls.has(el))return;
-    const sync=()=>{const max=el.scrollWidth-el.clientWidth;
-      el.classList.toggle('is-xscrolled',el.scrollLeft>2);
-      el.classList.toggle('is-xscrollable',max>2);
-      el.classList.toggle('is-xend',max>2&&el.scrollLeft>=max-2);};
-    el.addEventListener('scroll',sync,{passive:true});
-    boundFixScrolls.set(el,()=>el.removeEventListener('scroll',sync));
-    sync();
-  });
-}
+const fixScrolls=root=>{const scope=root&&root.querySelectorAll?root:document;
+  const els=[...scope.querySelectorAll('.scroll-table,.tbl-scroll,.fix-scroll')];
+  if(root&&root.matches&&root.matches('.scroll-table,.tbl-scroll,.fix-scroll'))els.unshift(root);
+  return els;};
+function initFixScrolls(root){fixScrolls(root).forEach(el=>{
+  if(boundFixScrolls.has(el))return;
+  const sync=()=>{const max=el.scrollWidth-el.clientWidth;
+    el.classList.toggle('is-xscrolled',el.scrollLeft>2);
+    el.classList.toggle('is-xscrollable',max>2);
+    el.classList.toggle('is-xend',max>2&&el.scrollLeft>=max-2);};
+  el.addEventListener('scroll',sync,{passive:true});
+  boundFixScrolls.set(el,()=>el.removeEventListener('scroll',sync));sync();});}
 function initSeeUI(root){
   portalHostLayers(root||document);
   fieldsIn(root||document).forEach(initField);
@@ -7116,10 +7143,9 @@ function destroySeeUI(root){
     n++;
   });
   restoreHostLayers(root);
-  {const scope=root&&root.querySelectorAll?root:document;
-   (scope.querySelectorAll?scope.querySelectorAll('.tbl-scroll,.fix-scroll'):[]).forEach(el=>{
-     const off=boundFixScrolls.get(el);if(off){off();boundFixScrolls.delete(el);}
-     el.classList.remove('is-xscrolled','is-xscrollable','is-xend');});}
+  fixScrolls(root).forEach(el=>{const off=boundFixScrolls.get(el);
+    if(off){off();boundFixScrolls.delete(el);}
+    el.classList.remove('is-xscrolled','is-xscrollable','is-xend');});
   if(!boundFields.size){
     const fc=document.querySelector&&document.querySelector('.fake-cursor');
     if(fc){ const pp=fc.parentElement; if(fc.remove)fc.remove();
@@ -7128,7 +7154,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.12.3', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.14.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -8837,7 +8863,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.12.3'};
+window.SeeMobile={init,destroy,version:'4.14.2'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
@@ -9314,6 +9340,38 @@ document.addEventListener('click', e=>{
    root.querySelector('[data-bulk-text]').textContent='已选 '+checked.length+' 项';
  }
  document.querySelectorAll('[data-main-table]').forEach(root=>{mainRows(root).forEach((r,i)=>r.dataset.orig=i);applyTable(root);});
+ /* 表格尺寸样品：三档切换/单选/表头筛选/列显隐/列宽拖动/虚拟滚动 */
+ document.querySelectorAll('[data-table-size-demo]').forEach(root=>{
+   const tbl=root.querySelector('[data-size-table]');
+   root.addEventListener('click',e=>{
+     const sz=e.target.closest('[data-tbl-size]');
+     if(sz){root.querySelectorAll('[data-tbl-size]').forEach(b=>b.classList.toggle('on',b===sz));tbl.dataset.size=sz.dataset.tblSize;return;}
+     const fb=e.target.closest('[data-th-filter]');
+     if(fb){const m=root.querySelector('[data-filter-menu]');m.hidden=!m.hidden;fb.setAttribute('aria-expanded',!m.hidden);return;}
+     const fv=e.target.closest('[data-filter-val]');
+     if(fv){root.querySelectorAll('[data-filter-val]').forEach(b=>b.classList.toggle('on',b===fv));
+       root.querySelector('[data-th-filter]').classList.toggle('on',fv.dataset.filterVal!=='全部');
+       tbl.querySelectorAll('tbody tr').forEach(r=>r.hidden=fv.dataset.filterVal!=='全部'&&r.dataset.status!==fv.dataset.filterVal);
+       root.querySelector('[data-filter-menu]').hidden=true;}
+   });
+   root.addEventListener('change',e=>{
+     if(e.target.matches('[name="tbl-radio"]'))tbl.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('sel',r.contains(e.target)&&e.target.checked));
+     const tg=e.target.closest('[data-col-toggle]');
+     if(tg)root.querySelectorAll('[data-col="'+tg.dataset.colToggle+'"]').forEach(c=>c.classList.toggle('col-hidden',!tg.checked));
+   });
+   root.querySelectorAll('[data-col-resize]').forEach(h=>h.addEventListener('pointerdown',e=>{
+     const th=h.closest('th'),x0=e.clientX,w0=th.offsetWidth;h.setPointerCapture(e.pointerId);
+     const move=ev=>{th.style.width=Math.max(80,w0+ev.clientX-x0)+'px';};
+     const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);};
+     h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);e.preventDefault();
+   }));
+   const v=root.querySelector('[data-virtual]'),vb=root.querySelector('[data-virtual-body]'),RH=27,TOTAL=1000;
+   const renderV=()=>{const start=Math.max(0,Math.floor(v.scrollTop/RH)-2),end=Math.min(TOTAL,start+16);
+     vb.innerHTML='<tr><td colspan="2" style="height:'+(start*RH)+'px;padding:0;border:0"></td></tr>'
+      +Array.from({length:end-start},(_,i)=>'<tr style="height:'+RH+'px"><td>第 '+(start+i+1)+' 行</td><td class="num">'+((start+i+1)*10)+'</td></tr>').join('')
+      +'<tr><td colspan="2" style="height:'+((TOTAL-end)*RH)+'px;padding:0;border:0"></td></tr>';};
+   v.addEventListener('scroll',renderV);renderV();
+ });
 
  function startEdit(cell){
    if(cell.querySelector('input'))return;
@@ -9800,7 +9858,7 @@ document.addEventListener('click', e=>{
   ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout','layout'],['弹性 Flex','弹性','flex'],['栅格 Grid','栅格','grid'],['间距 Space','弹性','space'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
   ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航','top-nav'],['锚点 Anchor','顶部导航','anchor'],['回到顶部','顶部导航','backtop'],['面包屑 Breadcrumb','面包屑','breadcrumb'],['分割线 Divider','面包屑','divider'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏','appbar'],['底部导航','底部导航','bottom-nav'],['菜单栏 Menubar','菜单栏','menubar'],['命令栏 CommandBar','菜单栏','command-bar']]],
   ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
-  ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['表格固定列 FixedColumns','表格固定列','fixed-columns']]],
+  ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['表格尺寸 TableSize','表格尺寸','table-size'],['滑动表格 ScrollTable','滑动表格','scroll-table'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
   ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉','modal'],['抽屉 Drawer','弹框 / 抽屉','drawer'],['轻提示 Toast','弹框 / 抽屉','toast'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏','skeleton'],['空状态 Empty','骨架屏','empty'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩','watermark'],['倒计时','加载遮罩','countdown'],['异常页 403/404/500','异常页']]],
   ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块','code'],['链接 Link','代码块','link'],['快捷键 kbd','代码块','kbd'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效','border-beam'],['应用外壳 App','边框光效','app-shell'],['日志 Log','日志 Log'],['无限滚动','无限滚动','infinite-scroll'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]
  ];

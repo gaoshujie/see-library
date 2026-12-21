@@ -1700,7 +1700,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.12.3'};
+window.SeeMobile={init,destroy,version:'4.14.2'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();

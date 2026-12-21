@@ -469,6 +469,38 @@ document.addEventListener('click', e=>{
    root.querySelector('[data-bulk-text]').textContent='已选 '+checked.length+' 项';
  }
  document.querySelectorAll('[data-main-table]').forEach(root=>{mainRows(root).forEach((r,i)=>r.dataset.orig=i);applyTable(root);});
+ /* 表格尺寸样品：三档切换/单选/表头筛选/列显隐/列宽拖动/虚拟滚动 */
+ document.querySelectorAll('[data-table-size-demo]').forEach(root=>{
+   const tbl=root.querySelector('[data-size-table]');
+   root.addEventListener('click',e=>{
+     const sz=e.target.closest('[data-tbl-size]');
+     if(sz){root.querySelectorAll('[data-tbl-size]').forEach(b=>b.classList.toggle('on',b===sz));tbl.dataset.size=sz.dataset.tblSize;return;}
+     const fb=e.target.closest('[data-th-filter]');
+     if(fb){const m=root.querySelector('[data-filter-menu]');m.hidden=!m.hidden;fb.setAttribute('aria-expanded',!m.hidden);return;}
+     const fv=e.target.closest('[data-filter-val]');
+     if(fv){root.querySelectorAll('[data-filter-val]').forEach(b=>b.classList.toggle('on',b===fv));
+       root.querySelector('[data-th-filter]').classList.toggle('on',fv.dataset.filterVal!=='全部');
+       tbl.querySelectorAll('tbody tr').forEach(r=>r.hidden=fv.dataset.filterVal!=='全部'&&r.dataset.status!==fv.dataset.filterVal);
+       root.querySelector('[data-filter-menu]').hidden=true;}
+   });
+   root.addEventListener('change',e=>{
+     if(e.target.matches('[name="tbl-radio"]'))tbl.querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('sel',r.contains(e.target)&&e.target.checked));
+     const tg=e.target.closest('[data-col-toggle]');
+     if(tg)root.querySelectorAll('[data-col="'+tg.dataset.colToggle+'"]').forEach(c=>c.classList.toggle('col-hidden',!tg.checked));
+   });
+   root.querySelectorAll('[data-col-resize]').forEach(h=>h.addEventListener('pointerdown',e=>{
+     const th=h.closest('th'),x0=e.clientX,w0=th.offsetWidth;h.setPointerCapture(e.pointerId);
+     const move=ev=>{th.style.width=Math.max(80,w0+ev.clientX-x0)+'px';};
+     const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);};
+     h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);e.preventDefault();
+   }));
+   const v=root.querySelector('[data-virtual]'),vb=root.querySelector('[data-virtual-body]'),RH=27,TOTAL=1000;
+   const renderV=()=>{const start=Math.max(0,Math.floor(v.scrollTop/RH)-2),end=Math.min(TOTAL,start+16);
+     vb.innerHTML='<tr><td colspan="2" style="height:'+(start*RH)+'px;padding:0;border:0"></td></tr>'
+      +Array.from({length:end-start},(_,i)=>'<tr style="height:'+RH+'px"><td>第 '+(start+i+1)+' 行</td><td class="num">'+((start+i+1)*10)+'</td></tr>').join('')
+      +'<tr><td colspan="2" style="height:'+((TOTAL-end)*RH)+'px;padding:0;border:0"></td></tr>';};
+   v.addEventListener('scroll',renderV);renderV();
+ });
 
  function startEdit(cell){
    if(cell.querySelector('input'))return;
@@ -955,7 +987,7 @@ document.addEventListener('click', e=>{
   ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout','layout'],['弹性 Flex','弹性','flex'],['栅格 Grid','栅格','grid'],['间距 Space','弹性','space'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
   ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航','top-nav'],['锚点 Anchor','顶部导航','anchor'],['回到顶部','顶部导航','backtop'],['面包屑 Breadcrumb','面包屑','breadcrumb'],['分割线 Divider','面包屑','divider'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏','appbar'],['底部导航','底部导航','bottom-nav'],['菜单栏 Menubar','菜单栏','menubar'],['命令栏 CommandBar','菜单栏','command-bar']]],
   ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
-  ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['表格固定列 FixedColumns','表格固定列','fixed-columns']]],
+  ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['表格尺寸 TableSize','表格尺寸','table-size'],['滑动表格 ScrollTable','滑动表格','scroll-table'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
   ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉','modal'],['抽屉 Drawer','弹框 / 抽屉','drawer'],['轻提示 Toast','弹框 / 抽屉','toast'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏','skeleton'],['空状态 Empty','骨架屏','empty'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩','watermark'],['倒计时','加载遮罩','countdown'],['异常页 403/404/500','异常页']]],
   ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块','code'],['链接 Link','代码块','link'],['快捷键 kbd','代码块','kbd'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效','border-beam'],['应用外壳 App','边框光效','app-shell'],['日志 Log','日志 Log'],['无限滚动','无限滚动','infinite-scroll'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]
  ];

@@ -19,7 +19,7 @@
     "test": "node scripts/build.mjs && node tests/run.mjs"
   },
   "type": "module",
-  "version": "4.12.3",
+  "version": "4.14.2",
   "browserslist": [
     "Chrome >= 118",
     "Edge >= 118",

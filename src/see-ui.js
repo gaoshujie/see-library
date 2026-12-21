@@ -1738,24 +1738,20 @@ function restoreHostLayers(root){
   });
 }
 
-/* 固定列表格横滑状态：滑离左端给容器加 .is-xscrolled（固定边界阴影出现），
-   滑到底加 .is-xend。幂等绑定，destroy 时解绑。 */
+/* 滑动表格横滑状态：离左端 .is-xscrolled（边界阴影出现），到底 .is-xend。 */
 const boundFixScrolls=new WeakMap();
-function initFixScrolls(root){
-  const scope=root&&root.querySelectorAll?root:document;
-  const els=[...(scope.querySelectorAll?scope.querySelectorAll('.tbl-scroll,.fix-scroll'):[])];
-  if(root&&root.classList&&(root.classList.contains('tbl-scroll')||root.classList.contains('fix-scroll')))els.unshift(root);
-  els.forEach(el=>{
-    if(boundFixScrolls.has(el))return;
-    const sync=()=>{const max=el.scrollWidth-el.clientWidth;
-      el.classList.toggle('is-xscrolled',el.scrollLeft>2);
-      el.classList.toggle('is-xscrollable',max>2);
-      el.classList.toggle('is-xend',max>2&&el.scrollLeft>=max-2);};
-    el.addEventListener('scroll',sync,{passive:true});
-    boundFixScrolls.set(el,()=>el.removeEventListener('scroll',sync));
-    sync();
-  });
-}
+const fixScrolls=root=>{const scope=root&&root.querySelectorAll?root:document;
+  const els=[...scope.querySelectorAll('.scroll-table,.tbl-scroll,.fix-scroll')];
+  if(root&&root.matches&&root.matches('.scroll-table,.tbl-scroll,.fix-scroll'))els.unshift(root);
+  return els;};
+function initFixScrolls(root){fixScrolls(root).forEach(el=>{
+  if(boundFixScrolls.has(el))return;
+  const sync=()=>{const max=el.scrollWidth-el.clientWidth;
+    el.classList.toggle('is-xscrolled',el.scrollLeft>2);
+    el.classList.toggle('is-xscrollable',max>2);
+    el.classList.toggle('is-xend',max>2&&el.scrollLeft>=max-2);};
+  el.addEventListener('scroll',sync,{passive:true});
+  boundFixScrolls.set(el,()=>el.removeEventListener('scroll',sync));sync();});}
 function initSeeUI(root){
   portalHostLayers(root||document);
   fieldsIn(root||document).forEach(initField);
@@ -1776,10 +1772,9 @@ function destroySeeUI(root){
     n++;
   });
   restoreHostLayers(root);
-  {const scope=root&&root.querySelectorAll?root:document;
-   (scope.querySelectorAll?scope.querySelectorAll('.tbl-scroll,.fix-scroll'):[]).forEach(el=>{
-     const off=boundFixScrolls.get(el);if(off){off();boundFixScrolls.delete(el);}
-     el.classList.remove('is-xscrolled','is-xscrollable','is-xend');});}
+  fixScrolls(root).forEach(el=>{const off=boundFixScrolls.get(el);
+    if(off){off();boundFixScrolls.delete(el);}
+    el.classList.remove('is-xscrolled','is-xscrollable','is-xend');});
   if(!boundFields.size){
     const fc=document.querySelector&&document.querySelector('.fake-cursor');
     if(fc){ const pp=fc.parentElement; if(fc.remove)fc.remove();
@@ -1788,7 +1783,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.12.3', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.14.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());

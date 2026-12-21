@@ -764,7 +764,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 {
   t('phone addon-select: chevron tight to code, 8px gap to input, wrap lifecycle',
     css.includes('.addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;')&&
-    css.includes('padding:0 calc(8px - var(--chev-w,12px)/5) 0 var(--m,6px)')&&
+    css.includes('padding:0 calc(8px - var(--chev-w,12px)/5) 0 calc(var(--m,6px) - var(--unit-inset,4px))')&&
     css.includes('.addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);')&&
     css.includes('.addon .addon-select-wrap svg{width:var(--chev-w,12px)!important;height:var(--chev-h,20px)!important')&&
     css.includes('--chev-w:10px;--chev-h:16px')&&css.includes('--chev-w:12px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
@@ -985,7 +985,7 @@ t('segmented radio label variant same geometry as button',
     js.includes("inner.replace('class=\"field','class=\"field disabled is-locked')")&&
     js.includes("'<$1 disabled'"));
   t('firstpage disabled unit box greyed, demo lock syncs field',
-    css.includes('.field.firstpage.disabled .unit-box{background:var(--see-surface-subtle);color:var(--see-disabled-text);cursor:default}')&&
+    css.includes('.field.firstpage.disabled .unit-box{background:transparent;color:var(--see-disabled-text);cursor:default}')&&
     read('src/demo.js').includes('setFieldLocked(field,on)'));
 }
 
@@ -1356,7 +1356,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.12.3');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.14.2');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2209,7 +2209,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4123 version synced',ctx.window.SeeUI.version==='4.12.3'&&read('package.json').includes('"version": "4.12.3"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.14.2'&&read('package.json').includes('"version": "4.14.2"'));
 }
 t('v4112 em-text descender room: fits without spurious vertical scrollbar',
   css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em}'));
@@ -2230,26 +2230,73 @@ t('v4121 addon unit-box switchable units with factor conversion',
 t('v4122 fixed boundary shadow = Ant Design official inset, old double shadow deleted',
   css.includes('width:30px')&&css.includes('bottom:-1px')&&css.includes('transition:box-shadow .3s')&&
   css.includes('box-shadow:inset 10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)')&&
-  css.includes(':scope.fix-scroll.is-xscrolled .fix-l-last::after')&&
+  css.includes(':scope.is-xscrolled :is(.fix-l-last,.fix-group-lead)::after')&&
   !css.includes('box-shadow:8px 0 10px -4px')&&!css.includes('width:18px;\n  transform:translateX(100%)'));
 t('v4120 fixed columns multi-offset + boundary shadow only when scrolled',
-  css.includes('left:var(--fix-left,0)')&&css.includes('.tbl-scroll.is-xscrolled .tbl .fix-l-last::after')&&
-  css.includes('.fix-cell{position:sticky;left:var(--fix-left,0)')&&
-  css.includes('.fix-scroll.is-xscrolled .fix-l-last')&&
+  css.includes('left:var(--fix-left,0)')&&css.includes('.is-xscrolled :is(.fix-l-last,.fix-group-lead)::after')&&
+  css.includes('.fix-l,.fix-cell,.fix-group-lead{position:sticky;left:var(--fix-left,0)')&&
+  css.includes('.scroll-table,.tbl-scroll{overflow:auto')&&
   js.includes('initFixScrolls')&&js.includes("classList.toggle('is-xscrolled'"));
 t('v4123 double-row header group lead carries shadow full header height',
-  css.includes('.fix-group-lead{position:sticky;left:var(--fix-left,0);z-index:7')&&
-  css.includes('.fix-scroll.is-xscrolled .fix-group-lead::after')&&
-  css.includes(':scope.fix-scroll.is-xscrolled .fix-group-lead::after')&&
-  body.includes('data-fix-demo="double-head"')&&body.includes('class="fix-group-lead"'));
+  css.includes('.fix-head .fix-cell,.fix-group-lead{z-index:7}')&&
+  css.includes(':is(.fix-l-last,.fix-group-lead)::after')&&
+  css.includes(':scope.is-xscrolled')&&
+  body.includes('data-scroll-demo')&&body.includes('rowspan="2"'));
 t('v4123 right-fixed header cell, empty body placeholder must not stick',
   css.includes('.fix-cell-r{position:sticky;right:var(--fix-right,0)')&&
-  css.includes('.fix-scroll.is-xscrollable:not(.is-xend) .fix-cell-r.fix-r-first::before')&&
+  css.includes('.is-xscrollable:not(.is-xend) .fix-r-first::before')&&
   js.includes("classList.toggle('is-xscrollable'")&&
   css.includes('表体空占位格禁止 sticky+不透明'));
 t('v4120 fixed-columns + true-size contrast demo units',
-  body.includes('data-demo-unit="fixed-columns"')&&body.includes('data-true-demo')&&
+  body.includes('data-demo-unit="scroll-table"')&&body.includes('data-true-demo')&&
   body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 3 = 300px')&&
-  read('src/demo.js').includes("'fixed-columns'"));
+  read('src/demo.js').includes("'scroll-table'"));
+t('v4125 header divider + shadow segments must not overlap',
+  css.includes('.fix-head-end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px')&&
+  css.includes('.fix-cell.fix-l-last::after,.fix-group-lead::after{bottom:0}')&&
+  css.includes('阴影各段首尾相接禁重叠')&&css.includes('.scroll-table thead tr:last-child th'));
+t('v4124 right op areas unified hover inset grey box',
+  css.includes('--op-inset:3px; --op-r:2px')&&css.includes('--op-inset:4px;--op-r:3px')&&css.includes('--op-inset:5px;--op-r:4px')&&
+  css.includes('.field .unit:not(:disabled):hover,.field .unit:focus-visible,.field .unit[aria-expanded="true"]{background:var(--see-unit-hover)')&&
+  css.includes('.field:not(.disabled) .chev:hover,.field.select-field.open .chev{background:var(--see-unit-hover)')&&
+  css.includes('.field.firstpage .unit-box:not(:disabled):hover')&&
+  css.includes('.addon .unit-box:not(:disabled):hover,.addon .unit-box:focus-visible,.addon .unit-box[aria-expanded="true"]')&&
+  css.includes('.field .icon-btn:not(:disabled):hover')&&css.includes('.field .text-btn:not(:disabled):hover')&&
+  css.includes('.addon .time-toggle:not(:disabled):hover')&&
+  css.includes('.addon:not(.select-only) .addon-select-wrap:not(:has(.addon-select:disabled)):hover')&&
+  css.includes('height:calc(var(--h) - 2*var(--op-inset))')&&
+  !css.includes('.field .unit:hover{color:var(--see-ink)}')&&!css.includes('.field .chev:hover{color:var(--see-ink)}'));
+t('v4130 scroll-table formal component: sticky double head + fixed cols + divider',
+  css.includes('.scroll-table thead tr:nth-child(2) th{top:var(--scroll-head-row,34px)}')&&
+  css.includes('box-shadow:inset 0 -1px var(--see-line)')&&
+  js.includes("'.scroll-table,.tbl-scroll,.fix-scroll'")&&
+  body.includes('滑动表格 ScrollTable')&&body.includes('data-scroll-demo')&&
+  read('src/demo.js').includes('滑动表格 ScrollTable')&&
+  !body.includes('data-demo-unit="fixed-columns"')&&!body.includes('固定表头 + 固定首列'));
+t('v4140 table system: sizes + filter/radio/colset/resize/virtual/responsive',
+  css.includes('.tbl[data-size="small"]{--tbl-pad-block:4px;--tbl-pad-inline:8px;font-size:12px}')&&
+  css.includes('.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:16px;font-size:14px}')&&
+  css.includes('.tbl .col-resize{')&&css.includes('.tbl .th-filter{')&&
+  css.includes('.tbl-virtual{')&&css.includes('.tbl-responsive td::before')&&
+  css.includes('.tbl tfoot.sticky td{position:sticky')&&
+  body.includes('data-demo-unit="table-size"')&&body.includes('data-th-filter')&&
+  body.includes('name="tbl-radio"')&&body.includes('data-virtual')&&
+  !body.includes('表格密度（行高随顶部全局尺寸）')&&
+  read('docs/TABLE-SYSTEM.md').includes('能力矩阵'));
+t('v4141 unit-box default transparent+divider, hover grey box divider yields',
+  css.includes('.field.firstpage .unit-box::before{content:"";position:absolute;left:0')&&
+  css.includes('.addon .unit-box::before{content:"";position:absolute;left:0')&&
+  css.includes('.addon .unit-box:not(:disabled):hover::before')&&
+  css.includes('.field.firstpage .unit-box:not(:disabled):hover::before')&&
+  !css.includes('.field.firstpage .unit-box::before{content:none}')&&
+  !css.includes('.field.white.firstpage .unit-box{background:var(--see-surface-muted)}')&&
+  !css.includes('.addon.white .unit-box,.addon.white-shadow .unit-box{background:var(--see-surface-muted)}')&&
+  !css.includes('.field.white-shadow.firstpage .unit-box{background:var(--see-surface-muted)}'));
+t('v4142 divider height = unit font-size*90% centered, hover yields',
+  (css.match(/height:calc\(var\(--font\)\*\.9\);background:var\(--see-line-strong\)/g)||[]).length===4&&
+  !/\.unit::before\{[^}]*height:var\(--icon\)/.test(css)&&
+  !css.includes('.unit-box::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:var(--icon)')&&
+  css.includes('--font:13px')&&css.includes('--font:14px')&&css.includes('--font:15px')&&
+  read('docs/API.md').includes('高=单位文字字号×90%'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
