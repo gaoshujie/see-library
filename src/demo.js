@@ -1,29 +1,30 @@
 /* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。
    核心已包 IIFE，演示也只经 SeeUI 出口取函数/图标注册表，不吃全局。 */
-const {iconSVG,fieldHTML,selectHTML,labeledHTML,icons:ICONS}=window.SeeUI;
+const {iconSVG,fieldHTML,selectHTML,labeledHTML,emTextHTML,icons:ICONS,iconWeights:ICON_WEIGHTS,iconGlyphStrokes:ICON_GLYPH_STROKES,setLocked:setFieldLocked}=window.SeeUI;
+const ICON_MAP=Object.fromEntries(ICONS.map(i=>[i[0],i]));
 /* 演示区：每种类型只摆一行，尺寸由顶部全局变量统一控制，不再小/中/大各摆一份 */
 function buildMainGrids(){
   const size='large';
   document.getElementById('grid-main').insertAdjacentHTML('beforeend',
-    '<div>'+fieldHTML(size,'plain','160%','')+'</div>'
-    + '<div>'+fieldHTML(size,'icon','160%','')+'</div>'
-    + '<div>'+fieldHTML(size,'unit','80','')+'</div>');
+    '<div data-demo-unit="input-number">'+fieldHTML(size,'plain','160%','')+'</div>'
+    + '<div data-demo-unit="input-number">'+fieldHTML(size,'icon','160%','')+'</div>'
+    + '<div data-demo-unit="input-number">'+fieldHTML(size,'unit','80','')+'</div>');
   document.getElementById('grid-slider').insertAdjacentHTML('beforeend',
-    '<div>'+fieldHTML(size,'slider','50%','')+'</div>');
+    '<div data-demo-unit="slider">'+fieldHTML(size,'slider','50%','')+'</div>');
   document.getElementById('grid-firstpage').insertAdjacentHTML('beforeend',
-    '<div>'+fieldHTML(size,'firstpage','274.873','')+'</div>');
+    '<div data-demo-unit="firstpage">'+fieldHTML(size,'firstpage','274.873','')+'</div>');
   const gridLabel = document.getElementById('grid-label');
   if(gridLabel){
     gridLabel.insertAdjacentHTML('beforeend',
-      '<div class="rowlab">输入框</div>'
-      + '<div>'+labeledHTML(size,'top','行高',fieldHTML(size,'icon','160%',''),{required:true})+'</div>'
-      + '<div>'+labeledHTML(size,'left','行高',fieldHTML(size,'icon','160%',''),{required:true})+'</div>'
-      + '<div class="rowlab">下拉</div>'
-      + '<div>'+labeledHTML(size,'top','字重',selectHTML(size,'','single','选项一'))+'</div>'
-      + '<div>'+labeledHTML(size,'left','字重',selectHTML(size,'','single','选项一'))+'</div>'
-      + '<div class="rowlab">首页面型</div>'
-      + '<div>'+labeledHTML(size,'top','视角',fieldHTML(size,'firstpage','274.873',''),{lock:true})+'</div>'
-      + '<div>'+labeledHTML(size,'left','视角',fieldHTML(size,'firstpage','274.873',''),{lock:true,locked:true})+'</div>');
+      '<div class="rowlab" data-demo-unit="label-pos">输入框</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'top','行高',fieldHTML(size,'icon','160%',''),{required:true})+'</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'left','行高',fieldHTML(size,'icon','160%',''),{required:true})+'</div>'
+      + '<div class="rowlab" data-demo-unit="label-pos">下拉</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'top','字重',selectHTML(size,'','single','选项一'))+'</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'left','字重',selectHTML(size,'','single','选项一'))+'</div>'
+      + '<div class="rowlab" data-demo-unit="label-pos">首页面型</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'top','视角',fieldHTML(size,'firstpage','274.873',''),{lock:true})+'</div>'
+      + '<div data-demo-unit="label-pos">'+labeledHTML(size,'left','视角',fieldHTML(size,'firstpage','274.873',''),{lock:true,locked:true})+'</div>');
   }
   /* 状态只演示不可用：默认/移入/操作在上方输入框上直接可见，不重复摆行 */
   document.querySelector('[data-mount="disabled"]').innerHTML =
@@ -183,7 +184,8 @@ document.addEventListener('click', e=>{
   b.setAttribute('aria-pressed', on);
   b.setAttribute('aria-label', on?'已锁定，点击解锁':'未锁定，点击锁定');
   b.innerHTML=iconSVG(on?'lock':'unlock',{weight:400});
-  const field=b.closest('.labeled')?.querySelector('.field');
+  const field=b.closest('.labeled')?.querySelector('.field')
+    || b.closest('.label-row')?.nextElementSibling;
   if(field) setFieldLocked(field,on);
 });
 
@@ -223,30 +225,30 @@ document.addEventListener('click', e=>{
   }
   function build(id){
     const g=document.getElementById(id); if(!g) return;
-    const row=(label,cell)=>'<div class="rowlab">'+label+'</div><div>'+cell+'</div>';
+    const row=(label,cell,unit)=>'<div class="rowlab" data-demo-unit="'+unit+'">'+label+'</div><div data-demo-unit="'+unit+'">'+cell+'</div>';
     g.insertAdjacentHTML('beforeend',
-      row('下拉单选',selectHTML(size,'','single','选项一'))
-      +row('带图标下拉',selectHTML(size,'','icon','左对齐'))
-      +row('可搜索下拉',selectHTML(size,'','search','选项二'))
-      +row('多选下拉',selectHTML(size,'','multi','已选 2 项'))
+      row('下拉单选',selectHTML(size,'','single','选项一'),'select')
+      +row('带图标下拉',selectHTML(size,'','icon','左对齐'),'select')
+      +row('可搜索下拉',selectHTML(size,'','search','选项二'),'select')
+      +row('多选下拉',selectHTML(size,'','multi','已选 2 项'),'select')
       +row('下拉状态','<div class="choice-row">'
         +selectHTML(size,'','single','选项一','disabled')
         +selectHTML(size,'','single','选项一','error')
-        +selectHTML(size,'','single','请选择','placeholder')+'</div>')
-      +row('勾选',chkRow(size))
-      +row('单选',radioRow(size))
-      +row('开关',switchRow(size))
-      +row('分段选择',segHTML(size,false))
-      +row('分段状态',segHTML(size,true))
-      +row('分段单选',segRadioHTML(size))
+        +selectHTML(size,'','single','请选择','placeholder')+'</div>','select')
+      +row('勾选',chkRow(size),'checkbox')
+      +row('单选',radioRow(size),'radio')
+      +row('开关',switchRow(size),'switch')
+      +row('分段选择',segHTML(size,false),'segmented')
+      +row('分段状态',segHTML(size,true),'segmented')
+      +row('分段单选',segRadioHTML(size),'segmented')
       +row('勾选组','<div class="choice-row" role="group" aria-label="勾选组">'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox" checked>选项一</label>'
         +'<label class="chk" data-size="'+size+'"><input type="checkbox">选项二</label>'
-        +'<label class="chk" data-size="'+size+'"><input type="checkbox">选项三</label></div>')
+        +'<label class="chk" data-size="'+size+'"><input type="checkbox">选项三</label></div>','checkbox-group')
       +row('单选按钮组','<span class="btn-group" role="radiogroup" aria-label="单选按钮组">'
         +'<button type="button" class="btn outline on" data-size="'+size+'" aria-pressed="true">选项一</button>'
         +'<button type="button" class="btn outline" data-size="'+size+'" aria-pressed="false">选项二</button>'
-        +'<button type="button" class="btn outline" data-size="'+size+'" aria-pressed="false">选项三</button></span>')
+        +'<button type="button" class="btn outline" data-size="'+size+'" aria-pressed="false">选项三</button></span>','radio-group')
     );
   }
   build('grid-select');
@@ -269,10 +271,11 @@ document.addEventListener('click', e=>{
   ['错误状态','<div><div class="field error" data-size="SIZE"><input value="abc"></div><div class="err">请输入数字</div></div>'],
  ];
  rows.forEach(([lab,tpl])=>{
-   g.insertAdjacentHTML('beforeend','<div class="rowlab">'+lab+'</div><div>'+tpl.replaceAll('SIZE','large')+'</div>');
+   const unit='input'+(['搜索','密码','日期/时间','颜色'].includes(lab)?' input-types':'');
+   g.insertAdjacentHTML('beforeend','<div class="rowlab" data-demo-unit="'+unit+'">'+lab+'</div><div data-demo-unit="'+unit+'">'+tpl.replaceAll('SIZE','large')+'</div>');
  });
  const extra =
-  '<div class="rowlab">多行文本</div><div><div class="field textarea"><textarea>多行文本…</textarea></div></div>';
+  '<div class="rowlab" data-demo-unit="input textarea">多行文本</div><div data-demo-unit="input textarea"><div class="field textarea"><textarea>多行文本…</textarea></div></div>';
  g.insertAdjacentHTML('beforeend',extra);
 
  /* 密码显隐由核心 SeeUI.init 绑定（图标 eye/eye-off 同步切换），演示不再重复绑 */
@@ -344,7 +347,14 @@ document.addEventListener('click', e=>{
  });
  const modal=document.getElementById('lib-modal');
  const drawer=document.getElementById('lib-drawer');
+ const sheet=document.getElementById('lib-sheet');
  const toasts=document.getElementById('lib-toasts');
+ /* 覆盖层不在任何演示单元内，路由会把它们留在隐藏 stash 里，
+    点「打开」只加 .open 却看不见。初始化时移到 body，关闭态
+    靠各自 display:none 隐藏，不挡页面。 */
+ [modal,drawer,sheet,toasts,document.getElementById('lib-action-sheet'),
+   document.getElementById('lib-m-dialog')]
+   .forEach(el=>{if(el)document.body.appendChild(el);});
  function toast(msg,cls){
    const t=document.createElement('div');
    t.className='toast'+(cls?' '+cls:''); t.textContent=msg;
@@ -380,13 +390,21 @@ document.addEventListener('click', e=>{
    if(e.target.closest('[data-close]')||e.target===modal){closeDlg(modal);return;}
    if(e.target.closest('[data-open-drawer]')){openDlg(drawer,'[data-close-drawer]');return;}
    if(e.target.closest('[data-close-drawer]')){closeDlg(drawer);return;}
+   if(e.target.closest('[data-open-sheet]')){openDlg(sheet,'[data-close-sheet]');return;}
+   if(e.target.closest('[data-close-sheet]')){closeDlg(sheet);return;}
+   const smBtn=e.target.closest('[data-settings-menu]');
+   document.querySelectorAll('.settings-menu.open').forEach(m=>{
+     if(!smBtn||m!==smBtn.nextElementSibling){m.classList.remove('open');
+       const b=m.previousElementSibling;if(b)b.setAttribute('aria-expanded','false');}});
+   if(smBtn){const m=smBtn.nextElementSibling;const open=m.classList.toggle('open');
+     smBtn.setAttribute('aria-expanded',open?'true':'false');return;}
    const ok=e.target.closest('[data-toast]');
    if(ok){toast(ok.dataset.toast,'ok');return;}
    const err=e.target.closest('[data-toast-err]');
    if(err){toast(err.dataset.toastErr,'err2');return;}
  });
  document.addEventListener('keydown',e=>{
-   const wrap=modal.classList.contains('open')?modal:drawer.classList.contains('open')?drawer:null;
+   const wrap=modal.classList.contains('open')?modal:drawer.classList.contains('open')?drawer:sheet.classList.contains('open')?sheet:null;
    if(e.key==='Tab'&&wrap){ /* 焦点困在弹框/抽屉内，aria-modal 才成立 */
      const items=[...wrap.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href],[tabindex]:not([tabindex="-1"])')]
        .filter(el=>el.offsetParent!==null);
@@ -396,7 +414,7 @@ document.addEventListener('click', e=>{
      return;
    }
    if(e.key!=='Escape')return;
-   [modal,drawer].forEach(w=>{if(w.classList.contains('open')){w.classList.remove('open');
+   [modal,drawer,sheet].forEach(w=>{if(w.classList.contains('open')){w.classList.remove('open');
      if(w._trigger&&w._trigger.isConnected)w._trigger.focus();w._trigger=null;}});
    document.querySelectorAll('.pop.open').forEach(p=>{p.classList.remove('open');
      const b=p.previousElementSibling; if(b)b.setAttribute('aria-expanded','false');});
@@ -717,6 +735,16 @@ document.addEventListener('click', e=>{
 
  /* ---- 图标系统：占位填充 + 用法样板 + 可搜索目录 ---- */
  (function(){
+   document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);});
+   document.querySelectorAll('[data-true-demo]').forEach(host=>{
+     const input=host.querySelector('[data-true-device-input]'),cap=host.querySelector('[data-true-cap]');
+     const sync=()=>{const h=Math.max(300,+input.value||900);host.style.setProperty('--true-device-height',h+'px');
+       if(cap)cap.textContent='封顶 = '+h+' ÷ 3 = '+Math.round(h/3)+'px';
+       host.querySelectorAll('[data-true-badge]').forEach(b=>{const px=+b.dataset.trueBadge;
+         const over=1.25*px+33>h/3;
+         b.textContent='真实 '+px+'px · 方框边长=真实字号 · '+(over?'超封顶 '+Math.round(h/3)+'px · 格内滚动':'装得下 · 完整展示无滚动条');});};
+     if(input)input.addEventListener('input',sync);sync();
+   });
    document.querySelectorAll('[data-see-icon]').forEach(el=>{
      el.innerHTML=iconSVG(el.dataset.seeIcon,{
        size:+el.dataset.iconSize||16,
@@ -920,18 +948,31 @@ document.addEventListener('click', e=>{
 
  /* ---- 目录数据：[分类, 英文, 演示区锚点, [[名称, 查找词],...]] ----
     顺序即演示区顺序：侧栏、总览卡片、样板区三处同序，同类放在一起。
-    组合样板（如面包屑/分割线、代码/链接）只归一类，另一入口跳到同一组合样板。 */
+    第三项是演示单元键（data-demo-unit）：点左侧哪一项，右侧只显示
+    那一个单元；共用一张卡/一整区的条目靠单元键拆开，绝不整卡整区带出。 */
  const CATS=[
-  ['通用','General','cat-general',[['按钮 Button','按钮'],['图标 Icon','图标 Icon'],['排版 Typography','排版 Typography'],['悬浮按钮 FloatButton','悬浮按钮'],['评论 Comment','评论 Comment'],['页头 PageHeader','页头 PageHeader'],['复合按钮 CompoundButton','复合按钮'],['设计令牌 Tokens','设计令牌']]],
-  ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout'],['弹性 Flex','弹性'],['栅格 Grid','栅格'],['间距 Space','弹性'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
-  ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航'],['锚点 Anchor','顶部导航'],['回到顶部','顶部导航'],['面包屑 Breadcrumb','面包屑'],['分割线 Divider','面包屑'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏'],['底部导航','底部导航'],['菜单栏 Menubar','菜单栏'],['命令栏 CommandBar','菜单栏']]],
-  ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框'],['数字输入 InputNumber','数值输入'],['滑杆 Slider','滑杆型'],['首页面型 FirstPageInput','首页面型'],['标签位置 LabelPosition','标签位置'],['搜索/密码/日期/颜色','常用类型'],['多行文本 Textarea','常用类型'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成'],['提及 Mentions','自动完成'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度'],['时间选择 TimePicker','时间选择'],['双滑杆/刻度','时间选择'],['颜色选择 ColorPicker','时间选择'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除'],['搜索按钮 Search','搜索按钮'],['数字范围 Range','数字范围'],['金额格式化 Amount','金额格式化'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框'],['勾选 Checkbox','选择框'],['单选 Radio','选择框'],['开关 Switch','选择框'],['分段 Segmented','选择框'],['勾选组 CheckboxGroup','勾选组'],['单选按钮组 RadioGroup','单选按钮组'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate'],['上传 Upload','评分 Rate'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡'],['开关按钮组 ToggleGroup','开关按钮组']]],
-  ['数据展示','Data Display','cat-display',[['表格 Table','主表格'],['图表 Chart','指标卡'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge'],['标签 Tag','徽标 Badge'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示'],['气泡卡片 Popover','文字提示'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
-  ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉'],['抽屉 Drawer','弹框 / 抽屉'],['轻提示 Toast','弹框 / 抽屉'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏'],['空状态 Empty','骨架屏'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩'],['倒计时','加载遮罩'],['异常页 403/404/500','异常页']]],
-  ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块'],['链接 Link','代码块'],['快捷键 kbd','代码块'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效'],['应用外壳 App','边框光效'],['日志 Log','日志 Log'],['无限滚动','无限滚动'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]
+  ['通用','General','cat-general',[['按钮 Button','按钮','button'],['图标 Icon','图标 Icon','icon'],['排版 Typography','排版 Typography'],['悬浮按钮 FloatButton','悬浮按钮'],['评论 Comment','评论 Comment'],['页头 PageHeader','页头 PageHeader'],['复合按钮 CompoundButton','复合按钮'],['设计令牌 Tokens','设计令牌','tokens']]],
+  ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout','layout'],['弹性 Flex','弹性','flex'],['栅格 Grid','栅格','grid'],['间距 Space','弹性','space'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
+  ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航','top-nav'],['锚点 Anchor','顶部导航','anchor'],['回到顶部','顶部导航','backtop'],['面包屑 Breadcrumb','面包屑','breadcrumb'],['分割线 Divider','面包屑','divider'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏','appbar'],['底部导航','底部导航','bottom-nav'],['菜单栏 Menubar','菜单栏','menubar'],['命令栏 CommandBar','菜单栏','command-bar']]],
+  ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
+  ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['表格固定列 FixedColumns','表格固定列','fixed-columns']]],
+  ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉','modal'],['抽屉 Drawer','弹框 / 抽屉','drawer'],['轻提示 Toast','弹框 / 抽屉','toast'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏','skeleton'],['空状态 Empty','骨架屏','empty'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩','watermark'],['倒计时','加载遮罩','countdown'],['异常页 403/404/500','异常页']]],
+  ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块','code'],['链接 Link','代码块','link'],['快捷键 kbd','代码块','kbd'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效','border-beam'],['应用外壳 App','边框光效','app-shell'],['日志 Log','日志 Log'],['无限滚动','无限滚动','infinite-scroll'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]
+ ];
+ /* ---- 移动端目录：与桌面目录是两套。顶部切「移动端」时左侧整套
+    换成下面这份（指南 + 七类移动组件，按 M3 官方分组），桌面分类一项都不留；
+    切回桌面端再整套换回。条目锚点是移动样板内的真实组件节点。 ---- */
+ const MOBILE_CATS=[
+  ['基础规范','Foundations',[['颜色 Color','m-color'],['排版 Typography','m-typography'],['形状 Shape','m-shape'],['动效 Motion','m-motion'],['状态 States','m-states']]],
+  ['操作','Actions',[['按钮 Buttons','m-buttons'],['图标按钮 IconButtons','m-icon-buttons'],['按钮组 ButtonGroup','m-button-group'],['分裂按钮 SplitButton','m-split'],['悬浮按钮 FAB','m-fab'],['扩展悬浮按钮 ExtendedFAB','m-fab-extended'],['悬浮按钮菜单 FABMenu','m-fab-menu'],['分段按钮 Segmented','m-segmented'],['工具栏 Toolbar','m-toolbar']]],
+  ['沟通','Communication',[['徽标 Badge','m-badge'],['横幅 Banner','m-banner'],['Snackbar','m-snackbar'],['提示 Tooltip','m-tooltip'],['进度 Progress','m-progress'],['加载 Loading','m-loading'],['下拉刷新 PullRefresh','m-pull-refresh']]],
+  ['容器','Containment',[['卡片 Card','m-card'],['轮播 Carousel','m-carousel'],['列表 List','m-list'],['分隔线 Divider','m-divider'],['对话框 Dialog','m-dialog'],['底部弹层 BottomSheet','m-bottom-sheet'],['侧边弹层 SideSheet','m-side-sheet'],['图片列表 ImageList','m-image-list'],['数据表格 DataTable','m-data-table']]],
+  ['导航','Navigation',[['顶栏 AppBar','m-appbar'],['底部应用栏 BottomAppBar','m-bottom-appbar'],['搜索 Search','m-search'],['导航栏 NavigationBar','m-tabbar'],['导航轨 NavigationRail','m-nav-rail'],['导航抽屉 NavigationDrawer','m-nav-drawer'],['标签页 Tabs','m-tabs'],['菜单 Menu','m-menu']]],
+  ['选择与输入','Selection & Input',[['文本框 TextField','m-textfield'],['选择框 Select','m-select'],['自动完成 Autocomplete','m-autocomplete'],['芯片 Chips','m-chips'],['勾选 Checkbox','m-checkbox'],['单选 Radio','m-radio'],['开关 Switch','m-switch'],['滑杆 Slider','m-slider'],['日期 DatePicker','m-date'],['时间 TimePicker','m-time'],['滚轮选择 Picker','m-picker']]],
+  ['SEE 扩展','SEE Extensions',[['数值行 NumField','m-numfield'],['步进 Stepper','m-stepper'],['数字键盘 NumberKeyboard','m-numkb'],['评分 Rate','m-rate'],['通告栏 NoticeBar','m-notice'],['步骤条 Steps','m-steps'],['折叠面板 Accordion','m-accordion'],['左滑操作 Swipe','m-swipe'],['骨架 Skeleton','m-skeleton'],['空状态 Empty','m-empty'],['回到顶部 BackTop','m-backtop'],['底部操作条 CTA','m-cta'],['头像 Avatar','m-avatar']]]
  ];
  /* ---- 查找索引：分区标题 + 每个组件条目 + 生成行标签 ---- */
- const index=[];const sideItems=[];
+ const index=[];const sideItems=[];const mobileSideItems=[];
  function addIndex(el,title,cat){
    if(!el||!title)return;
    if(!el.id)el.id='find-'+index.length;
@@ -945,7 +986,15 @@ document.addEventListener('click', e=>{
  document.querySelectorAll('.rowlab').forEach(lab=>{
    const t=lab.textContent.trim();if(t)addIndex(lab.nextElementSibling||lab,t,'输入/按钮');
  });
- function jump(entry){routeToEntry(entry);}
+ /* 移动条目进搜索索引（排在桌面条目之后，同名时桌面目录查找不被抢） */
+ MOBILE_CATS.forEach(([cat,en,items])=>items.forEach(([name,anchor])=>{
+   const el=document.getElementById(anchor);if(!el)return;
+   index.push({el,title:name,cat:'移动端 · '+cat,mobile:true,anchor,
+     key:(name+' 移动端 mobile '+cat+' '+en).toLowerCase()});
+ }));
+ function jump(entry){if(entry.btn){goToComponent(entry.btn.dataset.term,entry.btn);return;}
+   if(entry.mobileAnchor){const page=mobilePages().find(pg=>pg.hash===entry.mobileAnchor);if(page)routePage(page);return;}
+   routeToEntry(entry);}
  function findByTerm(term){
    const t=term.toLowerCase();
    return index.find(e=>e.title.toLowerCase().includes(t))||index.find(e=>e.key.includes(t));
@@ -964,19 +1013,18 @@ document.addEventListener('click', e=>{
  CATS.forEach(([cat,en,slug,items])=>{
    total+=items.length;
    const sideCat=document.createElement('div');sideCat.className='side-cat';
-   sideCat.innerHTML='<a href="#'+slug+'"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">'+iconSVG('chevron-down-narrow',{weight:400})+'</button>';sideGroups.appendChild(sideCat);
+   sideCat.innerHTML='<a href="#directory" aria-label="'+cat+'（回总览选组件）"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠'+cat+'目录">'+iconSVG('chevron-down-narrow',{weight:400})+'</button>';sideGroups.appendChild(sideCat);
    const section=document.createElement('section');section.className='overview-cat';section.dataset.cat=cat;
-   section.innerHTML='<h2><a href="#'+slug+'">'+cat+'</a><span>'+new Set(items.map(i=>i[1])).size+'</span></h2>';
+   section.innerHTML='<h2>'+cat+'<span>'+items.length+'</span></h2>';
    const grid=document.createElement('div');grid.className='overview-grid';
-   const seenTerms=new Set();
-   items.forEach(([name,term])=>{
+   items.forEach(([name,term,unit])=>{
      const side=document.createElement('button');side.type='button';side.className='side-item';
-     side.textContent=name;side.dataset.term=term;side.dataset.name=name;side.dataset.cat=cat;
+     side.textContent=name;side.dataset.term=term;side.dataset.name=name;side.dataset.cat=cat;side.dataset.en=en;
+     if(unit)side.dataset.unit=unit;
      side.addEventListener('click',()=>goToComponent(term,side));
      sideGroups.appendChild(side);sideItems.push(side);
-     if(seenTerms.has(term))return;seenTerms.add(term);
      const card=document.createElement('button');card.type='button';card.className='overview-card';
-     card.dataset.term=term;card.dataset.search=(name+' '+cat+' '+en).toLowerCase();
+     card.dataset.term=term;if(unit)card.dataset.unit=unit;card.dataset.search=(name+' '+cat+' '+en).toLowerCase();
      card.innerHTML='<div class="card-title">'+name+'</div><div class="card-meta">'+cat+' · '+en+'</div>';
      card.setAttribute('aria-label','查看'+name);
      card.addEventListener('click',()=>goToComponent(term,side));
@@ -984,7 +1032,7 @@ document.addEventListener('click', e=>{
    });
    section.appendChild(grid);overviewGroups.appendChild(section);
  });
- countEl.textContent='共 '+total+' 个组件入口 · '+CATS.length+' 大类 · 左侧目录可折叠，总览卡片已去重（同一样板只摆一张）';
+ countEl.textContent='共 '+total+' 个组件入口 · '+CATS.length+' 大类 · 左侧目录可折叠，总览卡片与左侧一一对应，点哪一项右侧只显示那一个组件';
  sideGroups.querySelectorAll('.side-toggle').forEach(btn=>btn.addEventListener('click',()=>{
    const cat=btn.closest('.side-cat').querySelector('b').textContent;
    const open=btn.getAttribute('aria-expanded')!=='true';
@@ -992,6 +1040,32 @@ document.addEventListener('click', e=>{
    sideItems.forEach(b=>{if(b.dataset.cat===cat)b.hidden=!open;});
  }));
  document.querySelector('[data-side-overview]').addEventListener('click',()=>setActiveSide(null));
+ /* ---- 移动端左侧目录（与桌面目录并列两套，设备切换时整套互换） ---- */
+ const sideGroupsMobile=document.getElementById('side-groups-mobile');
+ MOBILE_CATS.forEach(([cat,en,items])=>{
+   const sideCat=document.createElement('div');sideCat.className='side-cat';
+   sideCat.innerHTML='<a href="#mobile" aria-label="移动端'+cat+'（回总览选组件）"><b>'+cat+'</b></a><span class="side-count">'+items.length+'</span><button type="button" class="side-toggle" aria-expanded="true" aria-label="折叠移动端'+cat+'目录">'+iconSVG('chevron-down-narrow',{weight:400})+'</button>';
+   sideGroupsMobile.appendChild(sideCat);
+   items.forEach(([name,anchor])=>{
+     const side=document.createElement('button');side.type='button';side.className='side-item';
+     side.textContent=name;side.dataset.mobileAnchor=anchor;side.dataset.name=name;side.dataset.cat=cat;side.dataset.en=en;
+     side.addEventListener('click',()=>{const page=mobilePages().find(pg=>pg.hash===anchor);if(page)routePage(page);});
+     sideGroupsMobile.appendChild(side);mobileSideItems.push(side);
+   });
+ });
+ sideGroupsMobile.querySelectorAll('.side-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+   const cat=btn.closest('.side-cat').querySelector('b').textContent;
+   const open=btn.getAttribute('aria-expanded')!=='true';
+   btn.setAttribute('aria-expanded',open?'true':'false');btn.innerHTML=iconSVG(open?'chevron-down-narrow':'chevron-right',{size:16,weight:400});
+   mobileSideItems.forEach(b=>{if(b.dataset.cat===cat)b.hidden=!open;});
+ }));
+ /* 搜索索引只用目录条目：搜到哪一项，点开右侧就只显示那一个组件，
+    不再按分区标题/整卡标题跳进整区整卡。 */
+ const searchIndex=[
+   ...sideItems.map(b=>({title:b.dataset.name,cat:b.dataset.cat,btn:b,
+     key:(b.dataset.name+' '+b.dataset.cat+' '+b.dataset.en+' '+b.dataset.term).toLowerCase()})),
+   ...mobileSideItems.map(b=>({title:b.dataset.name,cat:'移动端 · '+b.dataset.cat,mobileAnchor:b.dataset.mobileAnchor,
+     key:(b.dataset.name+' 移动端 mobile '+b.dataset.cat+' '+b.dataset.en).toLowerCase()}))];
  /* ---- 顶部搜索：即时结果 + 键盘 ---- */
  const input=document.getElementById('finder-search');
  const results=document.getElementById('finder-results');
@@ -1000,10 +1074,8 @@ document.addEventListener('click', e=>{
    const q=input.value.trim().toLowerCase();
    if(!q){results.classList.remove('open');results.innerHTML='';shown=[];
      input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');return;}
-   const seen=new Set();shown=[];
-   index.forEach(e=>{
-     if(e.key.includes(q)&&!seen.has(e.title)){seen.add(e.title);shown.push(e);}
-   });
+   shown=[];
+   searchIndex.forEach(e=>{if(e.key.includes(q))shown.push(e);});
    shown=shown.slice(0,12);cur=shown.length?0:-1;
    const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
    results.innerHTML=shown.length
@@ -1088,21 +1160,61 @@ document.addEventListener('click', e=>{
   '反馈':'操作后必须给明确回音时使用：轻反馈用提示，阻断决策才用弹框。',
   '其他进阶':'通用组件覆盖不了的进阶场景才用；先确认基础组件真的不够，再引入。',
   '指南':'先看总览与原则，再进具体组件页；样式只改组件、页面框架固定，尺寸、主题在顶部切换。'};
- let docMoved=[]; // [{node,ph}]
- function docRestore(){docMoved.forEach(({node,ph})=>{if(ph.parentNode)ph.parentNode.insertBefore(node,ph);ph.remove();});docMoved=[];}
- function docCollect(entry){
-   const el=entry.el;if(!el)return[];
-   if(el.id==='directory'||el.id==='notes')return[el];
-   const sec=el.closest&&el.closest('.input-section');if(sec)return[sec];
-   const item=el.closest&&el.closest('.lib-item');if(item)return[item];
-   if(el.tagName==='H2'||el.classList.contains('cat-title')){
-     const out=[el];let n=el.nextElementSibling;
-     while(n&&n.tagName!=='H2'&&!n.classList.contains('cat-title')&&n.id!=='notes'){out.push(n);n=n.nextElementSibling;}
-     return out;}
-   const host=el.closest&&el.closest('.grid,.panel,.btn-panel,.icon-system');
-   return[host||el];
+ const MOBILE_WHEN={
+  '指南':'移动端是独立组件库：左侧目录整套是移动组件，按 Material Design 3（含 Expressive）规范，触控目标 ≥48、间隔 ≥8，桌面样式与尺寸变量不作用于它。',
+  '基础规范':'先定令牌再做组件：颜色成对使用容器色与 on- 色，排版、形状、动效与状态层整套引用令牌，不在组件里写死数值。',
+  '操作':'触发动作时使用：一个区域只放一个主操作，成组操作用按钮组或分裂按钮，FAB 只给页面级主动作。',
+  '沟通':'把状态说清楚时使用：轻回音用 Snackbar，持续提醒用横幅，进度与加载说明正在发生什么，状态不只靠颜色。',
+  '容器':'盛放内容时使用：列表与表格读数据，卡片与轮播给重点，阻断任务才用对话框，短任务用底部或侧边弹层。',
+  '导航':'用户需要知道在哪、能去哪、怎么回来时使用；一级入口 3–5 个用导航栏，宽度够时换导航轨，更多收进抽屉。',
+  '选择与输入':'需要填写或选择时使用：标签静息在框内、点击浮起，字号 ≥16 防 iOS 聚焦缩放；能选就不要让用户打字，错误说明紧贴字段。',
+  'SEE 扩展':'M3 之外为本产品补的移动组件：数值用 −/+ 触控钮先取整再逐格，空与骨架状态与正常态同等重要。'};
+ let docMoved=[];let docWraps=[];let docHidden=[];
+ function docRestore(){
+   docHidden.forEach(el=>el.removeAttribute('hidden'));docHidden=[];
+   docMoved.forEach(({node,ph})=>{if(ph.parentNode)ph.parentNode.insertBefore(node,ph);ph.remove();});docMoved=[];
+   docWraps.forEach(w=>w.remove());docWraps=[];
  }
- function docApi(name,cat){
+ /* 点左侧哪一项，右侧只显示那一个组件：
+    - 有演示单元键的条目只搬 data-demo-unit 标记的节点（同卡多组件、
+      输入/选择整区、移动整类页面卡都靠它拆开，绝不整卡整区带出）；
+    - 无单元键的条目本身就是一张单组件卡，只搬那张卡；
+    - 总览/Playground/说明是指南页，只搬它自己。 */
+ function unitNodes(unit){return [...document.querySelectorAll('[data-demo-unit~="'+unit+'"]')];}
+ function docCollect(page){
+   const el=page.entry&&page.entry.el;
+   if(page.mobileOverview)return {nodes:[el]};
+   if(page.mobile){
+     const nodes=unitNodes(page.hash);
+     return {nodes:nodes.length?nodes:[el],wrap:'see-mobile m-single',mobileWrap:true};
+   }
+   if(el&&el.id==='global-preview'){const bar=el.nextElementSibling;return {nodes:[bar,bar.nextElementSibling]};}
+   if(el&&(el.id==='directory'||el.id==='notes'))return {nodes:[el]};
+   if(page.unit){
+     const nodes=unitNodes(page.unit);
+     if(nodes.length){
+       if(nodes.every(n=>n.classList.contains('lib-item')))
+         return {nodes,wrap:nodes.length>1?'panel lib-grid':null};
+       if(nodes.length===1&&(nodes[0].classList.contains('btn-panel')||nodes[0].classList.contains('icon-system')))
+         return {nodes};
+       const rows=nodes.some(n=>n.classList.contains('rowlab'));
+       const wrap=page.unit==='label-pos'?'doc-only doc-only-rows-3'
+         :page.unit==='input-number'?'doc-only doc-only-cols3'
+         :rows?'doc-only doc-only-rows':'doc-only doc-only-stack';
+       return {nodes,wrap};
+     }
+   }
+   const item=el&&el.closest&&el.closest('.lib-item');
+   return {nodes:[item||el]};
+ }
+ function docApi(name,cat,mobile){
+   if(mobile)return '<table class="doc-api"><thead><tr><th>属性</th><th>取值</th><th>默认</th><th>说明</th></tr></thead><tbody>'
+     +[['作用域','.see-mobile','—','移动组件只在 .see-mobile 内生效，不引用桌面类与令牌'],
+       ['SeeMobile.init(root)','元素 / 省略为整页','—','绑定芯片、分段、开关、滑杆、数值行、弹层等行为；destroy(root) 解绑'],
+       ['触控几何','目标 ≥48 · 间隔 ≥8','—','Material Design 3 定版数值，无 hover 依赖，按下态反馈'],
+       ['主题','data-theme="dark" / "auto"','浅色','与桌面共用顶部主题切换，令牌整套换暗色']]
+      .map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="doc-api-name"':'')+'>'+c+'</td>').join('')+'</tr>').join('')
+     +'</tbody></table><p class="doc-note">完整参数与边界见 docs/API.md 移动端一节。</p>';
    const rows=[['data-size','small / medium / large','—','尺寸档位 26 / 32 / 40，圆角 4 / 6 / 8；顶部全局尺寸统一切换'],
     ['样式类','（默认灰底）/ .white 描边 / .white-shadow 白阴影','—','一个核心派生三种样式；只改组件本身，页面框架固定'],
     ['disabled','.disabled 或 disabled 属性','false','底色不变、只灰字，移入与点击都无反应'],
@@ -1113,60 +1225,132 @@ document.addEventListener('click', e=>{
    if(name.includes('图标'))rows.push(['iconSVG(name, opts)','size 16/20/24 · style outline/filled · weight 400/500/700/900','16 / outline / 400','像字体一样用，描边随字重，字面约占 em 框 85–90%']);
    return '<table class="doc-api"><thead><tr><th>属性</th><th>取值</th><th>默认</th><th>说明</th></tr></thead><tbody>'
      +rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="doc-api-name"':'')+'>'+c+'</td>').join('')+'</tr>').join('')
-     +'</tbody></table><p class="doc-note">完整参数与边界见 docs/API.md；演示区代码按钮可展开并复制样板 HTML。</p>';
+     +'</tbody></table><p class="doc-note">完整参数与边界见 docs/API.md。</p>';
  }
  let docCurrent=null;
  function routePage(page){
    if(!page)return;docRestore();docCurrent=page;
    const stage=document.getElementById('doc-stage');
-   const nodes=docCollect(page.entry);
-   nodes.forEach(node=>{const ph=document.createComment('doc-ph');node.parentNode.insertBefore(ph,node);
-     docMoved.push({node,ph});stage.appendChild(node);});
-   const special=page.cat==='指南';
+   const collected=docCollect(page);
+   let host=stage;
+   if(collected.wrap){
+     const wrap=document.createElement('div');wrap.className=collected.wrap;
+     if(collected.mobileWrap){
+       const src=page.entry.el.closest&&page.entry.el.closest('.see-mobile');
+       if(src&&src.dataset.theme)wrap.dataset.theme=src.dataset.theme;
+       if(src&&src.dataset.material)wrap.dataset.material=src.dataset.material;
+     }
+     stage.appendChild(wrap);docWraps.push(wrap);host=wrap;
+   }
+   const hideKey=page.mobile?page.hash:page.unit;
+   collected.nodes.forEach(node=>{const ph=document.createComment('doc-ph');node.parentNode.insertBefore(ph,node);
+     docMoved.push({node,ph});host.appendChild(node);
+     if(hideKey){
+       const hideEls=[...(node.querySelectorAll?node.querySelectorAll('[data-demo-hide~="'+hideKey+'"]'):[])];
+       if(node.matches&&node.matches('[data-demo-hide~="'+hideKey+'"]'))hideEls.push(node);
+       hideEls.forEach(h=>{if(!h.hidden){h.hidden=true;docHidden.push(h);}});
+     }});
+   const special=page.cat==='指南'&&!page.mobile;
+   /* 页面属于哪套库，左侧目录就整套切到哪套（设备切换逻辑在 IIFE 外监听） */
+   document.dispatchEvent(new CustomEvent('see-device',{detail:page.mobile?'mobile':'desktop'}));
    document.getElementById('doc-title').textContent=page.name;
+   document.querySelector('.doc-crumb a').textContent=page.mobile?'移动端组件':'组件';
    document.getElementById('doc-crumb-cat').textContent=page.cat;
-   const desc=(page.entry.el.querySelector&&page.entry.el.querySelector('.lib-desc')?.textContent)||page.desc||'';
-   document.getElementById('doc-lead').textContent=desc||CAT_WHEN[page.cat]||'';
-   document.getElementById('doc-meta').innerHTML=[page.cat,'尺寸 26 / 32 / 40','样式 灰底 / 描边 / 白阴影','主题 浅色 / 暗色']
+   const desc=page.desc||(!page.unit&&page.entry.el.querySelector&&page.entry.el.querySelector('.lib-desc')?.textContent)||'';
+   document.getElementById('doc-lead').textContent=desc||(page.mobile?MOBILE_WHEN[page.cat]:CAT_WHEN[page.cat])||'';
+   document.getElementById('doc-meta').innerHTML=(page.mobile
+     ?[page.cat,'移动端 · Material Design 3','触控 ≥48','主题 浅色 / 暗色']
+     :[page.cat,'尺寸 26 / 32 / 40','样式 灰底 / 描边 / 白阴影','主题 浅色 / 暗色'])
      .map(t=>'<span>'+t+'</span>').join('');
-   document.getElementById('doc-when-text').textContent=CAT_WHEN[page.cat]||'';
+   document.getElementById('doc-when-text').textContent=(page.mobile?MOBILE_WHEN[page.cat]:CAT_WHEN[page.cat])||'';
    document.getElementById('doc-when-sec').hidden=special;
    document.getElementById('doc-api-sec').hidden=special;
    document.getElementById('doc-a11y-sec').hidden=special;
-   if(!special)document.getElementById('doc-api-body').innerHTML=docApi(page.name,page.cat);
-   const pages=docPages(),i=pages.indexOf(page);
+   if(!special)document.getElementById('doc-api-body').innerHTML=docApi(page.name,page.cat,page.mobile);
+   const pages=page.mobile?mobilePages():docPages(),i=pages.indexOf(page);
    const prev=document.getElementById('doc-prev'),next=document.getElementById('doc-next');
    const setPager=(btn,p,lab)=>{btn.disabled=!p;btn.textContent=p?lab+'：'+p.name:'';btn.onclick=p?()=>routePage(p):null;};
    setPager(prev,pages[i-1],'← 上一页');setPager(next,pages[i+1],'下一页 →');
    sideItems.forEach(b=>b.classList.toggle('on',b===page.btn));
+   mobileSideItems.forEach(b=>b.classList.toggle('on',b===page.btn));
    document.querySelector('[data-side-overview]')?.classList.toggle('on',page.name==='组件总览');
+   document.querySelector('[data-mobile-overview]')?.classList.toggle('on',!!page.mobileOverview);
    document.querySelectorAll('.docs-top nav a').forEach(a=>a.classList.toggle('on',
      (page.name==='组件总览'&&a.getAttribute('href')==='#directory')
      ||(page.name.startsWith('Playground')&&a.getAttribute('href')==='#global-preview')
      ||(page.name==='使用说明'&&a.getAttribute('href')==='#notes')));
-   const hid=page.entry.el.id;if(hid&&location.hash!=='#'+hid)history.replaceState(null,'','#'+hid);
+   const hid=page.hash||page.entry.el.id;if(hid&&location.hash!=='#'+hid){try{history.replaceState(null,'','#'+hid);}catch(e){/* file:// 预览不许改历史，路由本身不受影响 */}}
    document.title=page.name+' · SEE 组件库';
    window.scrollTo({top:0});
+   /* Chromium 在 load 时还会按 hash 滚到锚点元素处（实测打开即
+      scrollY=370、标题被顶出屏），下一帧与 load 后各回顶一次 */
+   requestAnimationFrame(()=>window.scrollTo({top:0}));
+   if(document.readyState!=='complete')
+     window.addEventListener('load',()=>window.scrollTo({top:0}),{once:true});
    if(applyGlobalStyleSize)applyGlobalStyleSize();
  }
  function docPages(){
    if(docPages.cache)return docPages.cache;
    const pages=[
-    {name:'组件总览',cat:'指南',entry:{el:document.getElementById('directory')},desc:'一套我们自己的组件规则：三档尺寸、三种样式、一个核心派生。点左侧目录或下方卡片，进入单个组件的详细页。'},
-    {name:'Playground 全局预览',cat:'指南',entry:{el:document.getElementById('global-preview')},desc:'典型用法先行：样式只改组件、页面框架固定，尺寸、主题在顶部切换，这里只切换状态。'},
-    {name:'使用说明',cat:'指南',entry:{el:document.getElementById('notes')},desc:'几何、交互与架构口径的完整说明。'}];
-   sideItems.forEach(btn=>{const entry=findByTerm(btn.dataset.term);
-     if(entry)pages.push({name:btn.dataset.name,cat:btn.dataset.cat,entry,btn});});
+    {name:'组件总览',cat:'指南',hash:'directory',entry:{el:document.getElementById('directory')},desc:'一套我们自己的组件规则：三档尺寸、三种样式、一个核心派生。点左侧目录或下方卡片，右侧只显示那一个组件。'},
+    {name:'Playground 全局预览',cat:'指南',hash:'global-preview',entry:{el:document.getElementById('global-preview')},desc:'典型用法先行：样式只改组件、页面框架固定，尺寸、主题在顶部切换，这里只切换状态。'},
+    {name:'使用说明',cat:'指南',hash:'notes',entry:{el:document.getElementById('notes')},desc:'几何、交互与架构口径的完整说明。'}];
+   sideItems.forEach(btn=>{
+     const unit=btn.dataset.unit||null;
+     const entry=findByTerm(btn.dataset.term)
+       ||(unit?{el:document.querySelector('[data-demo-unit~="'+unit+'"]')}:null);
+     if(entry&&entry.el)pages.push({name:btn.dataset.name,cat:btn.dataset.cat,entry,btn,unit,
+       hash:unit?'d-'+unit:(entry.el.id||undefined)});
+   });
+   pages.forEach((pg,i)=>{if(!pg.hash){if(!pg.entry.el.id)pg.entry.el.id='find-'+i;pg.hash=pg.entry.el.id;}});
    docPages.cache=pages;return pages;
  }
+ function mobilePages(){
+   if(mobilePages.cache)return mobilePages.cache;
+   const pages=[{name:'移动端总览',cat:'指南',mobile:true,mobileOverview:true,hash:'mobile',
+     entry:{el:document.getElementById('mobile')},
+     desc:'独立的移动端组件库，按 Material Design 3 规范从零做，不参照桌面端组件。点左侧目录或总览里任意一个组件，右侧只显示那一个组件。'}];
+   MOBILE_CATS.forEach(([cat,en,items])=>items.forEach(([name,anchor])=>{
+     const el=document.getElementById(anchor);if(!el)return;
+     pages.push({name,cat,mobile:true,hash:anchor,anchorEl:el,entry:{el},
+       btn:mobileSideItems.find(b=>b.dataset.mobileAnchor===anchor),desc:MOBILE_WHEN[cat]});
+   }));
+   mobilePages.cache=pages;return pages;
+ }
  function routeToEntry(entry,name,cat,btn){
+   if(entry.mobile){const page=mobilePages().find(p=>p.hash===entry.anchor);if(page){routePage(page);return;}}
    const pages=docPages();
    let page=btn?pages.find(p=>p.btn===btn):pages.find(p=>p.entry.el===entry.el);
-   if(!page)page={name:name||entry.title,cat:cat||'组件',entry,btn};
+   if(!page)page={name:name||entry.title,cat:cat||'组件',entry,btn,unit:btn&&btn.dataset.unit||null};
    routePage(page);
  }
+ function pageByUnit(unit){return docPages().find(p=>p.unit===unit);}
+ /* 旧整区/分类锚点映射到单个组件页或总览，绝不再把整区整类搬出来 */
+ const SECTION_UNIT={inputs:'input',select:'select',buttons:'button',icons:'icon','icon-system':'icon',
+   tables:'table',charts:'chart','input-number':'input-number',slider:'slider',firstpage:'firstpage',
+   states:'input','label-pos':'label-pos',common:'input',advanced:'input'};
+ /* 旧合并锚点兼容：拆开后旧链接落到对应单项，不再整组带出 */
+ const MOBILE_ALIAS={'m-selection':'m-switch','m-date-time':'m-date','m-avatar-badge':'m-avatar',
+   'm-skeleton-empty':'m-skeleton','m-sheet-entry':'m-bottom-sheet','m-wavy':'m-progress'};
  function routeById(id){
+   if(MOBILE_ALIAS[id])id=MOBILE_ALIAS[id];
+   if(id.startsWith('d-')){const page=pageByUnit(id.slice(2));if(page){routePage(page);return true;}}
+   const mPage=mobilePages().find(p=>p.hash===id);
+   if(mPage){routePage(mPage);return true;}
    const el=document.getElementById(id);if(!el)return false;
+   if(id==='directory'||id==='global-preview'||id==='notes'){
+     routePage(docPages().find(p=>p.hash===id));return true;}
+   if(id in SECTION_UNIT){routePage(pageByUnit(SECTION_UNIT[id]));return true;}
+   if(id.startsWith('cat-')||id==='library'){routePage(docPages()[0]);return true;}
+   if(el.closest&&el.closest('.m-page-card')){
+     const unitEl=el.closest('[data-demo-unit]');
+     const anchor=unitEl&&unitEl.dataset.demoUnit.split(' ')[0];
+     const page=anchor&&mobilePages().find(p=>p.hash===anchor);
+     routePage(page||mobilePages()[0]);return true;}
+   if(el.closest&&el.closest('#mobile')){routePage(mobilePages()[0]);return true;}
+   const unitEl=el.closest&&el.closest('[data-demo-unit]');
+   if(unitEl)for(const u of unitEl.dataset.demoUnit.split(' ')){
+     const page=pageByUnit(u);if(page){routePage(page);return true;}}
    const pages=docPages();
    const page=pages.find(p=>p.entry.el===el)||pages.find(p=>p.entry.el.contains&&p.entry.el.contains(el));
    if(page){routePage(page);return true;}
@@ -1183,20 +1367,61 @@ document.addEventListener('click', e=>{
  document.addEventListener('click',e=>{
    const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
    const id=a.getAttribute('href').slice(1);if(!id)return;
+   /* 演示区内部的链接（锚点/面包屑/链接样板）只是样板，不跳走；
+      总览与移动总览里的入口链接照常路由到单个组件 */
+   if(a.closest('#doc-stage')&&!a.closest('#directory,#mobile')){e.preventDefault();return;}
    if(routeById(id))e.preventDefault();
  });
  window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);
-   if(id&&(!docCurrent||docCurrent.entry.el.id!==id))routeById(id);});
+   if(id&&(!docCurrent||(docCurrent.hash||docCurrent.entry.el.id)!==id))routeById(id);});
  if(!(location.hash&&routeById(location.hash.slice(1))))routePage(docPages()[0]);
 })();
+
+/* 设备切换（顶部导航）：桌面端与移动端是两套独立组件库，左侧目录
+   也是两套——切「移动端」左侧整套换成移动目录（桌面分类一项不留），
+   切回桌面端整套换回；桌面样式/尺寸变量在移动端隐藏且不作用于
+   移动组件；不存在把桌面组件变换成移动形态的层，页面框架不收窄。 */
+function setTopDevice(device,navigate=true){
+  const mobile=device==='mobile';
+  document.querySelectorAll('[data-top-device]').forEach(b=>{
+    const on=b.dataset.topDevice===device;b.classList.toggle('on',on);
+    b.setAttribute('aria-pressed',on?'true':'false');});
+  document.querySelectorAll('[data-top-size],[data-top-env]').forEach(b=>{b.disabled=mobile;});
+  document.querySelectorAll('.desktop-top-only').forEach(g=>{g.hidden=mobile;});
+  const sideDesktop=document.getElementById('side-desktop');
+  const sideMobile=document.getElementById('side-mobile');
+  if(sideDesktop)sideDesktop.hidden=mobile;
+  if(sideMobile)sideMobile.hidden=!mobile;
+  document.getElementById('docs-side')?.setAttribute('aria-label',mobile?'移动端组件目录':'桌面端组件目录');
+  const finder=document.getElementById('finder-search');
+  if(finder)finder.placeholder=mobile?'输入关键字搜索移动组件…':'输入关键字搜索…';
+  try{localStorage.setItem('see-ui-device',device);}catch(_){}
+  if(navigate) location.hash=mobile?'mobile':'directory';
+}
+/* 路由到哪套库的页面，目录就跟到哪套（搜索/面包屑/上下页都走这里） */
+document.addEventListener('see-device',e=>setTopDevice(e.detail,false));
+document.querySelectorAll('[data-top-device]').forEach(btn=>{
+  btn.addEventListener('click',()=>setTopDevice(btn.dataset.topDevice));
+});
+document.querySelectorAll('[data-side-mobile]').forEach(a=>{
+  a.addEventListener('click',()=>setTopDevice('mobile',false));
+});
+try{
+  const h=location.hash.slice(1);
+  if(h==='mobile'||h.startsWith('m-'))setTopDevice('mobile',false);
+  else if(h)setTopDevice('desktop',false);
+  else if(localStorage.getItem('see-ui-device')==='mobile')setTopDevice('mobile');
+}catch(_){}
 
 /* 主题切换（顶部导航）：改 body.see-ui 的 data-theme，令牌整套换暗色，全页生效，组件不重渲染 */
 document.querySelectorAll('[data-top-theme]').forEach(btn=>{
   btn.addEventListener('click',()=>{
     document.querySelectorAll('[data-top-theme]').forEach(b=>{
       b.classList.toggle('on',b===btn);b.setAttribute('aria-pressed',b===btn?'true':'false');});
-    if(btn.dataset.topTheme==='light')document.body.removeAttribute('data-theme');
-    else document.body.dataset.theme=btn.dataset.topTheme;
+    const apply=el=>{if(btn.dataset.topTheme==='light')el.removeAttribute('data-theme');
+      else el.dataset.theme=btn.dataset.topTheme;};
+    apply(document.body);
+    document.querySelectorAll('.see-mobile').forEach(apply);
   });
 });
 

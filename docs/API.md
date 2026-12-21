@@ -71,3 +71,151 @@ Firefox 日期原生图标不可控；图表/业务模板与核心组件同库�
 - 浏览器：现代版 Chrome/Edge ≥118、Safari ≥17.4、Firefox ≥128；旧版用 dist/see-ui-compat.css
   （无 @scope/color-mix/:has 依赖，暗色半透明非像素等价，见 README）。
 - 演示专用样式在 src/demo.css，不进 dist；查找框 36/顶栏 64 等演示档外高度只在那里。
+
+## 表头与真尺寸预览（v4.11.0，字阶页沉淀）
+
+- 表头下拉 `.th-btn`：默认纯文字+灰箭头（图标走 `iconSVG('chevron-down-narrow')`），
+  悬停/展开（`aria-expanded="true"`）/键盘聚焦灰底圆角 pill
+  （`--see-surface-muted`）、箭头变蓝、展开箭头翻转；`.th-val` 放蓝色当前值；
+  `disabled` 灰字无反应。同类表头控件共用这一套，禁止各写特例底色。
+- 双行分组表头 `.tbl-group-head` + `.tbl-group-name`（色点 `i` + 组名 + `small` 注）：
+  第一行组名横排跨本组列，列模板由宿主 `grid-template-columns` 给；组名不进窄列竖排。
+- 真尺寸预览 `.true-preview`（`.true-preview-badge` 标注 / `.true-preview-view` 格内滚动 /
+  `.true-preview-inner` 内容）：字号=真实 px 不缩小不封顶，超出只在格内滚动，
+  整块（徽标+视窗）高封顶当前设备分辨率高的 1/3：
+  `max-height:calc(var(--true-device-height,100vh)/3)`，宿主把设备
+  分辨率高（CSS px，如逻辑分辨率高÷DPR，取不到用 `screen.height`）
+  设到 `--true-device-height`，改设备参数时同步更新，封顶自动跟随；
+  `.size-box` 参照方块边长由宿主设为真实字号。
+  内容四周 3px 内边距不可省——方块贴滚动视窗角会被视窗圆角裁掉角。
+  视窗高随内容：装得下横竖都不出滚动条，超 1/3 才封顶格内滚动；
+  `.em-text` 底部 .25em 是拉丁下伸部（p 等）墨迹空间，不可省，
+  否则墨迹撑高可滚动区、装得下也出竖滚动条。
+- EM 框 `.em-text`：方块字（汉字/假名/谚文）逐字 `.em-ch` 1em×1em 方框；
+  拉丁等非方块字整词一个 `.em-word` 长框（高 1em、宽=自然宽度、自然字距），
+  空格 `.em-space` 自然宽。描边恒定 0.5px、10% 黑，相邻框共用边只画一条；
+  `SeeUI.emTextHTML(text)` 通用分词生成单元，宿主只给 `.em-text` 设真实字号。
+- 输入组前置图标拖动 `.addon .pre[data-drag]`：与 `.field .drag` 同套等差拖动
+  （Pointer Lock 光标回按下处、锁定失败恢复原值不兜底），1px = 一个 `step`
+  （`data-drag-step` 可覆盖），钳 min/max，派发 input/change。图标用语义图标
+  （距离 `length`、视角 `angle`、比例 `percent`、宽高 `w/h`），中号 20px。
+- 输入组单位盒 `.addon .unit-box`：同首页面型单位盒几何（内嵌灰圆角
+  小盒、上/下/右等距小3/中4/大5、窄箭头封顶中号）。按钮写
+  `data-unit="当前值"` 与 `data-unit-groups` 分组 JSON，选项
+  `{value,label,face,factor,step,decimals}`，`factor`=折合基准单位倍数；
+  切换按 factor 换算数值保持实际量不变、同步 step/min/max 与按钮
+  `data-unit/data-factor`，派发 input/change 与 `see-unit-change`
+  （detail `{from,to,value}`）。菜单分组标题不可点、键盘可达、传送
+  body 不被祖先裁切；无 factor 只换标签。宿主读实际量：
+  `value × data-factor`（基准单位）。
+- 菜单项 `.menu .menu-item`（名称左 + `.menu-val` 值右）+ 分组标题 `.menu-lab`
+  + 长菜单滚动 `.menu-scroll`：选中 `.on` 蓝字浅蓝底、悬停灰底，浅色整块。
+
+- 表格固定列 `.tbl-scroll .fix-l`（Ant Design fixed columns 形式）：左侧列
+  sticky 不动，右侧内容滑过去被固定列完全遮住。多列固定每列设
+  `--fix-left`=前面固定列宽之和，最后一列加 `.fix-l-last`；横滑离左端后
+  容器自动加 `.is-xscrolled`（`SeeUI.init` 绑定，destroy 解绑），此时才在
+  固定边界出现阴影（Ant Design 官方形式：最后一列 ::after 宽 30px、
+  bottom:-1px、translateX(100%)，横滑后 inset 10px 0 8px -8px 黑 15%，
+  transition .3s；未滑无阴影，不给固定格加外阴影、不铺渐变带。
+  容器本身是作用域根时选择器带作用域根变体，否则选不中根、阴影不出现）。固定格背景不透明（`--fix-bg` 可覆盖，
+  斑马/悬停自动跟随），表头固定格 z 高于普通表头与分组行。grid 布局
+  （div 行）用 `.fix-scroll` 容器 + `.fix-cell`（表头行加 `.fix-head`），
+  规则相同；双行表头上行分组行也属于表格，分组行左侧跨全部固定列
+  的空白格用 `.fix-group-lead`（sticky 不透明 + 自带同一条阴影带，
+  遮罩与阴影贯穿表头全高；只给列名行加 `.fix-l-last` 时分组行那段
+  无阴影、分组条贴边界露头，字阶页实查）。右侧真固定列（表头操作/
+  设置）用 `.fix-cell-r`（`--fix-right`），阴影 opt-in `.fix-r-first`
+  （未滑到底才有，容器 `.is-xscrollable/.is-xend` 自动切换）；表体空
+  占位格禁止 sticky+不透明，否则停在内容中间形成竖条盖住滑过内容
+  （字阶页预览列实查），占位格透明不定位。
+
+- 带标签开关行 `.switch-row`（标签+`.switch`，整行可点）；info 提示
+  `.info-tip`；底部横滚动条 `.xbar/.xbar-thumb`；浮动工具条
+  `.float-bar`；弹层面板 `.pop-panel`；虚线添加按钮 `.btn-dashed`。
+
+## 移动端组件库（v4.6.0 · 独立成库，Material Design 3）
+
+移动端是**独立的一套**，不是桌面组件的移动形态：自己的令牌
+`src/mobile-tokens.css`（`--sm-*`）、样式 `src/see-mobile.css`
+（`@scope (.see-mobile)`）、行为 `src/see-mobile.js`
+（`window.SeeMobile`，`init/destroy`）。不引用任何桌面端类/令牌，
+没有 `data-device` 变换层；与桌面只共享品牌蓝（种子色）、字体与
+图标语言，保证一整套感觉。发布文件 `dist/see-mobile.css/js`，
+可单独引入。演示顶部切「移动端」进入移动目录，桌面样式/尺寸
+变量不作用于移动组件。
+
+v4.0.0 按 M3 + Expressive 官方清单补全至 62 项目录（基础规范/
+操作/沟通/容器/导航/选择与输入/SEE 扩展），对照表见
+docs/MATERIAL3-COVERAGE.md。新增选择框/自动完成/横幅/侧边弹层/
+底部应用栏/下拉刷新/图片列表/数据表格与各组件变体，行为属性
+data-m-select/data-m-autocomplete/data-m-banner/data-m-side-sheet/
+data-m-pull-refresh/data-m-date-range/data-m-slider-range 等，
+全部 SeeMobile.init 绑定、destroy 解绑。
+
+规范依据：Material Design 3 为主干（色角色 primary/container/
+secondary-container/surface-container-*/outline、形状
+4/8/12/16/28/全圆角、字阶、状态层 hover 8%/按下 10%），吸收
+iOS HIG 安全区与底部操作、Meta Astryx 语义令牌/4px 间距、
+Uber Base 底部全宽主操作条与 sheet 为主容器。几何：触控 ≥48、
+间隔 ≥8、顶栏 64、导航栏 80（药丸指示 64×32）、FAB 56、
+按钮视觉高 40、文本框 56、芯片 32、列表 56/72/88、开关 52×32、
+对话框/底部弹层圆角 28。
+
+- 输入（移动原生形态）：`.m-textfield` filled / `.outlined` 线框，
+  标签与框连成一体框内浮动（空未聚焦 16px 静息、聚焦/有值浮起
+  12px；outlined 标签骑线开缺口），左对齐、字号 16；前置图标
+  `.m-leading`（文字起点 52）、尾随钮 `.m-trailing`（48 命中）、
+  前后缀 `.m-prefix/.m-suffix`（静息隐藏、标签浮起才出现）、`.error`
+  + `.m-supporting` 帮助/错误/字数；`data-m-password` 密码显隐。
+  多行标签静息对齐首行；outlined 浮起缺口恒距边 16，缺口底色跟随
+  卡片/弹层/对话框，宿主自定义底色覆盖 `--sm-textfield-label-bg`。
+  标记须带 `placeholder=" "` 支撑静息标签（init 会自动补）。
+- 数值行 `.m-numfield`：filled 框（标签框内浮动 + 值 20px 粗左对齐）
+  + 右侧操作组：单位文字钮 `.m-unit` + 步进组
+  `.m-step-group>.m-num-btn[data-m-step]`（−|+ 连体药丸，48、
+  长按连发、先取整再逐格）+ 锁 `.m-lock[data-m-lock]`
+  （锁定=整行禁用、锁仍可点）。分段 `.m-seg` 选中段满幅填充，
+  对勾放 `.m-seg-check`（选中才显示）。
+  独立步进 `.m-stepper[data-m-stepper]` 同规则。
+- 结构/导航：`.m-appbar`（.medium/.large/.center/.scrolled）、
+  `.m-search` + `.m-search-view`、`data-m-search` 清除/建议回填、
+  `.m-tabbar`、`.m-nav-rail`、`.m-nav-drawer`、`.m-tabs[data-m-tabs]`。
+- 动作/选择：`.m-btn`（.tonal/.elevated/.outlined/.text）、
+  `.m-icon-btn`、`.m-chip[data-m-chip]`、`.m-seg[data-m-seg]`、
+  `.m-switch[data-m-switch]`、`.m-check/.m-radio`、`.m-slider`
+  （填充随值、气泡）、`.m-menu[data-m-menu]` 键盘、
+  `.m-btn-group/.m-split-btn/.m-fab-menu/.m-toolbar`（Expressive；
+  按钮组/分段单选互斥、`data-m-multi` 多选，工具栏 toggle 各自
+  独立、`.vertical` 竖排、`.vibrant`、`.docked` 停靠；整组一个
+  Tab 停靠点、方向键移动，分裂开关 ↓/↑ 打开菜单并聚焦首/末项）。
+  侧边弹层打开钮 `data-m-side-sheet-open`（无值开关同容器内弹层，
+  有值按 id 打开覆盖层）。
+- 容器/反馈：`.m-list>.m-cell`、`.m-card`、`.m-progress`、
+  `.m-loading`、`.m-badge/.m-divider/.m-avatar/.m-skeleton/.m-empty`、
+  `.m-carousel`、`.m-tooltip-wrap`、`.m-date-picker`（核心渲染月历）、
+  `.m-clock-picker`、`.m-swipe` 左滑行。
+- 弹层：`.m-sheet-wrap[data-m-sheet]>.m-sheet`（圆角 28、抓手视觉
+  32×4 命中 144×48、拖拽/轻点抓手/点遮罩/Esc 关闭、进出滑移动效、
+  焦点困/回焦；容器可自带 `.see-mobile` 作作用域根）、`.m-action-sheet`、
+  `.m-picker` 滚轮、`.m-dialog`、`.m-snackbar`、`.m-cta-bar`。
+  打开用 `data-open-sheet="id"` / `data-open-action-sheet="id"`。
+  覆盖层叠加（v4.10.0）：弹层/对话框/菜单/选择/搜索建议/长按提示
+  打开时入同一叠加栈，Esc 只关最上层（焦点不在层内也关）；模态层
+  在栈中时锁背景滚动（关完恢复宿主原 overflow），模态叠模态后开
+  者层级自动抬高；菜单/选择点外只关不触发下方元素，退场 150ms
+  淡出后才隐藏。绑定时已静态展开的样板不入栈、不吞外点。
+- 行为全部 `SeeMobile.init` 绑定、`destroy` 解绑；宿主小屏时
+  直接渲染移动组件（或整页用移动库），不要再给桌面组件加变换层。
+- v3.1.0 吸收外部 M3 Expressive 包长处：Ripple 波纹（自动绑定
+  `.m-btn/.m-icon-btn/.m-fab/.m-chip/button.m-cell`，减少动态不生成）、
+  弹簧动效令牌 `--sm-motion-*`、Elevation `--sm-elevation-1..3`、
+  按下 Shape Morph；Glass 材质可选（根 `data-material="glass"`）；
+  `.m-notice-bar[data-m-notice]`（关闭钮 `data-m-notice-close`）、
+  `.m-steps>.m-step(.done/.current)`、`.m-rate[data-m-rate]`
+  （radiogroup，`data-value`）、`.m-accordion[data-m-accordion]`、
+  `.m-backtop[data-m-backtop="滚动容器id"]`（空=窗口）、
+  `.m-numkb[data-m-numkb="输入框id"]`（键 `data-key` 数字/./-/back/
+  clear/confirm，确认派发 `confirm`）、`.m-progress.wavy`、
+  `.m-sheet.side`、`.m-dialog.fullscreen`、`.m-bottom-appbar`。
+

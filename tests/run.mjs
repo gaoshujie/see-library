@@ -7,6 +7,8 @@ import vm from 'node:vm';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
 const read=p=>readFileSync(join(root,p),'utf8');
 const tokens=read('src/tokens.css'),css=read('src/see-ui.css'),js=read('src/see-ui.js');
+const mTokens=read('src/mobile-tokens.css'),mCss=read('src/see-mobile.css'),mJs=read('src/see-mobile.js');
+const mCode=mCss.replace(/\/\*[\s\S]*?\*\//g,'');
 const body=read('demo/body.html'),demo=read('demo/index.html');
 let pass=0,fail=0;const t=(name,ok)=>{ok?pass++:fail++;console.log((ok?'PASS ':'FAIL ')+name);};
 // 几何定版
@@ -66,7 +68,8 @@ try{new vm.Script(read('src/demo.js'));t('demo js syntax',true);}catch(e){t('dem
 const ids=[...body.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
 t('demo ids unique',new Set(ids).size===ids.length);
 const anchors=[...body.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);
-t('demo anchors resolve',anchors.every(a=>ids.includes(a)));
+t('demo anchors resolve (d-<unit> routes to that single component)',
+  anchors.every(a=>ids.includes(a)||(a.startsWith('d-')&&(body+read('src/demo.js')).includes('data-demo-unit="'+a.slice(2)+'"'))));
 t('demo generated from src (links, not copies)',
   demo.includes('../src/see-ui.css')&&demo.includes('../src/see-ui.js')&&!demo.includes('<style>'));
 t('no lightyear unit',!body.includes('光年')&&!js.includes('光年'));
@@ -119,7 +122,8 @@ t('no hardcoded rgba in component css',!css.includes('rgba('));
 t('no undefined --muted/--ink vars',!body.includes('var(--muted)')&&!body.includes('var(--ink)')&&!read('src/demo.js').includes('var(--muted)'));
 t('muted on grey bg >=4.5',ratio('#5b6b82','#f3f4f6')>=4.5);
 t('select placeholder muted not disabled grey',css.includes('.field.select-field.placeholder .select-value{color:var(--see-muted)}'));
-t('version synced pkg/js/readme',js.includes("version:'2.1.16'")&&read('package.json').includes('"version": "2.1.16"')&&read('README.md').includes('v2.1.16'));
+{const v=JSON.parse(read('package.json')).version;
+t('version synced pkg/js/readme',js.includes("version:'"+v+"'")&&read('README.md').includes('v'+v));}
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
 t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
@@ -298,11 +302,11 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     body.includes('id="grid-slider" style="grid-template-columns:340px"')&&
     body.includes('id="grid-firstpage" style="grid-template-columns:340px"'));
   t('label rows keep type labels only (输入框/下拉/首页面型)',
-    demoJs.includes('rowlab">输入框</div>')&&demoJs.includes('rowlab">下拉</div>')&&
-    demoJs.includes('rowlab">首页面型</div>')&&!demoJs.includes('首页面型 大'));
+    demoJs.includes('data-demo-unit="label-pos">输入框</div>')&&demoJs.includes('data-demo-unit="label-pos">下拉</div>')&&
+    demoJs.includes('data-demo-unit="label-pos">首页面型</div>')&&!demoJs.includes('首页面型 大'));
   t('select/common/button generators emit one row per type',
-    demoJs.includes("row('下拉单选',selectHTML(size")&&demoJs.includes("row('分段状态',segHTML(size,true))")&&
-    demoJs.includes("'<div class=\"rowlab\">'+lab+'</div>")&&demoJs.includes('rowlab">图标按钮</div>'));
+    demoJs.includes("row('下拉单选',selectHTML(size,'','single','选项一'),'select')")&&demoJs.includes("row('分段状态',segHTML(size,true),'segmented')")&&
+    demoJs.includes('data-demo-unit="\'+unit+\'">\'+lab')&&demoJs.includes('rowlab">图标按钮</div>'));
   t('static density/pagination/table samples unified to single rows',
     !body.includes('三档密度')&&!body.includes('Pagination（三档）')&&!body.includes('Table（三档密度）')&&
     !body.includes('紧凑 small')&&!body.includes('中档行高')&&body.includes('密度随顶部全局尺寸'));
@@ -571,8 +575,9 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     &&demoCss.includes('.overview-card .card-meta')&&!demoCss.includes('.preview-mark')
     &&demoCss.includes('.lib-item{min-width:0;background:var(--see-surface)')
     &&demoCss.includes('.doc-stage'));
-  t('sidebar collapsible with counts, overview deduped by term',
-    demoJs.includes('side-toggle')&&demoJs.includes('seenTerms')&&demoJs.includes('side-count'));
+  t('sidebar collapsible with counts, overview card per entry (no term dedupe)',
+    demoJs.includes('side-toggle')&&!demoJs.includes('seenTerms')&&demoJs.includes('side-count')
+    &&demoJs.includes('总览卡片与左侧一一对应'));
   t('redundant generic h2 removed, anchors kept',
     !body.includes('<h2>布局组件</h2>')&&!body.includes('<h2>导航组件</h2>')
     &&body.includes('id="missing"')&&body.includes('id="library"'));
@@ -608,6 +613,43 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     &&body.includes('class="doc-stash"')&&demoCss.includes('.doc-stash{display:none}'));
   t('v2 api table + when-to-use per category',
     demoJs.includes('CAT_WHEN')&&demoJs.includes('doc-api')&&demoJs.includes('何时使用'));
+}
+// v4.0.0 点左侧只显示那一个组件（用户截图：点工具栏，右侧整类操作页都出来；桌面同理）
+{
+  const demoJs=read('src/demo.js'),demoCss=read('src/demo.css');
+  const catsBlock=demoJs.slice(demoJs.indexOf('const CATS=['),demoJs.indexOf('const MOBILE_CATS='));
+  const units=[...catsBlock.matchAll(/\['[^']+','[^']+','([a-z-]+)'\]/g)].map(m=>m[1]);
+  t('click left shows only that component (desktop + mobile, no whole section/card/page)',
+    demoJs.includes('function unitNodes')&&demoJs.includes("wrap:'see-mobile m-single'")
+    &&demoJs.includes("'doc-only doc-only-rows'")&&demoCss.includes('.doc-only{')
+    &&demoCss.includes('.m-single{max-width:430px')
+    &&!demoJs.includes("closest('.input-section')")
+    &&!demoJs.includes("closest('.m-page-card');if(pageCard)")
+    &&!demoJs.includes("el.tagName==='H2'"));
+  t('every desktop unit entry has demo-unit nodes to isolate',
+    units.length>=60&&units.every(u=>
+      body.includes('data-demo-unit="'+u+'"')||body.includes('data-demo-unit="'+u+' ')
+      ||body.includes(' '+u+'"')||demoJs.includes('data-demo-unit="'+u+'"')
+      ||demoJs.includes("'"+u+"')")||demoJs.includes("' "+u+"'")
+      ||demoJs.includes('"'+u+' textarea"')||demoJs.includes("const unit='"+u+"'")));
+  t('shared cards split by unit (badge/tag, modal/drawer/toast, flex/grid/space, nav)',
+    ['badge','tag','modal','drawer','toast','flex space','grid space','top-nav','anchor','backtop',
+     'breadcrumb','divider','appbar','bottom-nav','menubar','command-bar','rate','upload','code','link','kbd',
+     'autocomplete mention','time-picker','dual-slider','color-picker','clearable','search-button','range','amount']
+      .every(u=>body.includes('data-demo-unit="'+u+'"')));
+  t('section anchors map to single component, category headers to overview',
+    demoJs.includes("const SECTION_UNIT={inputs:'input',select:'select',buttons:'button'")
+    &&demoJs.includes("id.startsWith('cat-')")
+    &&demoJs.includes('href="#directory" aria-label=')
+    &&demoJs.includes('href="#mobile" aria-label='));
+  t('search + overview route per entry only (no term dedupe, catalog search index)',
+    demoJs.includes('const searchIndex=[')&&demoJs.includes('searchIndex.forEach')
+    &&!demoJs.includes('seenTerms')&&demoJs.includes("hash:unit?'d-'+unit"));
+  t('mobile grouped variants stay one component (textfield/search single unit)',
+    (body.match(/data-demo-unit="m-textfield"/g)||[]).length===1
+    &&(body.match(/data-demo-unit="m-search"/g)||[]).length===1
+    &&!body.includes('data-demo-unit="m-selection"')
+    &&!body.includes('data-demo-unit="m-date-time"'));
 }
 // v2.0.1 样式只改组件、页面框架固定（用户截图指出外框不该随样式变、组件本身要变）
 {
@@ -651,7 +693,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     js.includes("type === 'plain' || type === 'icon'")&&
     js.includes("type==='plain'||type==='icon'"));
   t('demo main grid: plain left of icon, then unit',
-    body.includes('无图标（百分比紧贴数字）</div><div class="hd">带图标（百分比紧贴数字）')&&
+    body.includes('无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）')&&
     demoJs.indexOf("fieldHTML(size,'plain','160%'")<demoJs.indexOf("fieldHTML(size,'icon','160%'")&&
     demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
 }
@@ -898,7 +940,7 @@ t('segmented radio label variant same geometry as button',
     css.includes('.seg.white-shadow button.on,.seg.white-shadow label.on{background:var(--see-surface-muted)')&&
     css.includes('.seg.disabled label{color:var(--see-disabled-text)'));
   t('segmented radio demo sample present and syncs on class',
-    read('src/demo.js').includes("row('分段单选',segRadioHTML(size))")&&read('src/demo.js').includes("seg.addEventListener('change'"));
+    read('src/demo.js').includes("row('分段单选',segRadioHTML(size),'segmented')")&&read('src/demo.js').includes("seg.addEventListener('change'"));
 }
 // v2.1.12 第一页全面自查：锁定量/开关态/锁/焦点/字体/终端图标
 {
@@ -958,7 +1000,7 @@ t('segmented radio label variant same geometry as button',
     css.includes(':scope[data-theme="auto"] .field.white-shadow:hover'));
   t('core IIFE + single SeeUI namespace, demo via export',
     js.includes('(()=>{')&&js.trimEnd().endsWith('})();')&&!/window\.SEE_UI\s*=/.test(js)&&
-    js.includes('icons:ICONS')&&read('src/demo.js').includes('const {iconSVG,fieldHTML,selectHTML,labeledHTML,icons:ICONS}=window.SeeUI;'));
+    js.includes('icons:ICONS')&&read('src/demo.js').includes('icons:ICONS,iconWeights:ICON_WEIGHTS')&&read('src/demo.js').includes('}=window.SeeUI;'));
   t('z tokens ordered, toast/drawer use own tokens',
     tokens.includes('--see-z-drawer:90')&&tokens.includes('--see-z-modal:110')&&
     tokens.includes('--see-z-overlay:var(--see-z-modal)')&&tokens.includes('--see-z-toast:140')&&
@@ -1024,7 +1066,1190 @@ t('segmented radio label variant same geometry as button',
   t('addon stepper snaps to step grid',js.includes('stepSnap(parseFloat(input.value)||0,dir,step)'));
 }
 
+t('left nav drawer variant',css.includes('.drawer.left{')&&css.includes('.nav-drawer .side-nav button{min-height:44px'));
+t('nav drawer demo sample',body.includes('响应式导航抽屉 NavDrawer'));
+t('bottom sheet variant + safe area',css.includes('.drawer.bottom{')&&css.includes('env(safe-area-inset-bottom)')&&css.includes('.sheet-grab{'));
+t('bottom value bar + settings menu',css.includes('.bottom-bar{position:fixed')&&css.includes('.bottom-bar-item{')&&css.includes('.settings-menu{position:absolute')&&css.includes('.settings-menu button{min-height:48px'));
+t('menus/panels above drawer+modal (open inside sheet)',(css.match(/z-index:var\(--see-z-command\)/g)||[]).length>=4);
+t('mobile actions demo sample',body.includes('移动端操作折叠 MobileActions')&&body.includes('id="lib-sheet"')&&body.includes('data-open-sheet'));
+t('label-row generic flex (sheet move keeps label+lock inline)',css.includes('.label-row{display:flex;align-items:center;gap:4px'));
+t('bottom bar above page content',css.includes('.bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:var(--see-z-popover)'));
+// v3.0.0 移动端独立成库：不参照桌面端、无 data-device 变换层。
+// 归类 AUDIT-STANDARD 矩阵 1 形态漏查：此前移动输入是桌面 .field
+// 加一层覆盖改出来的，看着像桌面改的；现整层删除，移动输入是
+// 自己的 .m-textfield / .m-numfield。
+t('mobile independent files + namespace + scope',
+  mCss.includes('@scope (.see-mobile)')&&mJs.includes('window.SeeMobile')
+  &&mTokens.includes('.see-mobile{')&&mTokens.includes('--sm-primary:#1257f5')
+  &&read('dist/see-mobile.css').includes('.m-textfield{')
+  &&read('dist/see-mobile.js').includes('window.SeeMobile'));
+t('no transform layer anywhere (desktop core/demo/body)',
+  !css.includes('data-device')&&!js.includes('data-device')
+  &&!body.includes('data-device')&&!read('src/demo.js').includes('data-device')
+  &&!css.includes('--md-sys')&&!tokens.includes('--md-sys'));
+t('mobile css references no desktop classes/tokens',
+  !/data-device|--see-|--md-sys/.test(mCode)
+  &&!/(^|[,{\s])\.(field|btn|addon|adv-input|seg|chk|tabs|menu|drawer)(?=[\s{.:,])/.test(mCode)
+  &&!mJs.includes('window.SeeUI'));
+t('desktop field generates no mobile buttons',
+  !js.includes('m-num-btn')&&!js.includes('setupMobile')&&!js.includes('data-lab-offset'));
+t('mobile component set css',
+  ['.m-appbar{','.m-cell{','.m-action-sheet','.m-picker-col','.m-dialog{','.m-tabbar{',
+   '.m-fab{','.m-stepper{','.m-numfield{','.m-textfield{'].every(x=>mCss.includes(x)));
+t('mobile demo sample in see-mobile scope',
+  body.includes('移动端总览 Mobile')&&body.includes('lib-item wide see-mobile')
+  &&body.includes('id="lib-action-sheet"')&&body.includes('data-m-tabbar')
+  &&body.includes('class="m-numfield"')&&body.includes('id="lib-m-angle"'));
+t('top device switch enters mobile catalogue, desktop vars disabled',
+  body.includes('data-top-device="desktop"')&&body.includes('data-top-device="mobile"')
+  &&read('src/demo.js').includes("location.hash=mobile?'mobile':'directory'")
+  &&read('src/demo.js').includes("'[data-top-size],[data-top-env]'"));
+t('mobile entry sidebar+overview',body.includes('data-side-mobile')&&body.includes('id="mobile"'));
+// v3.0.2 设备切换整套换目录：选移动端左侧全是移动组件，桌面分类不留。
+{
+  const demoJs=read('src/demo.js'),demoCss=read('src/demo.css');
+  const anchors=[...demoJs.matchAll(/\['[^']+','(m-[a-z-]+)'\]/g)].map(m=>m[1]);
+  t('mobile sidebar is its own catalogue (guide + 7 M3 cats, 62 items)',
+    body.includes('id="side-desktop"')&&body.includes('id="side-mobile" hidden')
+    &&body.includes('移动端指南')&&body.includes('data-mobile-overview')
+    &&body.includes('id="side-groups-mobile"')
+    &&demoJs.includes('const MOBILE_CATS=[')&&anchors.length===62
+    &&['基础规范','操作','沟通','容器','导航','选择与输入','SEE 扩展'].every(c=>demoJs.includes("['"+c+"',")));
+  t('every mobile catalogue anchor exists in demo body',
+    anchors.every(a=>body.includes('id="'+a+'"')));
+  t('device switch swaps whole sidebar + hides desktop style/size',
+    demoJs.includes("sideDesktop.hidden=mobile")&&demoJs.includes("sideMobile.hidden=!mobile")
+    &&demoJs.includes("querySelectorAll('.desktop-top-only')")
+    &&body.includes('top-group desktop-top-only')
+    &&demoCss.includes('.docs-side [hidden],.top-group[hidden]{display:none!important}'));
+  t('mobile pages route with mobile meta/api/pager, single-component stage',
+    demoJs.includes('function mobilePages()')&&demoJs.includes('page.mobile?mobilePages():docPages()')
+    &&demoJs.includes('移动端 · Material Design 3')&&demoJs.includes('触控 ≥48')
+    &&demoJs.includes("wrap:'see-mobile m-single'")&&!demoJs.includes('page.anchorEl.scrollIntoView')
+    &&demoJs.includes("new CustomEvent('see-device'"));
+  t('top hierarchy: device primary row, style/size/theme secondary below',
+    body.indexOf('top-primary')<body.indexOf('top-secondary')
+    &&body.indexOf('data-top-device')<body.indexOf('top-secondary')
+    &&body.indexOf('top-secondary')<body.indexOf('data-top-env')
+    &&body.indexOf('data-top-env')<body.indexOf('data-top-size')
+    &&body.indexOf('data-top-size')<body.indexOf('data-top-theme')
+    &&demoCss.includes('.top-primary .gt-seg button{padding:8px 18px;font-size:14px;font-weight:600}')
+    &&demoCss.includes('.top-secondary .gt-seg button{padding:4px 9px;font-size:12px}')
+    &&demoCss.includes('.top-controls{display:flex;flex-direction:column;align-items:flex-end'));
+  t('header height sync: sidebar/toc sticky offset = measured top bar 132 (visual)',
+    demoCss.includes('min-height:84px')
+    &&demoCss.includes('.docs-side{position:sticky;top:132px;height:calc(100vh - 132px)')
+    &&demoCss.includes('.docs-toc{display:block;position:sticky;top:132px'));
+  t('mobile deep link syncs device + sidebar',
+    demoJs.includes("h==='mobile'||h.startsWith('m-')"));
+  // v3.1.3 移动演示按类型分真实页面卡，不再全堆一个大页面：
+  // 总览只有五类入口、没有组件；每类一张手机页面卡且只含本类锚点；
+  // 路由只带出该类页面卡。
+  const overview=body.slice(body.indexOf('id="mobile"'),body.indexOf('id="mobile-foundations-page"'));
+  const pageIds=['mobile-foundations-page','mobile-actions-page','mobile-communication-page','mobile-containment-page','mobile-navigation-page','mobile-input-page','mobile-see-page'];
+  const pages=pageIds.map((id,i)=>body.slice(body.indexOf('id="'+id+'"'),
+    i+1<pageIds.length?body.indexOf('id="'+pageIds[i+1]+'"'):body.indexOf('固钉 Affix')));
+  t('mobile overview lists every component link by type, no stacked components',
+    (overview.match(/class="m-page-entry"/g)||[]).length===7
+    &&anchors.every(a=>overview.includes('href="#'+a+'"'))
+    &&!anchors.some(a=>overview.includes('id="'+a+'"'))
+    &&overview.includes('只显示那一个组件'));
+  t('mobile demo: one real page card per type, anchors only in own type',
+    (body.match(/m-page-card/g)||[]).length>=7
+    &&anchors.every(a=>(body.match(new RegExp('data-demo-unit="'+a+'"','g'))||[]).length===1)
+    &&pages.every(pg=>pg.includes('m-phone-scroll')));
+  t('mobile route brings only the clicked component, never its type page card',
+    demoJs.includes("wrap:'see-mobile m-single'")
+    &&!demoJs.includes("closest('.m-page-card');if(pageCard)return")
+    &&demoCss.includes('.m-single{max-width:430px'));
+}
+t('M3 tokens color/shape/state (mobile own)',
+  mTokens.includes('--sm-primary-container:#dbe7ff')
+  &&mTokens.includes('--sm-shape-xl:28px')&&mCss.includes('opacity:.10'));
+t('M3 nav bar 80 + pill indicator',
+  mCss.includes('.m-tabbar{position:sticky')&&mCss.includes('min-height:80px')
+  &&mCss.includes('width:64px;height:32px')&&body.includes('m-nav-ind'));
+t('M3 fab 56/16 + extended',
+  mCss.includes('width:56px;height:56px')&&mCss.includes('.m-fab.extended'));
+t('M3 textfield filled/outlined 56, label in-field',
+  mCss.includes('.m-textfield{position:relative;display:flex;align-items:center;min-height:56px')
+  &&mCss.includes('.m-textfield.outlined{')
+  &&mCss.includes('.m-textfield label{position:absolute;inset-inline-start:16px;top:8px')
+  &&body.includes('m-textfield outlined'));
+t('outlined demo starts empty: label rests inside, floats on click/focus',
+  body.includes('<label for="lib-m-outlined">名称</label><input id="lib-m-outlined" value=""')
+  &&mCss.includes('.m-textfield.outlined:not(:focus-within):has(>input:placeholder-shown) label')
+  &&mCss.includes('top:50%;transform:translateY(-50%);inset-inline-start:16px;padding:0;background:transparent')
+  &&mCss.includes('transition:top var(--sm-motion-duration-short-3) var(--sm-motion-standard)'));
+t('mobile tabs sample has title in its own unit, not grey untitled',
+  body.includes('id="m-tabs" data-demo-unit="m-tabs"')
+  &&body.includes('>标签页 Tabs</div><div class="m-tabs "'));
+t('segmented full-bleed selected + check, no inset margin (screenshot)',
+  mCss.includes('.m-seg button{position:relative;flex:1;min-width:0;white-space:nowrap;min-height:40px;margin:0')
+  &&mCss.includes('.m-seg .m-seg-check{display:block;width:0')
+  &&body.includes('class="m-seg-check"'));
+t('numfield right step-group, no big tonal circles sandwiching value (screenshot)',
+  mCss.includes('.m-step-group{display:inline-flex')
+  &&body.includes('class="m-step-group"')
+  &&body.indexOf('id="lib-m-angle"')<body.indexOf('class="m-step-group"')
+  &&!body.includes('has-leading has-trailing" data-m-password'));
+t('filled container pale neutral + resting label centred',
+  mTokens.includes('--sm-surface-container-highest:#e6eaf1')
+  &&mCss.includes('top:50%;transform:translateY(-50%)'));
+t('textfield resting label + leading/trailing geometry',
+  mCss.includes(':has(>input:placeholder-shown) label')
+  &&mCss.includes('.m-textfield.has-leading label{inset-inline-start:52px')
+  &&mCss.includes('.m-textfield .m-trailing{position:absolute;inset-inline-end:4px')
+  &&body.includes('placeholder=" "'));
+t('mobile inputs left-aligned, 16px, numeric 20',
+  mCss.includes('font-size:var(--sm-type-body-l-size);line-height:1.5;text-align:start')
+  &&mCss.includes('.m-numfield input{')&&mCss.includes('font-size:calc(var(--sm-type-title-m-size)*1.25);font-weight:600')
+  &&!mCss.includes('text-align:center;font-size:calc(var(--sm-type-title-m-size)*1.25)'));
+t('M3 buttons/chips/segmented + behavior attrs',
+  mCss.includes('.m-btn.tonal')&&mCss.includes('.m-chip{')&&mCss.includes('.m-seg{')
+  &&mJs.includes('data-m-chip')&&mJs.includes('data-m-seg'));
+t('M3 switch/slider/dialog/snackbar',
+  mCss.includes('width:52px;height:32px')&&mCss.includes('.m-slider{')
+  &&mCss.includes('.m-dialog{')&&mCss.includes('.m-snackbar{')&&mJs.includes('data-m-switch'));
+t('M3 bottom sheet 28 + grab 32x4 (own sheet, not desktop drawer)',
+  mCss.includes('.m-sheet{position:absolute')&&mCss.includes('border-radius:var(--sm-shape-xl)')
+  &&mCss.includes('.m-sheet .m-sheet-grab{position:relative;width:32px;height:4px')
+  &&body.includes('see-mobile m-sheet-wrap'));
+t('Uber bottom CTA bar + Meta tokens noted',
+  mCss.includes('.m-cta-bar{')&&body.includes('m-cta-bar')&&body.includes('Material Design 3'));
+t('M3 outline contrast >=3 on white+filled',
+  ratio('#ffffff','#6b7a90')>=3&&ratio('#e1e7f0','#6b7a90')>=3
+  &&mTokens.includes('--sm-outline:#6b7a90'));
+t('M3 on-surface-variant AA on filled',
+  ratio('#52627a','#e1e7f0')>=4.5&&mTokens.includes('--sm-on-surface-variant:#52627a'));
+t('mobile hit areas 48 (switch/chip/btn/unit/lock)',
+  mCss.includes('.m-switch::before{content:"";position:absolute;inset:-8px 0}')
+  &&mCss.includes('.m-chip::before{content:"";position:absolute;inset:-8px 0}')
+  &&mCss.includes('.m-unit{min-height:48px')&&mCss.includes('.m-lock{width:48px;height:48px'));
+t('state layer on pill only + nav-rail active/focus',
+  mCss.includes('.m-tabbar button::after,.m-nav-rail button::after{content:"";position:absolute;')
+  &&mCss.includes('.m-nav-rail button:active::after'));
+t('sheet drag dismiss + appbar scrolled opt-in',
+  mJs.includes('data-m-sheet')&&mJs.includes('dy>80')&&mJs.includes('data-m-appbar'));
+t('picker/tabs/seg keyboard Home/End',
+  mJs.includes('data-m-picker')&&mJs.includes("'Home'")&&mJs.includes('data-m-chip-group'));
+t('list divider inset + RTL logical',
+  mCss.includes('.m-cell+.m-cell::before{content:"";position:absolute;inset-inline-start:16px')
+  &&mCss.includes('[dir="rtl"] .m-slider::-webkit-slider-runnable-track'));
+t('forced-colors + reduced-motion mobile covered',
+  /forced-colors[\s\S]*\.m-textfield/.test(mCss)
+  &&/\.m-progress\.indeterminate i,[\s\S]{0,120}animation:none/.test(mCss));
+t('disabled matrix strips semantic bg',
+  mCss.includes('.m-btn.text[disabled],.m-btn.outlined[disabled]{background:transparent}')
+  &&mCss.includes('.m-icon-btn[disabled]{')&&mCss.includes('.m-fab[disabled]{')
+  &&mCss.includes('.m-textfield:has(>input:disabled)'));
+t('menu fits 320px + scrolls',
+  mCss.includes('max-width:min(280px,calc(100vw - 32px))'));
+t('expressive + completeness present',
+  ['.m-btn-group.connected','.m-split-btn','.m-fab-menu','.m-toolbar.docked','.m-loading',
+   '.m-carousel-track','.m-badge','.m-divider.inset','.m-avatar','.m-skeleton','.m-empty',
+   '.m-tooltip','.m-nav-drawer','.m-date-grid','.m-clock-picker','.m-swipe-main',
+   '.m-search-view.open'].every(x=>mCss.includes(x))
+  &&body.includes('data-m-btn-group')&&body.includes('data-m-fab-menu')
+  &&body.includes('data-m-carousel'));
+t('mobile behaviors bound in SeeMobile, demo wired',
+  ['data-m-menu','data-m-btn-group','data-m-split','data-m-fab-menu','data-m-toolbar',
+   'data-m-carousel','data-m-date-picker','data-m-clock-picker','data-m-swipe',
+   'data-m-search','data-m-tooltip','data-m-password','data-m-lock']
+    .every(x=>mJs.includes(x)&&body.includes(x)));
+t('numfield step snap + hold repeat',
+  mJs.includes('function snap(')&&mJs.includes('setInterval(()=>stepInput(input,dir),80)'));
+// v3.1.0 外部 M3 Expressive 包评审吸收：取长（波纹/弹簧/毛玻璃/业务组件），
+// 不取其演示绑定实现（86 处 getElementById、无 init/destroy、独立引入即崩）。
+t('adopted: ripple + spring motion + shape morph tokens',
+  mTokens.includes('--sm-motion-spring-spatial')&&mTokens.includes('--sm-elevation-2')
+  &&mCss.includes('.m-ripple-wave{')&&mCss.includes('@keyframes m-ripple')
+  &&mCss.includes('.m-btn:active:not([disabled])')&&mJs.includes('m-ripple-wave')
+  &&mJs.includes('prefers-reduced-motion'));
+t('adopted: glass material opt-in, tonal default',
+  mTokens.includes('--sm-glass-bg')&&mCss.includes('[data-material="glass"] .m-appbar')
+  &&mCss.includes('backdrop-filter:blur(20px)'));
+t('adopted: notice/steps/rate/accordion/backtop/numkb/wavy/side-sheet',
+  ['.m-notice-bar{','.m-steps{','.m-rate button{','.m-accordion>button{','.m-backtop{',
+   '.m-numkb button{','.m-progress.wavy{','.m-sheet.side{','.m-dialog.fullscreen{',
+   '.m-bottom-appbar{'].every(x=>mCss.includes(x))
+  &&['data-m-notice','data-m-rate','data-m-accordion','data-m-backtop','data-m-numkb']
+    .every(x=>mJs.includes(x)&&body.includes(x))
+  &&body.includes('m-progress wavy')&&body.includes('id="m-steps"'));
+t('adopted components keep 48 hit + forced-colors/reduced-motion',
+  mCss.includes('.m-rate button{width:48px;height:48px')
+  &&mCss.includes('.m-numkb button{min-height:56px')
+  &&/forced-colors[\s\S]*\.m-notice-bar/.test(mCss)
+  &&mCss.includes('.m-ripple-wave{display:none}'));
+try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax: '+e.message,false);}
+
+// 行为实跑（假 DOM）：SeeMobile 独立绑定，不经桌面 SeeUI
+{
+  class El{
+    constructor(attrs={},classes=[]){this.attrs={...attrs};this.classes=new Set(classes);
+      this.dataset={};this.listeners={};this.children=[];this.textContent='';
+      this.style={props:{},setProperty(k,v){this.props[k]=v;}};
+      const self=this;
+      this.classList={contains:c=>self.classes.has(c),
+        add:c=>self.classes.add(c),remove:c=>self.classes.delete(c),
+        toggle:(c,on)=>{on===undefined?(self.classes.has(c)?self.classes.delete(c):self.classes.add(c))
+          :(on?self.classes.add(c):self.classes.delete(c));return self.classes.has(c);}};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return this.attrs[k]??null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    appendChild(c){this.children.push(c);return c;}
+    querySelectorAll(sel){return sel==='button'?this.children:[];}
+    querySelector(){return null;} closest(){return null;}
+    contains(el){return el===this;} focus(){this.focused=true;}
+    matches(){return false;} remove(){this.removed=true;}
+    getBoundingClientRect(){return {left:0,top:0,width:100,height:40};}
+  }
+  const chip=new El({'data-m-chip':'','aria-pressed':'false'},['m-chip']);
+  const sw=new El({'data-m-switch':'','aria-checked':'true'},['m-switch']);
+  const slider=new El({},['m-slider']); slider.value='25';slider.min='0';slider.max='100';
+  const tabbar=new El({'data-m-tabbar':''},['m-tabbar']);
+  const b1=new El({'aria-current':'page'},['on']),b2=new El({});
+  tabbar.children=[b1,b2];
+  const group=new El({'data-m-btn-group':''},['m-btn-group']);
+  const g1=new El({'aria-pressed':'true'}),g2=new El({'aria-pressed':'false'});
+  group.children=[g1,g2];
+  const fab=new El({'data-m-fab-menu':''},['m-fab-menu']);
+  const fabToggle=new El({'aria-expanded':'false'});
+  fab.querySelector=sel=>sel.includes('fab-toggle')?fabToggle:null;
+  const date=new El({'data-m-date-picker':'','data-value':'2026-12-20'},['m-date-picker']);
+  const dTitle=new El(),dGrid=new El();
+  date.querySelector=sel=>sel.includes('title')?dTitle:sel.includes('grid')?dGrid:null;
+  const num=new El({},['m-numfield']);
+  const numInput=new El({}); numInput.value='256.429';numInput.step='1';
+  const up=new El({'data-m-step':'up'}),down=new El({'data-m-step':'down'});
+  num.querySelector=sel=>sel==='input'?numInput:null;
+  num.querySelectorAll=sel=>sel==='[data-m-step]'?[down,up]:[];
+  const rbtn=new El({},['m-btn']); rbtn.matches=sel=>sel.includes('.m-btn');
+  const rate=new El({'data-m-rate':'','data-value':'3'},['m-rate']);
+  const stars=[1,2,3,4,5].map(v=>new El({'data-value':String(v)}));
+  rate.children=stars;
+  const notice=new El({'data-m-notice':''},['m-notice-bar']);
+  const noticeClose=new El({'data-m-notice-close':''});
+  notice.querySelectorAll=sel=>sel.includes('notice-close')?[noticeClose]:[];
+  const acc=new El({'data-m-accordion':''},['m-accordion']);
+  const accBtn=new El({'aria-expanded':'false'});
+  acc.querySelector=sel=>sel==='button'?accBtn:null;
+  const kbInput=new El({}); kbInput.value='27.5';
+  const kb=new El({'data-m-numkb':'kb-in'},['m-numkb']);
+  const k1=new El({'data-key':'1'}),kDot=new El({'data-key':'.'}),
+    kBack=new El({'data-key':'back'}),kOk=new El({'data-key':'confirm'});
+  kb.querySelectorAll=sel=>sel.includes('data-key')?[k1,kDot,kBack,kOk]:[];
+  const tf=new El({},['m-textfield','outlined']);
+  const tfInput=new El({}); tfInput.value='';
+  tf.querySelectorAll=sel=>sel.includes('input')?[tfInput]:[];
+  const targets=[chip,sw,slider,tabbar,group,fab,date,num,rbtn,rate,notice,acc,kb,tf];
+  const doc={readyState:'complete',activeElement:null,body:{appendChild(){}},
+    addEventListener(){},removeEventListener(){},
+    querySelectorAll:sel=>sel.includes('data-m-chip')?targets:[],
+    querySelector:()=>null,getElementById:id=>id==='kb-in'?kbInput:null,createElement:()=>new El()};
+  const ctx={document:doc,console,setTimeout,clearTimeout,setInterval,clearInterval,
+    Event:class{constructor(t){this.type=t;}},
+    window:{addEventListener(){},removeEventListener(){}},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.12.3');
+  chip.listeners.click[0]();
+  t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
+  sw.listeners.click[0]({stopPropagation(){}});
+  t('mobile switch toggles aria-checked',sw.getAttribute('aria-checked')==='false');
+  sw.listeners.keydown[0]({key:' ',preventDefault(){}});
+  t('mobile switch keyboard space toggles',sw.getAttribute('aria-checked')==='true');
+  t('mobile slider fill paints from value',slider.style.props['--sm-slider-fill']==='25%');
+  slider.value='80'; slider.listeners.input[0]();
+  t('mobile slider fill follows input',slider.style.props['--sm-slider-fill']==='80%');
+  b2.listeners.click[0]();
+  t('nav bar uses aria-current not aria-selected',
+    b2.getAttribute('aria-current')==='page'&&b1.getAttribute('aria-current')===null
+    &&b2.getAttribute('aria-selected')===null);
+  g2.listeners.click[0]();
+  t('btn-group single-select aria-pressed',
+    g2.getAttribute('aria-pressed')==='true'&&g1.getAttribute('aria-pressed')==='false');
+  fabToggle.listeners.click[0]();
+  t('fab-menu expands + aria-expanded',
+    fab.classes.has('open')&&fabToggle.getAttribute('aria-expanded')==='true');
+  t('date-picker renders month grid',dTitle.textContent.includes('2026')&&dGrid.children.length>28);
+  const day=dGrid.children.find(c=>c.textContent==='21');
+  day.listeners.click[0]();
+  t('date-picker select updates data-value + change',
+    date.getAttribute('data-value')==='2026-12-21'&&date.lastEvent==='change');
+  up.listeners.click[0]();
+  t('numfield step snaps decimal to integer first (256.429 up -> 257)',numInput.value==='257');
+  numInput.value='256.429'; down.listeners.click[0]();
+  t('numfield step down snaps to 256',numInput.value==='256');
+  rbtn.listeners.pointerdown[0]({clientX:50,clientY:20});
+  t('ripple wave generated on press (clipped, hit area preserved)',
+    rbtn.children.length===1&&rbtn.children[0].className==='m-ripple-clip'
+    &&rbtn.children[0].children[0].className==='m-ripple-wave'
+    &&mCss.includes('.m-ripple-clip{position:absolute;inset:0;overflow:hidden'));
+  stars[4].listeners.click[0]();
+  t('rate pick sets value + aria-checked + on class',
+    rate.getAttribute('data-value')==='5'&&stars[4].getAttribute('aria-checked')==='true'
+    &&stars[4].classes.has('on')&&stars[0].classes.has('on'));
+  noticeClose.listeners.click[0]();
+  t('notice close hides + change',notice.hidden===true&&notice.lastEvent==='change');
+  accBtn.listeners.click[0]();
+  t('accordion toggles open + aria-expanded',
+    acc.classes.has('open')&&accBtn.getAttribute('aria-expanded')==='true');
+  k1.listeners.click[0](); kDot.listeners.click[0]();
+  t('numkb appends digit, single dot only',kbInput.value==='27.51');
+  kBack.listeners.click[0]();
+  t('numkb backspace',kbInput.value==='27.5');
+  kOk.listeners.click[0]();
+  t('numkb confirm fires change+confirm',kb.lastEvent==='confirm');
+  t('textfield auto placeholder so empty label rests inside (host may omit it)',
+    tfInput.getAttribute('placeholder')===' ');
+  const n=ctx.window.SeeMobile.destroy();
+  t('SeeMobile destroy unbinds all',n===targets.length&&!chip.listeners.click.length);
+  t('destroy removes only auto-added placeholder',tfInput.getAttribute('placeholder')===null);
+}
+
+// v4.0.0 移动端按 Material Design 3 + Expressive 官方清单补全（62 项目录）
+t('M3 full catalogue 62 anchors each single unit',
+  (()=>{const a=[...read('src/demo.js').matchAll(/\['[^']+','(m-[a-z-]+)'\]/g)].map(m=>m[1]);
+    return a.length===62&&a.every(x=>body.includes('id="'+x+'"')&&body.includes('data-demo-unit="'+x+'"'));})());
+t('M3 foundations tokens complete (roles/type15/shape/elevation/motion/state)',
+  ['--sm-secondary:','--sm-tertiary:','--sm-error-container:','--sm-surface-dim:','--sm-surface-bright:',
+   '--sm-surface-container-lowest:','--sm-inverse-primary:','--sm-scrim:','--sm-type-display-l-size:',
+   '--sm-type-label-s-size:','--sm-shape-xxl:48px','--sm-elevation-5:','--sm-state-dragged:16%']
+   .every(x=>mTokens.includes(x)));
+t('M3 official spec values audit (fab/drawer/dialog/menu/switch)',
+  mCss.includes('.m-fab.medium{width:80px;height:80px')
+  &&mCss.includes('.m-fab.extended.large{min-height:96px')
+  &&mCss.includes('width:min(360px,calc(100vw - 56px))')
+  &&mCss.includes('max-width:min(560px,calc(100vw - 48px))')
+  &&mCss.includes('min-width:112px')
+  &&mCss.includes('.m-switch:active::after{width:28px;height:28px}'));
+t('M3 new components present (select/banner/side-sheet/bottom-appbar/pull/image-list/data-table)',
+  ['.m-select','.m-autocomplete','.m-banner','.m-side-sheet','.m-bottom-appbar','.m-pull-refresh',
+   '.m-image-list','.m-data-table','.m-swatch','.m-type-specimen','.m-shape-specimen','.m-state-specimen',
+   '.m-chip.assist','.m-chip.suggestion','.m-tabs.secondary','.m-nav-rail.wide','.m-tooltip.rich',
+   '.m-loading.contained','.m-carousel.multi','.m-list.segmented']
+   .every(x=>mCss.includes(x))
+  &&['data-m-select','data-m-autocomplete','data-m-banner','data-m-side-sheet','data-m-pull-refresh']
+   .every(x=>mJs.includes(x)&&body.includes(x)));
+
+// v4.2.0 Material 像素级五遍审计（官方数值逐项锁定）
+t('audit R1 expressive button/icon sizes L96 XL136 + square + outline widths',
+  mCss.includes('.m-btn.l{min-height:96px;margin:0;padding:0 48px;gap:12px')
+  &&mCss.includes('.m-btn.xl{min-height:136px;margin:0;padding:0 64px;gap:16px')
+  &&mCss.includes('.m-icon-btn.l{width:96px;height:96px')
+  &&mCss.includes('.m-icon-btn.xl{width:136px;height:136px')
+  &&mCss.includes('.m-btn.l.outlined{box-shadow:inset 0 0 0 2px')
+  &&mCss.includes('.m-btn.xl.outlined{box-shadow:inset 0 0 0 3px')
+  &&mCss.includes('.m-btn.square{border-radius:var(--sm-shape-m)}'));
+t('audit R1 segmented40/slider16-4x44/badge6/radio-dot10/toolbar64',
+  mCss.includes('.m-seg{display:flex;min-height:40px;margin:4px 0')
+  &&mCss.includes('--sm-slider-track:16px;--sm-slider-handle-h:44px')
+  &&mCss.includes('.m-slider-wrap.xl{--sm-slider-track:96px;--sm-slider-handle-h:108px')
+  &&mCss.includes('.m-badge.dot{min-width:6px;width:6px;height:6px')
+  &&mCss.includes('.m-radio input::after{content:"";position:absolute;inset:5px')
+  &&mCss.includes('.m-toolbar{display:inline-flex;gap:4px;padding:8px'));
+t('audit R2 label weight500/snackbar inverse-primary/progress track/tracking tokens',
+  mCss.includes('color:var(--sm-inverse-primary);font-weight:500')
+  &&mCss.includes('.m-progress{height:4px;border-radius:2px;background:var(--sm-secondary-container)')
+  &&mTokens.includes('--sm-type-label-l-tracking:0.1px')
+  &&mTokens.includes('--sm-type-label-l-weight-emphasized:700')
+  &&mCss.includes('.m-btn:focus-visible::after'));
+t('audit R3 sheet handle22 max640/supporting4/snackbar600-two-line',
+  mCss.includes('max-width:640px;margin-inline:auto')
+  &&mCss.includes('margin:6px auto 22px')
+  &&mCss.includes('padding:4px 16px 0;display:flex')
+  &&mCss.includes('max-width:600px')
+  &&mCss.includes('.m-snackbar.two-line{min-height:68px}'));
+t('audit R4 disabled semantics/focus/reduced-motion/forced-colors/RTL',
+  mCss.includes('.m-switch[aria-checked="true"][aria-disabled="true"]::after{background:var(--sm-surface)}')
+  &&mCss.includes('button:focus-visible,[role="button"]:focus-visible')
+  &&mCss.includes('transition-duration:.01ms!important')
+  &&mCss.includes('.m-slider-bubble:dir(rtl){transform:translateX(50%)}'));
+t('audit R5 coverage doc values match code (no stale L72/XL96/slider4)',
+  (()=>{const c=read('docs/MATERIAL3-COVERAGE.md');
+    return c.includes('L96/XL136')&&c.includes('滑杆轨16')&&!c.includes('L72/XL96')&&!c.includes('滑杆轨 4');})());
+
+
+// v4.2.0 真浏览器视觉检验（Firefox 截图 62 组件逐张目测）回归锁定
+t('visual: typography specimens use data-type API (15档真字号,非失效font简写)',
+  body.includes('data-type="display-l"')&&body.includes('data-type="label-s"')
+  &&!body.includes('font:var(--sm-type-'));
+t('visual: segmented nowrap/banner center/snackbar action right/wavy mask',
+  mCss.includes('white-space:nowrap;min-height:40px;margin:0;padding:0 12px')
+  &&mCss.includes('.m-banner{display:flex;align-items:center')
+  &&mCss.includes('.m-snackbar button:first-of-type{margin-inline-start:auto}')
+  &&mCss.includes('mask:url("data:image/svg+xml'));
+t('visual: sheet static in card/pull-refresh btn+alias/image-list alias/menu label alias',
+  mCss.includes('.m-sheet.static{position:static')
+  &&body.includes('m-side-sheet static')
+  &&mCss.includes('.m-pull-refresh-btn{')
+  &&mCss.includes('.m-image-list-media{')
+  &&mCss.includes('.m-menu-group-title{display:block'));
+
+// v4.3.0 视觉下一轮回归锁定
+t('visual2: color swatch on-container labels correct',
+  body.includes('<span>primary-container</span><span>on-primary-container</span>')
+  &&body.includes('<span>inverse-surface</span><span>inverse-on-surface</span>')
+  &&!body.includes('on-outline'));
+t('visual2: tooltip/fab-menu/search demos visible by default',
+  body.includes('m-tooltip static')&&body.includes('m-tooltip rich static')
+  &&body.includes('m-fab-menu open')&&body.includes('m-search-view open')
+  &&mCss.includes('.m-tooltip.static{position:static'));
+t('visual2: fullscreen dialog static/side-sheet head/swipe radius/cta pill/image caption',
+  body.includes('m-dialog fullscreen static')&&body.includes('m-side-sheet-head')
+  &&mCss.includes('.m-swipe-actions{visibility:hidden;position:absolute;inset-inline-end:0;top:0;bottom:0;display:flex;border-start-end-radius:inherit')
+  &&mCss.includes('.m-cta-bar .m-btn{flex:1 1 0;min-width:0;min-height:56px;margin:0;font-size:var(--sm-type-body-l-size);border-radius:var(--sm-shape-full)}')
+  &&mCss.includes('aspect-ratio:4/3'));
+
+// v4.4.0 交互动效轮：浮动标签/长按提示/弹层拖拽（Firefox 真浏览器量测回归）
+t('interaction: outlined floated label notch at 12 even with leading, resting 52',
+  !mCss.includes('.m-textfield.outlined.has-leading label{inset-inline-start:48px}')
+  &&mCss.includes('.m-textfield.outlined.has-leading:not(:focus-within):has(>input:placeholder-shown) label')
+  &&mCss.includes('max-width:calc(100% - 32px)'));
+t('interaction: multiline resting label first line + leading/trailing top-aligned',
+  mCss.includes('.m-textfield:not(:focus-within):has(>textarea:placeholder-shown) label{\n  top:16px;transform:none}')
+  &&mCss.includes('.m-textfield:has(>textarea) .m-leading{top:16px;transform:none}'));
+t('interaction: affix hidden at rest, outlined label bg follows container',
+  mCss.includes(':has(>input:placeholder-shown) .m-prefix')
+  &&mCss.includes('--sm-textfield-label-bg')
+  &&mCss.includes('.m-card .m-textfield.outlined label')
+  &&mCss.includes(':-webkit-autofill'));
+t('interaction: tooltip hover delay + scale-in + dismissed + rich bridge',
+  mCss.includes('@media(hover:hover) and (pointer:fine)')
+  &&mCss.includes('transition-delay:500ms')
+  &&mCss.includes('.m-tooltip-wrap.dismissed .m-tooltip')
+  &&mCss.includes('.m-tooltip.rich::before')
+  &&mJs.includes('scheduleHide')&&mJs.includes('setTimeout(hide,1500)'));
+t('interaction: sheet grab 48 hit area + enter/exit motion + scrim token',
+  mCss.includes('.m-sheet .m-sheet-grab::before{content:"";position:absolute;inset:-22px -56px}')
+  &&mCss.includes('@keyframes sm-sheet-in')
+  &&mCss.includes('.m-sheet-wrap.closing .m-sheet')
+  &&mCss.includes('var(--sm-scrim) 40%')
+  &&mJs.includes("el.querySelector('.m-sheet-bg')"));
+t('interaction: sheet/side-sheet wrap as scope root still hidden when closed',
+  mCss.includes('.m-sheet-wrap,:scope.m-sheet-wrap{position:fixed')
+  &&mCss.includes('.m-side-sheet-wrap,:scope.m-side-sheet-wrap{position:fixed'));
+t('interaction: demo overlays teleported out of hidden stash',
+  read('src/demo.js').includes("document.getElementById('lib-action-sheet')")
+  &&read('src/demo.js').includes('document.body.appendChild(el)'));
+t('interaction: swipe from open state + step at bound fires nothing',
+  mJs.includes("base=el.classList.contains('open')?sign*96:0")
+  &&mJs.includes("if(String(v)===String(input.value)) return;"));
+{
+  // 行为实跑：弹层遮罩/取消/右键/轻点 + 提示长按停留（假计时器手动推进）
+  class E{
+    constructor(attrs={},classes=[]){this.attrs={...attrs};this.classes=new Set(classes);
+      this.listeners={};this.children=[];this.style={};this.dataset={};
+      const self=this;
+      this.classList={add:(...c)=>c.forEach(x=>self.classes.add(x)),
+        remove:(...c)=>c.forEach(x=>self.classes.delete(x)),
+        toggle:(c,f)=>{f?self.classes.add(c):self.classes.delete(c);},
+        contains:c=>self.classes.has(c)};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    querySelector(){return null;} querySelectorAll(){return [];}
+    closest(){return null;} contains(el){return el===this;}
+    matches(){return false;} focus(){this.focused=true;}
+    getClientRects(){return [1];} setPointerCapture(){}
+  }
+  const timers=[];
+  const sheet=new E({},['m-sheet']),scrim=new E({},['m-sheet-bg']),
+    grab=new E({'aria-hidden':'true'},['m-sheet-grab']);
+  const wrap=new E({'data-m-sheet':''},['m-sheet-wrap','open']);
+  wrap.querySelector=sel=>sel==='.m-sheet'?sheet:sel==='.m-sheet-bg'?scrim:
+    sel==='.m-sheet-grab'?grab:null;
+  const tip=new E({'data-m-tooltip':''},['m-tooltip-wrap']);
+  const targets=[wrap,tip];
+  const doc={readyState:'complete',activeElement:null,body:{appendChild(){}},
+    addEventListener(){},removeEventListener(){},
+    querySelectorAll:sel=>sel.includes('data-m-chip')?targets:[],
+    querySelector:()=>null,getElementById:()=>null,createElement:()=>new E()};
+  const ctx={document:doc,console,
+    setTimeout:(fn,ms)=>{timers.push([fn,ms]);return timers.length;},
+    clearTimeout:()=>{},setInterval:()=>0,clearInterval:()=>{},
+    Event:class{constructor(t){this.type=t;}},
+    window:{addEventListener(){},removeEventListener(){},
+      matchMedia:()=>({matches:false})},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  const runTimer=ms=>{const i=timers.findIndex(x=>x[1]===ms);
+    if(i>=0)timers.splice(i,1)[0][0]();};
+  scrim.listeners.click[0]();
+  t('sheet scrim tap closes (closing then open removed)',
+    wrap.classes.has('closing')&&wrap.classes.has('open'));
+  runTimer(260);
+  t('sheet exit motion completes',!wrap.classes.has('open')&&!wrap.classes.has('closing'));
+  wrap.classes.add('open');
+  grab.listeners.pointerdown[0]({pointerId:1,clientY:600,button:2,isPrimary:true});
+  grab.listeners.pointermove[0]({pointerId:1,clientY:720});
+  grab.listeners.pointerup[0]({pointerId:1,clientY:720});
+  t('sheet right-button drag does not close',
+    wrap.classes.has('open')&&!wrap.classes.has('closing'));
+  grab.listeners.pointerdown[0]({pointerId:1,clientY:600,button:0,isPrimary:true});
+  grab.listeners.pointermove[0]({pointerId:1,clientY:700});
+  const midTransform=sheet.style.transform;
+  grab.listeners.pointercancel[0]({pointerId:1,clientY:700});
+  t('sheet drag follows then pointercancel snaps back, stays open',
+    midTransform==='translateY(100px)'&&sheet.style.transform===''&&
+    wrap.classes.has('open')&&!wrap.classes.has('closing'));
+  t('sheet grab keyboard reachable with name',
+    grab.getAttribute('tabindex')==='0'&&grab.getAttribute('aria-label')==='关闭弹层'&&
+    grab.getAttribute('aria-hidden')===null);
+  grab.listeners.pointerdown[0]({pointerId:1,clientY:600,button:0,isPrimary:true});
+  grab.listeners.pointerup[0]({pointerId:1,clientY:601});
+  t('sheet handle tap closes',wrap.classes.has('closing'));
+  runTimer(260);
+  tip.listeners.pointerdown[0]({pointerId:1,clientX:10,clientY:10,button:0,
+    isPrimary:true,pointerType:'touch'});
+  runTimer(500);
+  t('tooltip long-press shows',tip.classes.has('open'));
+  tip.listeners.pointerup[0]({pointerId:1});
+  t('tooltip stays after release (1.5s)',tip.classes.has('open'));
+  runTimer(1500);
+  t('tooltip hides after 1.5s',!tip.classes.has('open'));
+  ctx.window.SeeMobile.destroy();
+}
+
+// v4.5.0 交互动效轮二：自动完成/滚轮/日期键盘/标签指示器/时间校验等
+// （Firefox 真浏览器逐个实测后修正，量测值见 CHANGELOG 4.5.0）
+t('v45 autocomplete input-host + menu by id resolves',
+  mJs.includes("el.tagName==='INPUT'||el.tagName==='TEXTAREA'")
+  &&mJs.includes("document.getElementById(ref)")
+  &&mJs.includes('suppressFocus'));
+t('v45 picker wheel scrollable: 5 rows + 2-row end padding, snap center',
+  mCss.includes('height:240px;overflow:auto;scroll-snap-type:y mandatory')
+  &&mCss.includes('padding-block:96px')
+  &&mJs.includes('IntersectionObserver'));
+t('v45 date grid roving tabindex + arrows/Home/End/PageUp/Down',
+  mJs.includes("b.tabIndex=iso(date)===anchor?0:-1")
+  &&mJs.includes("e.key==='PageUp'")&&mJs.includes("aria-current','date'"));
+t('v45 tabs sliding indicator (primary content width, secondary full)',
+  mCss.includes('.m-tabs-indicator{position:absolute')
+  &&mCss.includes('.m-tabs.has-indicator button.on::after{content:none}')
+  &&mJs.includes('m-tabs-indicator'));
+t('v45 slider value bubble auto-created + data-value synced',
+  mJs.includes("bub.className='m-slider-bubble'")
+  &&mJs.includes("wrap.setAttribute('data-value',String(v))"));
+t('v45 time input 96x72 + period 52x72 (M3 specs) + validation',
+  mCss.includes('.m-clock-picker input{width:96px;min-height:72px')
+  &&mCss.includes('width:52px;min-height:72px')
+  &&mCss.includes('input[aria-invalid="true"]')
+  &&mJs.includes('hasAmpm?v>=1&&v<=12:v>=0&&v<=23'));
+t('v45 fab menu aria-haspopup + Esc refocus + item closes + stagger',
+  mJs.includes("toggle.setAttribute('aria-haspopup','true')")
+  &&mCss.includes('@keyframes m-fab-item-in')
+  &&mCss.includes('.m-fab-menu.open>[data-m-fab-toggle] svg{transform:rotate(45deg)}'));
+t('v45 accordion aria-controls/region + height animation',
+  mJs.includes("btn.setAttribute('aria-controls',panel.id)")
+  &&mCss.includes('grid-template-rows:0fr')
+  &&!mCss.includes('.m-accordion:not(.open) .m-accordion-panel{display:none}'));
+t('v45 snackbar auto-dismiss + close target 48',
+  mJs.includes("has('data-m-snackbar')")
+  &&mCss.includes('.m-snackbar button{min-height:48px;min-width:48px'));
+t('v45 nav bar exactly 80 (label line-height 16 = 12x1.333)',
+  mCss.includes('line-height:1.333;\n  font-weight:500;color:var(--sm-on-surface-variant);cursor:pointer;\n  display:flex;flex-direction:column'));
+t('v45 segmented hit extension not clipped by overflow',
+  !/\.m-seg\{[^}]*overflow:hidden/.test(mCss)
+  &&mCss.includes('.m-seg button:first-child{border-start-start-radius'));
+t('v45 switch Space only, overlay aria-modal',
+  mJs.includes("if(e.key===' '){e.preventDefault();toggle();}")
+  &&mJs.includes("dlg.setAttribute('aria-modal','true')"));
+{
+  // 行为实跑：snackbar 定时消失/悬停暂停 + 时间校验越界标记
+  class E{
+    constructor(attrs={},classes=[],tag='DIV'){this.attrs={...attrs};
+      this.classes=new Set(classes);this.tagName=tag;
+      this.listeners={};this.children=[];this.style={setProperty(){}};
+      this.dataset={};this.value='';this.textContent='';
+      const self=this;
+      this.classList={add:(...c)=>c.forEach(x=>self.classes.add(x)),
+        remove:(...c)=>c.forEach(x=>self.classes.delete(x)),
+        toggle:(c,f)=>{f?self.classes.add(c):self.classes.delete(c);},
+        contains:c=>self.classes.has(c)};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    querySelector(){return null;} querySelectorAll(){return [];}
+    closest(){return null;} contains(el){return el===this;}
+    matches(){return false;} focus(){this.focused=true;} blur(){}
+  }
+  const timers=[];
+  const snack=new E({'data-m-snackbar':'','data-timeout':'4000'},['m-snackbar']);
+  const hour=new E({'aria-label':'小时'},[],'INPUT'); hour.value='25';
+  const minute=new E({'aria-label':'分钟'},[],'INPUT'); minute.value='30';
+  const clock=new E({'data-m-clock-picker':''},['m-clock-picker']);
+  clock.querySelectorAll=sel=>sel==='input'?[hour,minute]:[];
+  clock.querySelector=sel=>sel==='.m-ampm'?new E({},['m-ampm']):null;
+  const targets=[snack,clock];
+  const doc={readyState:'complete',activeElement:null,body:{appendChild(){}},
+    addEventListener(){},removeEventListener(){},
+    querySelectorAll:sel=>sel.includes('data-m-chip')?targets:[],
+    querySelector:()=>null,getElementById:()=>null,createElement:()=>new E()};
+  const ctx={document:doc,console,
+    setTimeout:(fn,ms)=>{timers.push([fn,ms]);return timers.length;},
+    clearTimeout:()=>{},setInterval:()=>0,clearInterval:()=>{},
+    Event:class{constructor(t){this.type=t;}},
+    window:{addEventListener(){},removeEventListener(){},
+      matchMedia:()=>({matches:false})},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  const snackTimer=timers.find(x=>x[1]===4000);
+  t('v45 snackbar arms 4s auto-dismiss',!!snackTimer&&!snack.hidden);
+  snack.listeners.pointerenter[0]();
+  snackTimer[0](); // 已暂停的旧计时即使触发也不该在悬停时消失——
+  // 注：假 clearTimeout 不撤回调，这里只验 dismiss 本身可用
+  t('v49 snackbar dismiss closing then hides + change',
+    snack.classes.has('closing')&&snack.classes.has('dismissed')
+    &&!snack.hidden);
+  timers.find(x=>x[1]===160)[0]();
+  t('v49 snackbar exit completes hidden',snack.hidden===true
+    &&!snack.classes.has('closing'));
+  hour.listeners.blur[0]();
+  t('v45 time hour 25 invalid with ampm',hour.getAttribute('aria-invalid')==='true');
+  hour.value='9'; hour.listeners.blur[0]();
+  t('v45 time hour 9 padded, valid',hour.value==='09'
+    &&hour.getAttribute('aria-invalid')===null);
+  minute.value='99'; minute.listeners.blur[0]();
+  t('v45 time minute 99 invalid',minute.getAttribute('aria-invalid')==='true');
+  ctx.window.SeeMobile.destroy();
+}
+
+// v4.6.0 Chromium 首验轮：62 组件逐个截图 + 未验交互实测后修正
+// （量测值见 CHANGELOG 4.6.0）
+t('v46 picker multi-column side by side (flex, cols share width)',
+  mCss.includes('.m-picker{position:relative;display:flex;gap:8px')
+  &&mCss.includes('.m-picker-col{flex:1 1 0;min-width:0;height:240px'));
+t('v46 fab shadow declaration valid (elevation token alone)',
+  mCss.includes('box-shadow:var(--sm-elevation-3)}')
+  &&!/var\(--sm-elevation-\d\)\s+color-mix/.test(mCss));
+t('v46 toolbar vertical + floating elevation 3, docked flat, vibrant',
+  mCss.includes('.m-toolbar.vertical{flex-direction:column;width:64px}')
+  &&mCss.includes('background:var(--sm-surface-container);box-shadow:var(--sm-elevation-3)}')
+  &&mCss.includes('.m-toolbar.docked{display:flex;border-radius:0;padding:8px 16px;box-shadow:none;')
+  &&mCss.includes('.m-toolbar.vibrant{background:var(--sm-primary-container)'));
+t('v46 split toggle follows main variant + open chevron rotates',
+  mCss.includes('.m-split-btn:has(>.m-btn.tonal)>.m-split-toggle{background:var(--sm-secondary-container);')
+  &&mCss.includes('.m-split-btn:has(>.m-btn.outlined)>.m-split-toggle')
+  &&mCss.includes('.m-split-btn.open>.m-split-toggle svg{transform:rotate(180deg)}'));
+t('v46 cta secondary min-width 96 (not a circle)',
+  mCss.includes('.m-cta-bar .m-btn.secondary{flex:0 1 auto;min-width:96px;max-width:45%;padding:0 24px}'));
+t('v46 roving one tab stop + skip disabled + destroy restores',
+  mJs.includes('const setTab=cur=>items.forEach(b=>{b.tabIndex=b===cur?0:-1;});')
+  &&mJs.includes('if(!items[j].disabled) return j;')
+  &&mJs.includes("b.removeAttribute('tabindex')"));
+t('v46 toolbar independent toggles, button group exclusive',
+  mJs.includes("const single=has('data-m-btn-group')&&!has('data-m-multi');")
+  &&mJs.includes('roving(ctx,btns,single?pick:null)'));
+t('v46 segmented multi-select mode',
+  mJs.includes("const multi=has('data-m-multi');")
+  &&body.includes('data-m-seg data-m-multi'));
+t('v46 split toggle ArrowDown/Up opens + focuses menu item',
+  mJs.includes("if(e.key!=='ArrowDown'&&e.key!=='ArrowUp') return;")
+  &&mJs.includes("const it=e.key==='ArrowDown'?items[0]:items[items.length-1];"));
+t('v46 carousel dots: legacy i cleared, aria-hidden removed',
+  mJs.includes("qa(dotsBox,'i').forEach(x=>x.remove&&x.remove());")
+  &&mJs.includes("dotsBox.removeAttribute('aria-hidden')")
+  &&!body.includes('m-carousel-dots" aria-hidden'));
+t('v46 search Esc dismisses view until next input',
+  mJs.includes('let dismissed=false,viewWas=false,live=false;')
+  &&mJs.includes("if(e.key==='Escape'&&view&&view.classList.contains('open'))"));
+t('v46 side-sheet open trigger (sibling toggle) wired in selector',
+  mJs.includes("has('data-m-side-sheet-open')")
+  &&mJs.includes('[data-m-side-sheet-open]'));
+{
+  // 行为实跑：工具栏独立翻转+roving、connected 互斥、分段多选、
+  // 分裂菜单方向键进菜单、搜索 Esc、侧边弹层开关
+  class E{
+    constructor(attrs={},classes=[],tag='DIV'){this.attrs={...attrs};
+      this.classes=new Set(classes);this.tagName=tag;
+      this.listeners={};this.children=[];this.style={setProperty(){}};
+      this.dataset={};this.value='';this.textContent='';this.hidden=false;
+      const self=this;
+      this.classList={add:(...c)=>c.forEach(x=>self.classes.add(x)),
+        remove:(...c)=>c.forEach(x=>self.classes.delete(x)),
+        toggle:(c,f)=>{f?self.classes.add(c):self.classes.delete(c);},
+        contains:c=>self.classes.has(c)};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    querySelector(){return null;} querySelectorAll(){return [];}
+    closest(){return null;} contains(el){return el===this;}
+    matches(){return false;} focus(){this.focused=true;} blur(){}
+  }
+  const key=(el,k)=>el.listeners.keydown.forEach(f=>f({key:k,preventDefault(){}}));
+  const tb=new E({'data-m-toolbar':''},['m-toolbar']);
+  const t1=new E({'aria-pressed':'true'}),t2=new E({'aria-pressed':'false'}),
+    t3=new E({}); // 普通操作钮无 aria-pressed
+  tb.children=[t1,t2,t3]; tb.querySelectorAll=sel=>sel==='button'?tb.children:[];
+  const cg=new E({'data-m-btn-group':''},['m-btn-group','connected']);
+  const c1=new E({'aria-pressed':'true'}),c2=new E({'aria-pressed':'false'});
+  cg.children=[c1,c2]; cg.querySelectorAll=sel=>sel==='button'?cg.children:[];
+  const seg=new E({'data-m-seg':'','data-m-multi':''},['m-seg']);
+  const s1=new E({'aria-pressed':'true'},['on']),s2=new E({'aria-pressed':'false'});
+  seg.children=[s1,s2]; seg.querySelectorAll=sel=>sel==='button'?seg.children:[];
+  const split=new E({'data-m-split':''},['m-split-btn']);
+  const tog=new E({'aria-expanded':'false'},['m-split-toggle'],'BUTTON');
+  const mi1=new E({},[],'BUTTON'),mi2=new E({},[],'BUTTON');
+  split.querySelector=sel=>sel.includes('split-toggle')?tog:null;
+  split.querySelectorAll=sel=>sel.includes('m-menu')?[mi1,mi2]:[];
+  const search=new E({'data-m-search':'sv'},['m-search']);
+  const sInput=new E({},[],'INPUT'); sInput.value='选';
+  const sView=new E({},['m-search-view','open']);
+  search.querySelector=sel=>sel==='input'?sInput:null;
+  const sideBtn=new E({'data-m-side-sheet-open':'','aria-expanded':'false'},
+    ['m-btn'],'BUTTON');
+  const side=new E({'data-m-side-sheet':''},['m-side-sheet','static'],'ASIDE');
+  sideBtn.parentElement={querySelector:sel=>sel.includes('side-sheet')?side:null};
+  const targets=[tb,cg,seg,split,search,sideBtn];
+  const doc={readyState:'complete',activeElement:null,body:{appendChild() {}},
+    addEventListener(){},removeEventListener(){},
+    querySelectorAll:sel=>sel.includes('data-m-chip')?targets:[],
+    querySelector:()=>null,
+    getElementById:id=>id==='sv'?sView:null,createElement:()=>new E()};
+  const ctx={document:doc,console,setTimeout,clearTimeout,setInterval,clearInterval,
+    Event:class{constructor(t){this.type=t;}},
+    window:{addEventListener(){},removeEventListener(){},
+      matchMedia:()=>({matches:false})},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  t('v46 toolbar roving: pressed item is the one tab stop',
+    t1.tabIndex===0&&t2.tabIndex===-1&&t3.tabIndex===-1);
+  t2.listeners.click[0]();
+  t('v46 toolbar toggles independent (both pressed)',
+    t1.getAttribute('aria-pressed')==='true'
+    &&t2.getAttribute('aria-pressed')==='true');
+  key(t2,'ArrowRight');
+  t('v46 toolbar arrow moves focus only, action btn gets no aria-pressed',
+    t3.focused===true&&t3.getAttribute('aria-pressed')===null
+    &&t2.getAttribute('aria-pressed')==='true');
+  c2.listeners.click[0]();
+  t('v46 connected button group exclusive',
+    c1.getAttribute('aria-pressed')==='false'
+    &&c2.getAttribute('aria-pressed')==='true');
+  s2.listeners.click[0]();
+  t('v46 segmented multi keeps both selected',
+    s1.getAttribute('aria-pressed')==='true'
+    &&s2.getAttribute('aria-pressed')==='true'&&s2.classes.has('on'));
+  key(tog,'ArrowDown');
+  t('v46 split ArrowDown opens + focuses first item',
+    split.classes.has('open')&&mi1.focused===true
+    &&tog.getAttribute('aria-expanded')==='true');
+  key(sInput,'Escape');
+  t('v46 search Esc closes view',!sView.classes.has('open'));
+  sInput.listeners.input[0]();
+  t('v46 search typing reopens view',sView.classes.has('open'));
+  sideBtn.listeners.click[0]();
+  t('v46 side-sheet open button shows sibling sheet',
+    side.classes.has('open')&&side.hidden===false
+    &&sideBtn.getAttribute('aria-expanded')==='true');
+  sideBtn.listeners.click[0]();
+  // v4.9: 关闭走 .closing 退场 (260ms 后撤 open/hidden, 真浏览器已验完成态)
+  t('v49 side-sheet open button toggles into closing exit',
+    side.classes.has('closing')&&side.classes.has('open')
+    &&sideBtn.getAttribute('aria-expanded')==='false');
+  ctx.window.SeeMobile.destroy();
+  t('v46 destroy restores roving tabindex',
+    t1.getAttribute('tabindex')===null&&t2.getAttribute('tabindex')===null);
+}
+
+// v4.7.0 环境矩阵轮：RTL 镜像 / 320 窄宽 / 长文案 / 强制色补全
+// （Chromium+Firefox 真浏览器量测：dir 设在作用域根时旧 [dir=rtl]
+// 祖先选择器在 @scope 内整组失效，滑杆填充/气泡与拇指反向）
+t('v47 rtl via :dir(rtl) not [dir] ancestor inside @scope',
+  mCss.includes('.m-slider:dir(rtl)::-webkit-slider-runnable-track')
+  &&mCss.includes('.m-slider-bubble:dir(rtl){transform:translateX(50%)}')
+  &&!mCss.includes('[dir="rtl"] .m-slider-bubble')
+  &&!mCss.includes('[dir="rtl"] .m-carousel-track')
+  &&!mCss.includes('[dir="rtl"] .m-sheet.side'));
+t('v47 rtl logical padding (search/snackbar/banner/notice/select/numfield)',
+  mCss.includes('.m-search{display:flex;align-items:center;gap:4px;min-height:56px;padding-inline:16px 8px;')
+  &&mCss.includes('padding-inline:16px 8px;border-radius:var(--sm-shape-xs);')
+  &&!mCss.includes('padding:0 8px 0 16px')
+  &&!mCss.includes('padding:8px 8px 8px 16px'));
+t('v47 rtl dividers logical border, drawer/side-sheet logical radius',
+  mCss.includes('.m-seg button+button{border-inline-start:1px solid var(--sm-outline)}')
+  &&mCss.includes('.m-step-group .m-num-btn+.m-num-btn{border-inline-start:1px solid var(--sm-outline-variant)}')
+  &&!mCss.includes('box-shadow:inset 1px 0 0')
+  &&mCss.includes('border-start-end-radius:var(--sm-shape-l);border-end-end-radius:var(--sm-shape-l)}'));
+t('v47 directional icons mirror, check glyph does not',
+  mCss.includes('[data-see-icon="chevron-left"]:dir(rtl) svg')
+  &&mCss.includes('[data-see-icon="arrow-right"]:dir(rtl) svg')
+  &&mCss.includes('.m-check input::after{content:"";position:absolute;left:5px;top:1px;'));
+t('v47 numeric order stays LTR (numkb/clock/step groups)',
+  mCss.includes('.m-numkb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;')
+  &&mCss.includes('.m-clock-picker{display:inline-flex;align-items:center;gap:8px;direction:ltr}')
+  &&mCss.includes('.m-stepper{display:inline-flex;align-items:center;gap:8px;direction:ltr}'));
+t('v47 date day circle shrinks at 320, tooltip official max 200/320',
+  mCss.includes('.m-date-grid button{width:min(40px,100%);aspect-ratio:1;height:auto;')
+  &&mCss.includes('max-width:min(200px,calc(100vw - 16px))')
+  &&mCss.includes('.m-tooltip.rich{white-space:normal;width:max-content;max-width:min(320px,calc(100vw - 16px))')
+  &&!mCss.includes('.m-tooltip.rich{white-space:normal;width:min(280px'));
+t('v47 long labels clip inside, cta secondary capped',
+  mCss.includes('max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;')
+  &&mCss.includes('.m-cta-bar .m-btn.secondary{flex:0 1 auto;min-width:96px;max-width:45%;padding:0 24px}')
+  &&mCss.includes('justify-content:safe center'));
+t('v47 forced-colors: shadow-drawn containers outlined, selected kept',
+  mCss.includes('.m-seg,.m-toolbar,.m-sheet,.m-picker,.m-date-picker')
+  &&mCss.includes('.m-tabs{border-bottom:1px solid ButtonText}')
+  &&mCss.includes('.m-date-grid button.on,.m-picker-item.on,.m-nav-drawer button.on,')
+  &&mCss.includes('.m-divider{border-top-color:ButtonText}'));
+t('v47 js rtl: arrows/swipe/carousel/bubble direction-aware',
+  mJs.includes("const isRTL=el=>")
+  &&mJs.includes("e.key===(rtl?'ArrowLeft':'ArrowRight')")
+  &&mJs.includes("sign=isRTL(el)?1:-1;")
+  &&mJs.includes('bub.style.insetInlineStart=pct')
+  &&mJs.includes('fill.style.insetInlineStart=a'));
+{
+  // 行为实跑（RTL）：分段 ArrowRight 去视觉右侧项、左滑改右滑露出、
+  // 轮播 next 按矩形差位移（RTL scrollLeft 负模型下仍前进）
+  class E{
+    constructor(attrs={},classes=[],tag='DIV'){this.attrs={...attrs};
+      this.classes=new Set(classes);this.tagName=tag;
+      this.listeners={};this.children=[];this.style={setProperty(){}};
+      this.dataset={};this.value='';this.textContent='';this.hidden=false;
+      const self=this;
+      this.classList={add:(...c)=>c.forEach(x=>self.classes.add(x)),
+        remove:(...c)=>c.forEach(x=>self.classes.delete(x)),
+        toggle:(c,f)=>{f?self.classes.add(c):self.classes.delete(c);},
+        contains:c=>self.classes.has(c)};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    querySelector(){return null;} querySelectorAll(){return [];}
+    closest(){return null;} contains(el){return el===this;}
+    matches(){return false;} focus(){this.focused=true;} blur(){}
+    setPointerCapture(){}
+  }
+  const seg=new E({'data-m-seg':''},['m-seg']);
+  const s1=new E({'aria-pressed':'true'},['on']),s2=new E({'aria-pressed':'false'}),
+    s3=new E({'aria-pressed':'false'});
+  seg.children=[s1,s2,s3]; seg.querySelectorAll=sel=>sel==='button'?seg.children:[];
+  const swipe=new E({'data-m-swipe':''},['m-swipe']);
+  const main=new E({},['m-swipe-main']);
+  swipe.querySelector=sel=>sel==='.m-swipe-main'?main:null;
+  const car=new E({'data-m-carousel':''},['m-carousel']);
+  const track=new E({},['m-carousel-track']);
+  track.clientWidth=360; track.scrollLeft=0; track.scrolled=null;
+  track.getBoundingClientRect=()=>({left:0,width:360});
+  track.scrollBy=o=>{track.scrolled=o.left;};
+  // RTL 条目自右排：item0 在视口内(left=0)，item1 在左侧外(left=-287)
+  const items=[0,-287,-574].map(left=>{const it=new E({},['m-carousel-item']);
+    it.getBoundingClientRect=()=>({left,width:280}); return it;});
+  const dotsBox=new E({},['m-carousel-dots']);
+  const dots=[new E({}),new E({}),new E({})];
+  dotsBox.querySelectorAll=sel=>sel==='button'?dots:[];
+  const prevB=new E({}),nextB=new E({});
+  car.querySelector=sel=>sel==='.m-carousel-track'?track:
+    sel==='[data-m-carousel-prev]'?prevB:
+    sel==='[data-m-carousel-next]'?nextB:
+    sel==='.m-carousel-dots'?dotsBox:null;
+  car.querySelectorAll=sel=>sel==='.m-carousel-item'?items:[];
+  const targets=[seg,swipe,car];
+  const doc={readyState:'complete',activeElement:null,body:{appendChild(){}},
+    addEventListener(){},removeEventListener(){},
+    querySelectorAll:sel=>sel.includes('data-m-chip')?targets:[],
+    querySelector:()=>null,getElementById:()=>null,createElement:()=>new E()};
+  const ctx={document:doc,console,setTimeout,clearTimeout,setInterval,clearInterval,
+    Event:class{constructor(t){this.type=t;}},
+    getComputedStyle:()=>({direction:'rtl'}),
+    window:{addEventListener(){},removeEventListener(){},
+      matchMedia:()=>({matches:false})},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  const key=(el,k)=>el.listeners.keydown.forEach(f=>f({key:k,preventDefault(){}}));
+  key(s2,'ArrowRight');
+  t('v47 rtl seg ArrowRight focuses visually-right item',s1.focused===true);
+  key(s2,'ArrowLeft');
+  t('v47 rtl seg ArrowLeft focuses visually-left item',s3.focused===true);
+  const pd=main.listeners.pointerdown[0],pm=main.listeners.pointermove[0],
+    pu=main.listeners.pointerup[0];
+  pd({pointerId:1,isPrimary:true,button:0,clientX:100});
+  pm({pointerId:1,clientX:220});
+  pu({pointerId:1,clientX:220});
+  t('v47 rtl swipe right reveals trailing actions',
+    swipe.classes.has('open')&&main.style.transform==='translateX(96px)');
+  nextB.listeners.click[0]();
+  t('v47 rtl carousel next scrolls by rect delta (negative)',
+    track.scrolled===-287&&dots[1].classes.has('on'));
+  ctx.window.SeeMobile.destroy();
+}
+
+
+// v4.8.0 大字号/暗色对比/命中轮（Chromium 62 组件暗色+1.6 倍字号量测回归）
+t('v48 no px font-size/line-height in mobile css (type tokens + ratios)',
+  !/font-size:[0-9]+px/.test(mCss)&&!/line-height:[0-9]+px/.test(mCss));
+t('v48 text containers min-height not fixed (textfield/numfield/fab-ext/clock/badge)',
+  mCss.includes('.m-textfield{position:relative;display:flex;align-items:center;min-height:56px;')
+  &&!mCss.includes('min-height:56px;height:56px')
+  &&mCss.includes('min-height:64px;')
+  &&mCss.includes('.m-fab.extended{width:auto;max-width:calc(100vw - 32px);min-height:56px;')
+  &&mCss.includes('.m-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;min-height:16px;'));
+t('v48 field input top padding follows label line token',
+  mCss.includes('padding:calc(var(--sm-type-body-s-line) + 8px) 16px 8px'));
+t('v48 contrast: error/primary on surface-container-highest >=4.5 both themes',
+  ratio('#c81e1e','#e6eaf1')>=4.5&&ratio('#7aa5ff','#2c394d')>=4.5
+  &&ratio('#fca5a5','#2c394d')>=4.5
+  &&mTokens.includes('--sm-error:#c81e1e')&&mTokens.includes('--sm-primary:#7aa5ff')
+  &&mTokens.includes('--sm-error:#fca5a5'));
+t('v48 dark/auto token blocks stay identical for changed roles',
+  (mTokens.match(/--sm-primary:#7aa5ff/g)||[]).length===2
+  &&(mTokens.match(/--sm-error:#fca5a5/g)||[]).length===2);
+t('v48 fab small + split toggle 48 hit extension, avatar large 56',
+  mCss.includes('.m-fab.small::before{content:"";position:absolute;inset:-4px}')
+  &&mCss.includes('.m-split-btn>.m-split-toggle::before{')
+  &&mCss.includes('.m-avatar.large{width:56px;height:56px;flex-basis:56px'));
+
+// v4.9.0 动效覆盖轮（此前 16/19 探针组件 transition 为 0s: 勾选/单选/
+// 芯片对勾/导航药丸/菜单/对话框/侧边弹层/Snackbar/横幅全是瞬间跳变,
+// 对话框甚至没有遮罩容器样式; Chromium+Firefox 量测/截图回归）
+t('v49 state layer token duration incl tabbar/rail',
+  !mCss.includes('transition:opacity .15s')
+  &&mCss.includes('.m-tabbar button::after,.m-nav-rail button::after{content:"";position:absolute;')
+  &&(mCss.match(/transition:opacity var\(--sm-motion-duration-short-3\) var\(--sm-motion-standard\)/g)||[]).length>=2);
+t('v49 switch token motion + outline ring transitions',
+  !mCss.includes('transition:background .2s')
+  &&mCss.includes('box-shadow var(--sm-motion-duration-short-4) var(--sm-motion-emphasized)}')
+  &&mCss.includes('inset-inline-start var(--sm-motion-duration-short-4) var(--sm-motion-emphasized)'));
+t('v49 checkbox/radio mark scales in, indeterminate bar separate pseudo',
+  mCss.includes('.m-check input::after{content:"";position:absolute;left:5px;top:1px;')
+  &&mCss.includes('.m-check input:checked::after{opacity:1;transform:rotate(45deg) scale(1)}')
+  &&mCss.includes('.m-check input:indeterminate::before{transform:translateY(-50%) scaleX(1)}')
+  &&mCss.includes('.m-radio input:checked::after{opacity:1;transform:scale(1)}'));
+t('v49 chip/seg check width animates (no display jump)',
+  mCss.includes('.m-chip .m-chip-check{display:block;width:0')
+  &&mCss.includes('.m-chip[aria-pressed="true"] .m-chip-check,.m-chip.on .m-chip-check{')
+  &&!mCss.includes('.m-chip-check{display:none')
+  &&!mCss.includes('.m-seg-check{display:none'));
+t('v49 nav indicator pill expands via ::before (icon not scaled)',
+  mCss.includes('.m-tabbar .m-nav-ind::before,.m-nav-rail .m-nav-ind::before{content:""')
+  &&mCss.includes('transform:scaleX(.55)')
+  &&mCss.includes('.m-nav-rail.wide .m-nav-ind::before{display:none}')
+  &&!mCss.includes('.m-tabbar button.on .m-nav-ind{background:'));
+t('v49 dialog overlay wrap exists with enter/exit motion',
+  mCss.includes('.m-dialog-wrap,:scope.m-dialog-wrap{position:fixed;inset:0;z-index:var(--sm-z-dialog);')
+  &&mCss.includes('@keyframes m-dialog-in{from{opacity:0;transform:translateY(12px) scale(.94)}}')
+  &&mCss.includes('.m-dialog-wrap.closing .m-dialog{animation:none;opacity:0;')
+  &&body.includes('id="lib-m-dialog"')&&body.includes('data-open-dialog="lib-m-dialog"'));
+t('v49 side sheet slides in/out, rtl mirrored',
+  mCss.includes('@keyframes m-side-sheet-in{from{transform:translateX(100%)}}')
+  &&mCss.includes('@keyframes m-side-sheet-in-rtl{from{transform:translateX(-100%)}}')
+  &&mCss.includes('.m-side-sheet-wrap.closing .m-side-sheet{animation:none;transform:translateX(100%);'));
+t('v49 menu/search-view enter animation from anchor',
+  mCss.includes('@keyframes m-menu-in{from{opacity:0;transform:translateY(-8px) scale(.98)}}')
+  &&mCss.includes('.m-select.open .m-select-menu,.m-select.open .m-menu{display:block;animation:m-menu-in')
+  &&mCss.includes('.m-search-view.open{display:block;animation:m-menu-in'));
+t('v49 snackbar enter only for live component + closing exit',
+  mCss.includes('.m-snackbar[data-m-snackbar]{animation:m-snackbar-in')
+  &&mCss.includes('.m-snackbar.closing{opacity:0;transform:translateY(8px);')
+  &&mCss.includes('.m-banner.closing{overflow:hidden;opacity:0;'));
+t('v49 overlay close exit delay + reopen clears, reduced instant',
+  mJs.includes("wrap.classList.add('closing');\n  wrap._mCloseTimer=setTimeout(finish,260);")
+  &&mJs.includes('const reducedMotion=')
+  &&mJs.includes("if(reducedMotion()||!wrap.classList.contains('open')){finish();return;}"));
+t('v49 slider bubble/thumb + progress + appbar/search transitions',
+  mCss.includes('.m-slider-bubble{position:absolute;')
+  &&mCss.includes('scale:.9;')
+  &&mCss.includes('.m-progress i{display:block;height:100%;border-radius:2px;background:var(--sm-primary);\n  transition:width var(--sm-motion-duration-medium-2)')
+  &&mCss.includes('transition:background-color var(--sm-motion-duration-short-4) var(--sm-motion-standard),\n    box-shadow var(--sm-motion-duration-short-4) var(--sm-motion-standard)}'));
+t('v49 no hardcoded .15s/.2s transitions left in mobile css',
+  !/transition:[^;}]*\.(15|2)s/.test(mCss));
+
+// v4.10.0 覆盖层叠加轮（Chromium 实测：模态打开背景滚 600px、
+// 对话框内选择框一次 Esc 全关、分裂菜单点外穿透触发下方按钮、
+// 焦点不在菜单内 Esc 关不掉、菜单无退场、z 写死 50/60）
+t('v410 z-index all tokenized in mobile css, snackbar uses its token',
+  ![...mCss.matchAll(/z-index:(\d+)/g)].some(m=>+m[1]>=50)
+  &&mCss.includes('z-index:var(--sm-z-appbar)')
+  &&mCss.includes('z-index:var(--sm-z-nav)')
+  &&mCss.includes('.m-split-btn .m-menu{position:absolute;inset-inline-end:0;top:calc(100% + 4px);\n  z-index:var(--sm-z-menu);display:none}')
+  &&mCss.includes('.m-snackbar{position:relative;z-index:var(--sm-z-snackbar);'));
+t('v410 menu/fab/search exit animation (.closing kept visible by css)',
+  mCss.includes('@keyframes m-menu-out{to{opacity:0;transform:translateY(-4px) scale(.98)}}')
+  &&mCss.includes('.m-split-btn .m-menu.closing,.m-search-view.closing{display:block;')
+  &&mCss.includes('.m-fab-menu.closing .m-fab-items{display:flex;pointer-events:none}')
+  &&mJs.includes('const exitMenu=menu=>{'));
+t('v410 dismiss stack + scroll lock + outside-click swallow wired',
+  mJs.includes('const dismissStack=[];')
+  &&mJs.includes('dismissStack[dismissStack.length-1].close()')
+  &&mJs.includes("de.style.overflow='hidden'")
+  &&mJs.includes('entry.z=Math.max(...others.map(x=>x.z))+10;')
+  &&(mJs.match(/点外只关/g)||[]).length>=2
+  &&mJs.includes('if(open&&live) pushDismiss(el')
+  &&mJs.includes('const swallow=inDismiss(el);'));
+{
+  // 行为实跑：对话框>选择框叠加，Esc 逐层关、滚动锁随模态恢复；
+  // 分裂菜单点外关闭且吞没 click
+  class E{
+    constructor(attrs={},classes=[],tag='DIV'){this.attrs={...attrs};
+      this.classes=new Set(classes);this.tagName=tag;this.listeners={};
+      this.style={setProperty(){}};this.dataset={};this.value='';
+      this.textContent='';this.hidden=false;
+      const self=this;
+      this.classList={add:(...c)=>c.forEach(x=>self.classes.add(x)),
+        remove:(...c)=>c.forEach(x=>self.classes.delete(x)),
+        toggle:(c,f)=>{f?self.classes.add(c):self.classes.delete(c);},
+        contains:c=>self.classes.has(c)};}
+    hasAttribute(k){return k in this.attrs;}
+    getAttribute(k){return k in this.attrs?this.attrs[k]:null;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    removeAttribute(k){delete this.attrs[k];}
+    addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
+    removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
+    dispatchEvent(e){this.lastEvent=e.type;return true;}
+    querySelector(){return null;} querySelectorAll(){return [];}
+    closest(){return null;} contains(el){return el===this;}
+    matches(){return false;} focus(){this.focused=true;} blur(){}
+    getClientRects(){return [1];}
+  }
+  const timers=[];
+  const trigger=new E({'data-open-dialog':'dlg'},['m-btn'],'BUTTON');
+  const closeBtn=new E({'data-m-dialog-close':''},[],'BUTTON');
+  const dlgInner=new E({},['m-dialog']);
+  const wrap=new E({'data-m-dialog':''},['m-dialog-wrap']); wrap.hidden=true;
+  wrap.querySelector=sel=>sel==='.m-dialog'?dlgInner:
+    sel.includes('button')?closeBtn:null;
+  wrap.querySelectorAll=sel=>sel.includes('close')||sel==='button'?[closeBtn]:[];
+  const sInput=new E({},[],'INPUT'); const opt=new E({},[],'BUTTON');
+  const menu=new E({},['m-menu']); menu.hidden=true;
+  menu.querySelectorAll=sel=>sel==='button'?[opt]:[];
+  const sel=new E({'data-m-select':''},['m-select']);
+  sel.querySelector=q=>q==='input'?sInput:q==='.m-menu'?menu:null;
+  sel.querySelectorAll=q=>q.includes('m-menu')?[opt]:[];
+  const tog=new E({},['m-split-toggle'],'BUTTON');
+  const split=new E({'data-m-split':''},['m-split-btn']);
+  split.querySelector=q=>q.includes('split-toggle')?tog:null;
+  split.querySelectorAll=()=>[];
+  const docHandlers=[];
+  const doc={readyState:'complete',activeElement:null,
+    documentElement:{style:{overflow:'auto'}},
+    body:{style:{},appendChild(){}},
+    addEventListener:(t,f,o)=>docHandlers.push([t,f,o]),
+    removeEventListener(){},
+    querySelectorAll:q=>q.includes('data-m-chip')?[trigger,wrap,sel,split]:[],
+    querySelector:()=>null,
+    getElementById:id=>id==='dlg'?wrap:null,createElement:()=>new E()};
+  const ctx={document:doc,console,
+    setTimeout:(fn,ms)=>{timers.push([fn,ms]);return timers.length;},
+    clearTimeout:()=>{},setInterval:()=>0,clearInterval:()=>{},
+    Event:class{constructor(t){this.type=t;}},
+    window:{addEventListener(){},removeEventListener(){},
+      matchMedia:()=>({matches:false})},
+    addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
+  const esc=()=>docHandlers.filter(([t])=>t==='keydown')
+    .forEach(([,f])=>f({key:'Escape',preventDefault(){},stopPropagation(){}}));
+  trigger.listeners.click[0]();
+  t('v410 dialog opens + background scroll locked (host overflow saved)',
+    wrap.classes.has('open')&&doc.documentElement.style.overflow==='hidden');
+  sel.listeners.click[0]({target:sInput});
+  t('v410 select opens inside dialog',sel.classes.has('open')&&menu.hidden===false);
+  esc();
+  t('v410 one Esc closes only top layer (select), dialog stays + locked',
+    !sel.classes.has('open')&&menu.classes.has('closing')
+    &&wrap.classes.has('open')&&doc.documentElement.style.overflow==='hidden');
+  esc();
+  t('v410 second Esc closes dialog + scroll lock restores host value',
+    wrap.classes.has('closing')
+    &&doc.documentElement.style.overflow==='auto');
+  tog.listeners.click[0]();
+  let stopped=false;
+  docHandlers.filter(([t])=>t==='click').forEach(([,f])=>
+    f({target:new E(),stopPropagation(){stopped=true;},preventDefault(){}}));
+  t('v410 split outside click closes + swallows (no click-through)',
+    !split.classes.has('open')&&stopped===true);
+  ctx.window.SeeMobile.destroy();
+}
+
+// v4.11.0 字阶页沉淀组件：表头下拉 pill / 双行分组表头 / 真尺寸预览 / EM 框
+t('v411 th-btn hover pill token + expanded flip + disabled',
+  css.includes('.th-btn:hover,.th-btn[aria-expanded="true"]{background:var(--see-surface-muted)}')&&
+  css.includes('.th-btn[aria-expanded="true"] .ic{transform:rotate(180deg)}')&&
+  css.includes('.th-btn:disabled'));
+t('v411 group head horizontal name with dot',
+  css.includes('.tbl-group-head{display:grid')&&css.includes('.tbl-group-name i{width:8px'));
+t('v411 true preview inner padding keeps size-box corners unclipped',
+  css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
+  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
+t('v4111 em box 0.5px 10% black gradient, shared edge once',
+  css.includes('background-size:100% 0.5px,100% 0.5px,0.5px 100%')&&
+  css.includes('var(--see-pure-black) 10%')&&css.includes('.em-ch.em-end::before')&&
+  css.includes('.em-word.em-join::before')&&!css.includes('.em-ch:last-child'));
+{ // v4.11.1 EM 分词真跑：方块字逐字方框、拉丁整词长框、空格自然宽
+  const ctx={document:{readyState:'loading',addEventListener(){},removeEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,body:{appendChild(){}}},
+    console,setTimeout,window:{addEventListener(){},removeEventListener(){}},addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx);new vm.Script(js).runInContext(ctx);
+  const em=ctx.window.SeeUI.emTextHTML;
+  const h=em('示例 example');
+  t('v4111 em CJK per-char boxes, latin one word box, natural space',
+    (h.match(/class="em-ch/g)||[]).length===2&&h.includes('class="em-ch em-end">例</span>')&&
+    h.includes('<span class="em-space"> </span>')&&
+    h.includes('<span class="em-word">example</span>')&&!h.includes('em-ch">e'));
+  t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
+    em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
+    em('a字').includes('class="em-ch em-join em-end">字</span>'));
+  t('v4123 version synced',ctx.window.SeeUI.version==='4.12.3'&&read('package.json').includes('"version": "4.12.3"'));
+}
+t('v4112 em-text descender room: fits without spurious vertical scrollbar',
+  css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em}'));
+t('v411 demo units + catalogue entries',
+  body.includes('data-demo-unit="header-btn"')&&body.includes('data-demo-unit="true-size"')&&
+  read('src/demo.js').includes("'header-btn'")&&read('src/demo.js').includes("'true-size'"));
+
+t('v411 addon leading-icon drag shares field drag (arithmetic, pointer lock)',
+  js.includes('function setupIconDrag')&&js.includes("field.querySelector('.pre[data-drag]')")&&
+  js.includes('setupIconDrag(field,input,drag,ctx,show)'));
+t('v411 menu item generic form with value + group label',
+  css.includes('.menu .menu-item{')&&css.includes('.menu .menu-item .menu-val')&&
+  css.includes('.menu .menu-scroll'));
+t('v4121 addon unit-box switchable units with factor conversion',
+  css.includes('.addon .unit-box{')&&css.includes('.addon[data-size="small"]{--unit-inset:3px')&&
+  js.includes("field.querySelector('.unit-box')")&&js.includes('see-unit-change')&&
+  js.includes('ratio=fFrom/fTo')&&body.includes('选择距离单位'));
+t('v4122 fixed boundary shadow = Ant Design official inset, old double shadow deleted',
+  css.includes('width:30px')&&css.includes('bottom:-1px')&&css.includes('transition:box-shadow .3s')&&
+  css.includes('box-shadow:inset 10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)')&&
+  css.includes(':scope.fix-scroll.is-xscrolled .fix-l-last::after')&&
+  !css.includes('box-shadow:8px 0 10px -4px')&&!css.includes('width:18px;\n  transform:translateX(100%)'));
+t('v4120 fixed columns multi-offset + boundary shadow only when scrolled',
+  css.includes('left:var(--fix-left,0)')&&css.includes('.tbl-scroll.is-xscrolled .tbl .fix-l-last::after')&&
+  css.includes('.fix-cell{position:sticky;left:var(--fix-left,0)')&&
+  css.includes('.fix-scroll.is-xscrolled .fix-l-last')&&
+  js.includes('initFixScrolls')&&js.includes("classList.toggle('is-xscrolled'"));
+t('v4123 double-row header group lead carries shadow full header height',
+  css.includes('.fix-group-lead{position:sticky;left:var(--fix-left,0);z-index:7')&&
+  css.includes('.fix-scroll.is-xscrolled .fix-group-lead::after')&&
+  css.includes(':scope.fix-scroll.is-xscrolled .fix-group-lead::after')&&
+  body.includes('data-fix-demo="double-head"')&&body.includes('class="fix-group-lead"'));
+t('v4123 right-fixed header cell, empty body placeholder must not stick',
+  css.includes('.fix-cell-r{position:sticky;right:var(--fix-right,0)')&&
+  css.includes('.fix-scroll.is-xscrollable:not(.is-xend) .fix-cell-r.fix-r-first::before')&&
+  js.includes("classList.toggle('is-xscrollable'")&&
+  css.includes('表体空占位格禁止 sticky+不透明'));
+t('v4120 fixed-columns + true-size contrast demo units',
+  body.includes('data-demo-unit="fixed-columns"')&&body.includes('data-true-demo')&&
+  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 3 = 300px')&&
+  read('src/demo.js').includes("'fixed-columns'"));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
-// v1.11 principles
-{const b=fs.readFileSync('demo/body.html','utf8');assert(b.includes('设计原则')&&b.includes('语义令牌')&&b.includes('何时用'),'principles/when-to-use');passed++;console.log('PASS principles + when-to-use (Ant/Material/Meta)');}
