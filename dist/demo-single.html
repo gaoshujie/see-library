@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.14.2</title>
+<title>SEE 组件库 v4.15.2</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -1028,7 +1028,7 @@ a.btn{text-decoration:none}
 .pop-wrap{position:relative;display:inline-flex}
 .pop{position:absolute;top:calc(100% + 8px);left:0;z-index:var(--see-z-popover);width:240px;background:var(--see-surface);
   border:1px solid var(--see-line);border-radius:8px;box-shadow:0 10px 28px color-mix(in srgb,var(--see-shadow) 14%,transparent);padding:12px;display:none}
-.pop.open{display:block}.pop h4{margin:0 0 6px;font-size:13px}.pop p{margin:0;font-size:13px;color:var(--see-muted);line-height:1.6}
+.pop.open{display:block}.pop.up{top:auto;bottom:calc(100% + 8px)}.pop.anchored{position:fixed}.pop.menu{width:296px;padding:4px}.pop h4{margin:0 0 6px;font-size:13px}.pop p{margin:0;font-size:13px;color:var(--see-muted);line-height:1.6}
 .stat{background:var(--see-surface);border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);padding:14px 16px}
 .white-ctx .stat{background:var(--see-surface-subtle)}
 .stat .lab{font-size:12px;color:var(--see-muted)}.stat .val{font-size:24px;font-weight:700;margin-top:4px}
@@ -5020,7 +5020,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="field color-field" data-size="large" data-color-picker data-value="#244594"><button type="button" class="color-trigger" aria-label="选择颜色"><span class="color-chip"><i></i></span></button><input class="color-hex" value="#244594" aria-label="颜色十六进制值"><span class="color-alpha-wrap"><input class="color-alpha" value="100" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span></span></div>
   <div class="form-help">SV 方块、色相/透明度条、吸管、HSB/RGB/HSL/HEX 与本页预设色。</div></div>
  </div></div>
-<div class="lib-item"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀）</p>
+<div class="lib-item" data-demo-unit="addon"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀 / 单位贴数字 / 比例）</p>
  <div class="lib-col">
   <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
   <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
@@ -5028,6 +5028,10 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="addon" data-size="small"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="2560" min="1" aria-label="宽度（移入显示步进）"></div>
   <div class="addon" data-size="small"><span class="pre"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1600" readonly aria-label="高度只读"></div>
   <div class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="按住左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="500" min="50" step="10" aria-label="距离（单位可切换，默认毫米）"><button type="button" class="unit-box" data-unit="millimeters" aria-label="选择距离单位" data-unit-groups='[{"label":"公制","options":[{"value":"millimeters","label":"毫米 mm","face":"mm","factor":1,"step":10,"decimals":0},{"value":"centimeters","label":"厘米 cm","face":"cm","factor":10,"step":1,"decimals":1},{"value":"meters","label":"米 m","face":"m","factor":1000,"step":0.01,"decimals":3}]},{"label":"英制","options":[{"value":"inches","label":"英寸 in","face":"in","factor":25.4,"step":0.5,"decimals":2},{"value":"feet","label":"英尺 ft","face":"ft","factor":304.8,"step":0.1,"decimals":3}]}]'><span class="unit-label">mm</span></button></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="angle" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="24.2′" data-attached-unit="′" min="0.1" max="180" step="0.1" aria-label="视角（单位贴数字）"></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="16px" data-attached-unit="px" min="0" step="1" aria-label="字号（px，单位贴数字）"></div>
+  <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="percent" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（拖拽调前数，改后数自动归一）"></div>
+  <div class="form-help">单单位贴数字（24.2′ / 16px，同百分比形式，输入完成自动补单位）；比例合一 1.25:1（拖拽调前数，输 1.2 完成变 1.2:1，改成 1.25:0.9 完成自动归一）。</div>
   <div class="addon select-only"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">动态输入 DynamicInput（Naive：增删行）</p>
@@ -5152,6 +5156,8 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <span class="tip" data-demo-unit="tooltip"><button type="button" class="btn outline" data-size="medium">悬停提示</button><span class="tip-box" role="tooltip">这是提示文字</span></span>
   <span class="pop-wrap" data-demo-unit="popover"><button type="button" class="btn secondary" data-size="medium" data-pop aria-haspopup="true" aria-expanded="false">气泡卡片</button>
   <span class="pop" role="dialog"><h4>气泡标题</h4><p>气泡正文，点击外面关闭。</p></span></span>
+  <span class="pop-wrap" data-demo-unit="popover"><button type="button" class="btn secondary" data-size="medium" data-pop aria-haspopup="true" aria-expanded="false">气泡向上</button>
+  <span class="pop up" role="dialog"><h4>向上气泡</h4><p>底部悬浮条等靠下场景用 .pop.up，默认向下。</p></span></span>
  </div></div>
 <div class="lib-item"><p class="lib-lab">二维码 QRCode（状态 / 刷新）</p>
  <div class="lib-row"><div class="qr" role="img" aria-label="二维码演示"></div><div><p style="font-size:13px;color:var(--see-muted);margin:0 0 8px">扫码打开页面</p><button type="button" class="btn outline" data-size="small" data-toast="二维码已刷新">刷新</button></div></div></div>
@@ -6417,28 +6423,62 @@ function setupIconDrag(field,input,drag,ctx,showValue){
    （缺省 1），守 min/max，小数位随步长，派发 input/change 让宿主联动照常。
    前置图标 .pre[data-drag] 走核心等差拖动（同 .field）；宿主旧把手 .sd-drag 仍由宿主承接。 */
 function setupAddon(field,ctx){
-  const input=field.querySelector('.adv-input[type=number]');
+  const input=field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]');
   if(!input||input.readOnly||input.disabled) return;
+  /* 单单位贴数字（data-attached-unit="′"：24.2′，单位紧贴数字不靠右）
+     与比例合一（data-ratio：1.25:1，拖拽/步进只调前数；输入 1.2 完成
+     自动 1.2:1，改后数如 1.25:0.9 完成自动归一 X:1）。同百分比形式：
+     输入中途不打扰，完成（失焦/回车）才格式化。 */
+  const attached=input.dataset.attachedUnit||'', isRatio=input.hasAttribute('data-ratio');
+  const attrNum=n=>parseFloat(input.getAttribute(n));
+  const parseVal=v=>{ if(isRatio){ const m=String(v).split(':'); const a=parseFloat(m[0]),b=m.length>1?parseFloat(m[1]):1;
+      return (isFinite(a)&&isFinite(b)&&b!==0)?a/b:NaN; } return parseFloat(v); };
+  const trimNum=(v,dec)=>{ let t=v.toFixed(Math.max(dec,isRatio?4:dec));
+    if(t.includes('.'))t=t.replace(/0+$/,'').replace(/\.$/,''); return t; };
+  const formatVal=(v,dec)=> isRatio?trimNum(v,dec)+':1' : attached?trimNum(v,dec)+attached
+    : (dec?v.toFixed(dec):String(Math.round(v)));
+  const normalize=()=>{ if(!attached&&!isRatio) return;
+    const v=parseVal(input.value); if(!isFinite(v)) return;
+    const step=attrNum('step')>0?attrNum('step'):1;
+    const dec=(String(step).split('.')[1]||'').length;
+    const nv=formatVal(v,dec);
+    if(nv!==input.value){ input.value=nv;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.dispatchEvent(new Event('change',{bubbles:true})); } };
+  if(attached||isRatio){
+    listen(ctx,input,'blur',normalize);
+    listen(ctx,input,'keydown',e=>{
+      if(input.disabled||input.readOnly) return;
+      if(e.key==='Enter'){ e.preventDefault(); normalize(); input.blur(); }
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown'){ e.preventDefault();
+        const step=attrNum('step')>0?attrNum('step'):1;
+        let v=stepSnap(parseVal(input.value)||0,e.key==='ArrowUp'?1:-1,step);
+        const min=attrNum('min'),max=attrNum('max');
+        if(isFinite(min))v=Math.max(min,v); if(isFinite(max))v=Math.min(max,v);
+        input.value=formatVal(v,(String(step).split('.')[1]||'').length);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true})); } });
+  }
   /* 前置图标拖动：.pre[data-drag] 与 .field 同套等差拖动（1px=一个 step，
      data-drag-step 可覆盖），钳 min/max、小数位随 step、派发 input/change */
   const dragHandle=field.querySelector('.pre[data-drag]');
   if(dragHandle&&!dragHandle.dataset.seeDrag){
     dragHandle.dataset.seeDrag='1';
     const dragStepOf=()=>parseFloat(dragHandle.dataset.dragStep)>0?parseFloat(dragHandle.dataset.dragStep)
-      :(parseFloat(input.step)>0?parseFloat(input.step):1); /* 单位切换会改 step，拖动时现读 */
+      :(attrNum('step')>0?attrNum('step'):1); /* 单位切换会改 step，拖动时现读 */
     setupIconDrag(field,input,dragHandle,ctx,v=>{
       const base=parseFloat(input.dataset.seeDragBase)||0;
       const dragStep=dragStepOf();
       let nv=base+(v-base)*dragStep; /* v=起步值+像素差，等差换算 1px=dragStep */
-      const min=parseFloat(input.min),max=parseFloat(input.max);
+      const min=attrNum('min'),max=attrNum('max');
       if(isFinite(min))nv=Math.max(min,nv);
       if(isFinite(max))nv=Math.min(max,nv);
       const dec=(String(dragStep).split('.')[1]||'').length;
-      input.value=dec?nv.toFixed(dec):String(Math.round(nv));
+      input.value=formatVal(nv,dec);
       input.dispatchEvent(new Event('input',{bubbles:true}));
       input.dispatchEvent(new Event('change',{bubbles:true}));
     });
-    dragHandle.addEventListener('pointerdown',()=>{input.dataset.seeDragBase=input.value;},true);
+    dragHandle.addEventListener('pointerdown',()=>{ if(attached||isRatio){const v=parseVal(input.value); if(isFinite(v))input.value=formatVal(v,3);} input.dataset.seeDragBase=String(parseVal(input.value)||0); },true);
   }
   /* 单位盒：.addon 内 button.unit-box[data-unit-groups] 可切换单位。
      选项 {value,label,face,factor,step,decimals}，factor=折合基准单位倍数；
@@ -6531,13 +6571,13 @@ function setupAddon(field,ctx){
   ctx.cleanups.push(()=>{ stepper.remove&&stepper.remove(); });
   const stepBy=(dir,e)=>{
     if(input.disabled||input.readOnly) return;
-    const step=parseFloat(input.step)>0?parseFloat(input.step):1;
-    let v=stepSnap(parseFloat(input.value)||0,dir,step);
-    const min=parseFloat(input.min),max=parseFloat(input.max);
+    const step=attrNum('step')>0?attrNum('step'):1;
+    let v=stepSnap(parseVal(input.value)||0,dir,step);
+    const min=attrNum('min'),max=attrNum('max');
     if(isFinite(min))v=Math.max(min,v);
     if(isFinite(max))v=Math.min(max,v);
     const dec=(String(step).split('.')[1]||'').length;
-    input.value=dec?v.toFixed(dec):String(Math.round(v));
+    input.value=formatVal(v,dec);
     input.dispatchEvent(new Event('input',{bubbles:true}));
     input.dispatchEvent(new Event('change',{bubbles:true}));
     if(e.detail>0) releaseFieldFocus(field);
@@ -7154,7 +7194,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.14.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.2', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -8863,7 +8903,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.14.2'};
+window.SeeMobile={init,destroy,version:'4.15.2'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
@@ -9857,7 +9897,7 @@ document.addEventListener('click', e=>{
   ['通用','General','cat-general',[['按钮 Button','按钮','button'],['图标 Icon','图标 Icon','icon'],['排版 Typography','排版 Typography'],['悬浮按钮 FloatButton','悬浮按钮'],['评论 Comment','评论 Comment'],['页头 PageHeader','页头 PageHeader'],['复合按钮 CompoundButton','复合按钮'],['设计令牌 Tokens','设计令牌','tokens']]],
   ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout','layout'],['弹性 Flex','弹性','flex'],['栅格 Grid','栅格','grid'],['间距 Space','弹性','space'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
   ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航','top-nav'],['锚点 Anchor','顶部导航','anchor'],['回到顶部','顶部导航','backtop'],['面包屑 Breadcrumb','面包屑','breadcrumb'],['分割线 Divider','面包屑','divider'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏','appbar'],['底部导航','底部导航','bottom-nav'],['菜单栏 Menubar','菜单栏','menubar'],['命令栏 CommandBar','菜单栏','command-bar']]],
-  ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['输入组 Addon','输入组'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
+  ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['输入组 Addon','输入组','addon'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
   ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['表格尺寸 TableSize','表格尺寸','table-size'],['滑动表格 ScrollTable','滑动表格','scroll-table'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
   ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉','modal'],['抽屉 Drawer','弹框 / 抽屉','drawer'],['轻提示 Toast','弹框 / 抽屉','toast'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏','skeleton'],['空状态 Empty','骨架屏','empty'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩','watermark'],['倒计时','加载遮罩','countdown'],['异常页 403/404/500','异常页']]],
   ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块','code'],['链接 Link','代码块','link'],['快捷键 kbd','代码块','kbd'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效','border-beam'],['应用外壳 App','边框光效','app-shell'],['日志 Log','日志 Log'],['无限滚动','无限滚动','infinite-scroll'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]

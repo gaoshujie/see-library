@@ -879,7 +879,7 @@ t('segmented radio label variant same geometry as button',
 {
   t('addon numeric auto stepper, hover shows, step/min/max/decimals',
     js.includes('function setupAddon(field,ctx)')&&
-    js.includes("field.querySelector('.adv-input[type=number]')")&&
+    js.includes(".adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]")&&
     js.includes("input.insertAdjacentHTML('afterend',stepperHTML())")&&
     css.includes('.addon:has(>.adv-input:hover) .stepper')&&
     css.includes('.addon .stepper:hover')&&
@@ -1063,7 +1063,7 @@ t('segmented radio label variant same geometry as button',
   input.value='27.493';
   input.listeners.keydown.forEach(f=>f({key:'ArrowDown',shiftKey:true,preventDefault(){}}));
   t('Shift+ArrowDown fine step keeps decimal (27.393)',input.value==='27.393');
-  t('addon stepper snaps to step grid',js.includes('stepSnap(parseFloat(input.value)||0,dir,step)'));
+  t('addon stepper snaps to step grid',js.includes('stepSnap(parseVal(input.value)||0,dir,step)'));
 }
 
 t('left nav drawer variant',css.includes('.drawer.left{')&&css.includes('.nav-drawer .side-nav button{min-height:44px'));
@@ -1356,7 +1356,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.14.2');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.2');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2209,7 +2209,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.14.2'&&read('package.json').includes('"version": "4.14.2"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.2'&&read('package.json').includes('"version": "4.15.2"'));
 }
 t('v4112 em-text descender room: fits without spurious vertical scrollbar',
   css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em}'));
@@ -2298,5 +2298,16 @@ t('v4142 divider height = unit font-size*90% centered, hover yields',
   !css.includes('.unit-box::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:var(--icon)')&&
   css.includes('--font:13px')&&css.includes('--font:14px')&&css.includes('--font:15px')&&
   read('docs/API.md').includes('高=单位文字字号×90%'));
+t('v4150 attached-unit + ratio addon (unit hugs number, ratio normalizes)',
+  js.includes('data-attached-unit')&&js.includes('data-ratio')&&
+  js.includes("trimNum(v,dec)+':1'")&&js.includes('parseVal')&&
+  body.includes('value="24.2′" data-attached-unit="′"')&&
+  body.includes('value="16px" data-attached-unit="px"')&&
+  body.includes('value="1.25:1" data-ratio'));
+t('v4151 addon catalog right after InputNumber (sidebar/overview/search/prev-next single source)',
+  read('src/demo.js').includes("['数字输入 InputNumber','数值输入','input-number'],['输入组 Addon','输入组','addon'],['滑杆 Slider'"));
+t('v4152 pop direction (down default, .up only for bottom floating, anchored fixed, menu form)',
+  css.includes('.pop.up{top:auto;bottom:calc(100% + 8px)}')&&css.includes('.pop.anchored{position:fixed}')
+  &&css.includes('.pop.menu{width:296px;padding:4px}')&&body.includes('class="pop up"'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
