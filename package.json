@@ -1,5 +1,5 @@
 {
-  "description": "SEE 组件库：三档 26/32/40、灰底/描边/白阴影、图标线框与实心",
+  "description": "SEE 组件库：桌面端三档 26/32/40 三样式 + 独立移动端组件库（Material Design 3）",
   "engines": {
     "node": ">=18"
   },
@@ -7,7 +7,10 @@
     "./css": "./dist/see-ui.css",
     "./js": "./dist/see-ui.js",
     "./tokens": "./src/tokens.css",
-    "./compat": "./dist/see-ui-compat.css"
+    "./compat": "./dist/see-ui-compat.css",
+    "./mobile-css": "./dist/see-mobile.css",
+    "./mobile-js": "./dist/see-mobile.js",
+    "./mobile-tokens": "./src/mobile-tokens.css"
   },
   "name": "see-ui",
   "private": true,
@@ -16,7 +19,7 @@
     "test": "node scripts/build.mjs && node tests/run.mjs"
   },
   "type": "module",
-  "version": "2.1.16",
+  "version": "4.14.2",
   "browserslist": [
     "Chrome >= 118",
     "Edge >= 118",
