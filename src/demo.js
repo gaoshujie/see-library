@@ -8,6 +8,7 @@ function buildMainGrids(){
   document.getElementById('grid-main').insertAdjacentHTML('beforeend',
     '<div data-demo-unit="input-number">'+fieldHTML(size,'plain','160%','')+'</div>'
     + '<div data-demo-unit="input-number">'+fieldHTML(size,'icon','160%','')+'</div>'
+    + '<div data-demo-unit="input-number">'+fieldHTML(size,'plain-unit','80','')+'</div>'
     + '<div data-demo-unit="input-number">'+fieldHTML(size,'unit','80','')+'</div>');
   document.getElementById('grid-slider').insertAdjacentHTML('beforeend',
     '<div data-demo-unit="slider">'+fieldHTML(size,'slider','50%','')+'</div>');
@@ -768,6 +769,36 @@ document.addEventListener('click', e=>{
  /* ---- 图标系统：占位填充 + 用法样板 + 可搜索目录 ---- */
  (function(){
    document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);});
+   document.querySelectorAll('[data-preview-controls]').forEach(ctl=>{
+     const host=ctl.closest('[data-true-demo]')||document;
+     const font=ctl.querySelector('[data-preview-font]'),weight=ctl.querySelector('[data-preview-weight]'),text=ctl.querySelector('[data-preview-text]');
+     let committed=text.value;
+     const sync=()=>{host.querySelectorAll('[data-em-text]').forEach(el=>{
+       el.style.setProperty('--preview-font',font.value);
+       el.style.setProperty('--preview-weight',weight.value);
+       el.innerHTML=emTextHTML(committed.trim()||'示例');});};
+     [font,weight].forEach(el=>el.addEventListener('change',sync));
+     /* 示例文字不实时生效（v4.15.42）：点「确定」/Enter 才变，点外部/Esc 放弃草稿 */
+     const confirmText=()=>{committed=text.value;sync();closePops();
+       ctl.querySelectorAll('[data-preview-pop-btn]').forEach(b=>b.setAttribute('aria-expanded','false'));};
+     const confirmBtn=ctl.querySelector('[data-preview-text-confirm]');
+     if(confirmBtn)confirmBtn.addEventListener('click',e=>{e.stopPropagation();confirmText();});
+     text.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();confirmText();}});
+     sync();
+     const closePops=()=>{ctl.querySelectorAll('.pop.open').forEach(p=>p.classList.remove('open'));text.value=committed;};
+     ctl.querySelectorAll('[data-preview-pop-btn]').forEach(btn=>btn.addEventListener('click',e=>{
+       e.stopPropagation();const pop=ctl.querySelector('[data-preview-pop="'+btn.dataset.previewPopBtn+'"]');
+       const willOpen=!pop.classList.contains('open');closePops();
+       ctl.querySelectorAll('[data-preview-pop-btn]').forEach(b=>b.setAttribute('aria-expanded','false'));
+       if(willOpen){pop.classList.add('open');btn.setAttribute('aria-expanded','true');
+         const f=pop.querySelector('select,input');if(f)f.focus();}}));
+     document.addEventListener('click',e=>{if(!ctl.contains(e.target))closePops();});
+     document.addEventListener('keydown',e=>{if(e.key==='Escape')closePops();});
+     const emBtn=ctl.querySelector('[data-preview-em]');
+     if(emBtn)emBtn.addEventListener('click',()=>{const on=!emBtn.classList.contains('on');
+       emBtn.classList.toggle('on',on);emBtn.setAttribute('aria-checked',String(on));
+       host.classList.toggle('em-off',!on);});
+   });
    document.querySelectorAll('[data-true-demo]').forEach(host=>{
      const input=host.querySelector('[data-true-device-input]'),cap=host.querySelector('[data-true-cap]');
      const sync=()=>{const h=Math.max(300,+input.value||900);host.style.setProperty('--true-device-height',h+'px');
@@ -1231,7 +1262,7 @@ document.addEventListener('click', e=>{
          return {nodes};
        const rows=nodes.some(n=>n.classList.contains('rowlab'));
        const wrap=page.unit==='label-pos'?'doc-only doc-only-rows-3'
-         :page.unit==='input-number'?'doc-only doc-only-cols3'
+         :page.unit==='input-number'?'doc-only doc-only-cols4'
          :rows?'doc-only doc-only-rows':'doc-only doc-only-stack';
        return {nodes,wrap};
      }

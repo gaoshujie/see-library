@@ -314,16 +314,6 @@
 }
 .field[data-size="medium"] input.slider::-moz-range-thumb{width:16px;height:16px}
 .field[data-size="large"] input.slider::-moz-range-thumb{width:20px;height:20px}
-/* 拖动锁定期间真光标被浏览器隐藏：显示一个同款 ew-resize 仿真光标，
-   位置=按下处+累计 movementX/Y，随拖动一起移动（用户看得到拖动过程，
-   不固定在原地）；松手退出锁定，真光标回到按下处，仿真光标消失 */
-.fake-cursor{
-  position:fixed;left:0;top:0;z-index:var(--see-z-drag-cursor);pointer-events:none;display:none;
-  transform:translate(-50%,-50%);
-}
-.fake-cursor{color:var(--see-black)}
-.fake-cursor svg{display:block;filter:drop-shadow(0 0 1px var(--see-white)) drop-shadow(0 1px 1px color-mix(in srgb,var(--see-black) 35%,transparent))}
-
 /* ---------- 描边样式：同操作，靠边框区分 ----------
    默认白底+1px浅边框；hover边框加深、底色不变；
    focus/拖动蓝框1.5px；disabled浅灰底+浅边框+灰字、无反应；
@@ -380,6 +370,30 @@
 .field .field-action:hover{background:var(--see-accent-bg-hover)}
 .field .field-action:focus-visible{outline:2px solid var(--see-blue);outline-offset:-2px}
 /* 数字范围：两框同档，中间分隔符不占框 */
+/* 连体宽高 Dimensions（2026-12-21 简化）：W/H 两框间隔 8px，
+   中间一小块同色底（--wh-link-bg，默认同输入框灰底）把两框
+   连起来，无外框、无凹口造型。两状态：未锁=两框分离 + 右侧
+   锁定按钮；锁定=小块连接 + 按钮蓝色锁定态；锁死版无按钮
+   （.wh-pair.locked 且无 .wh-lock，比例锁死不可解锁）。
+   锁定中改一值另一按比例联动（core setupWhPair）。 */
+.wh-pair{--wh-link-bg:var(--see-bg);display:flex;align-items:stretch;gap:8px;position:relative}
+.wh-pair>.addon{flex:1;min-width:0}
+.wh-pair.locked::before{content:"";position:absolute;left:50%;top:50%;
+  width:12px;height:8px;background:var(--wh-link-bg);
+  transform:translate(-50%,-50%);pointer-events:none}
+.wh-pair.locked:has(>.addon.white)::before,
+.wh-pair.locked:has(>.addon.white-shadow)::before{background:var(--see-surface)}
+.wh-pair.locked:has(>.wh-lock)::before{left:calc(50% - 17px)}
+.wh-pair .wh-lock{flex:0 0 auto;align-self:center;width:26px;height:26px;padding:0;
+  border:1.5px solid var(--see-border-hover);background:transparent;color:var(--see-muted);
+  border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.wh-pair .wh-lock svg{width:16px;height:16px;display:block}
+.wh-pair .wh-lock:hover{color:var(--see-ink)}
+.wh-pair .wh-lock.on{background:var(--see-blue);border-color:var(--see-blue);color:var(--see-on-accent)}
+.wh-pair .wh-lock .ic-lock{display:none}
+.wh-pair .wh-lock.on .ic-unlock{display:none}
+.wh-pair .wh-lock.on .ic-lock{display:block}
+.wh-pair .wh-lock:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 .range-input{display:flex;align-items:center;gap:8px}
 .range-input .field{flex:1;min-width:0}
 .range-input .range-sep{color:var(--see-muted);flex:0 0 auto}
@@ -409,6 +423,7 @@
   padding:0 calc(var(--chev-w,12px) + 8px) 0 0;
   margin-right:calc(-1*(var(--chev-w,12px) + 8px - var(--chev-w,12px)/5))}
 .addon .addon-select-wrap svg{width:var(--chev-w,12px)!important;height:var(--chev-h,20px)!important;display:block;flex:0 0 auto;position:relative;z-index:1;pointer-events:none;transform:translateY(var(--chev-dy,1px))}
+.addon-select-wrap[hidden]{display:none!important}
 .addon .addon-select:disabled{color:var(--see-disabled-text);cursor:default}
 .addon .addon-select:disabled~svg{color:var(--see-disabled-text)}
 /* 整框下拉（设备选择/DPR 等宿主原生 select）：整组一层框，select 占满，
@@ -566,7 +581,7 @@
 .switch.white-shadow.on{background:var(--see-accent-bg);box-shadow:0 1px 3px color-mix(in srgb,var(--see-shadow) 6%,transparent)}
 .switch.white-shadow.on::after{background:var(--see-on-accent);box-shadow:0 1px 3px color-mix(in srgb,var(--see-shadow) 25%,transparent)}
 /* 带标签开关行：标签左、开关右，整行可点（表头/设置行用） */
-.switch-row{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--see-ink);cursor:pointer;white-space:nowrap}
+.switch-row{display:inline-flex;align-items:center;gap:6px;font-size:inherit; /* 字号随所在区（表头内与列名同 12px） */font-weight:700;color:var(--see-ink);cursor:pointer;white-space:nowrap}
 .switch-row .switch{flex:none}
 .switch.white-shadow:disabled{background:var(--see-surface);box-shadow:none}
 .switch.white-shadow:disabled::after{background:var(--see-disabled-bg);box-shadow:none}
@@ -830,15 +845,16 @@ a.btn{text-decoration:none}
    large 大。Ant 官方 cellPaddingBlock 8/12/16、Inline 8/8/16、字号恒 14；
    MUI 密度行高 36/52/67；Carbon 行高 24/32/40/48/64。本库按自身三档
    控件 26/32/40 协调：紧凑行高≈26（配小控件）、中等≈36、大≈48，
-   内边距/字号如下，宿主可覆盖 --tbl-pad-block/--tbl-pad-inline。 */
+   内边距/字号如下，宿主可覆盖 --tbl-pad-block/--tbl-pad-inline。
+   表内字号统一：列名/数值/标签同档同字号（紧凑 12/中等 13/大 14），
+   表头不再小一号；字阶表用紧凑档，整表 12px（预览真尺寸除外）。 */
 .tbl-wrap{overflow-x:auto;border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);background:var(--see-surface)}
-.tbl{--tbl-pad-block:8px;--tbl-pad-inline:12px;width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
-.tbl[data-size="small"]{--tbl-pad-block:4px;--tbl-pad-inline:8px;font-size:12px}
-.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:16px;font-size:14px}
+.tbl{--tbl-pad-block:var(--see-space-md);--tbl-pad-inline:var(--see-space-xl);width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+.tbl[data-size="small"]{--tbl-pad-block:var(--see-space-2xs);--tbl-pad-inline:var(--see-space-md);font-size:12px}
+.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:var(--see-space-2xl);font-size:14px}
 .tbl caption{padding:10px 12px;text-align:left;font-weight:600}
 .tbl th,.tbl td{padding:var(--tbl-pad-block) var(--tbl-pad-inline);text-align:left;border-bottom:1px solid var(--see-surface-muted);white-space:nowrap}
-.tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600;font-size:12px}
-.tbl[data-size="large"] th{font-size:13px}
+.tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600} /* 表头与数据同字号（随档 12/13/14），表内不大小混排（v4.15.34 用户：表格整体文字统一） */
 .tbl tbody tr:hover{background:var(--see-blue-surface)}.tbl tbody tr:last-child td{border-bottom:0}
 .tbl .num{text-align:right;font-variant-numeric:tabular-nums}
 .tbl-fixed{table-layout:fixed}.tbl-fixed td{overflow:hidden;text-overflow:ellipsis}
@@ -852,7 +868,7 @@ a.btn{text-decoration:none}
 .tbl-responsive tr{display:block;padding:6px 0;border-bottom:1px solid var(--see-surface-muted)}
 .tbl-responsive td{display:flex;justify-content:space-between;gap:16px;border:0;white-space:normal}
 .tbl-responsive td::before{content:attr(data-label);color:var(--see-muted);font-weight:600}}
-.card{background:var(--see-surface);border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);padding:16px}
+.card{background:var(--see-surface);border-radius:8px;box-shadow:inset 0 0 0 1px var(--see-line);padding:var(--see-space-2xl)}
 .white-ctx .card{background:var(--see-surface-subtle)}
 .card h3{margin:0 0 6px;font-size:14px}.card p{margin:0;font-size:13px;color:var(--see-muted);line-height:1.6}
 .card .card-foot{margin-top:12px;display:flex;gap:8px;justify-content:flex-end}
@@ -923,6 +939,13 @@ a.btn{text-decoration:none}
 .menu .menu-item.on{color:var(--see-blue);font-weight:600;background:color-mix(in srgb,var(--see-blue) 7%,transparent)}
 .menu .menu-item .menu-val{font-size:12px;color:var(--see-muted);font-variant-numeric:tabular-nums;flex-shrink:0}
 .menu .menu-item.on .menu-val{color:var(--see-blue)}
+/* 预设菜单项介绍行（v4.15.50 纠正）：值为主行在前、小字介绍在下，不把值放右侧，字阶 CPS 四档预设即此式 */
+.menu .menu-item .menu-main{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+.menu .menu-item .menu-angle{font-variant-numeric:tabular-nums}
+.menu .menu-item .menu-sub{font-size:11px;font-weight:400;color:var(--see-muted);white-space:nowrap}
+.menu .menu-item.on .menu-sub{color:inherit;opacity:.75}
+.menu .menu-item[aria-disabled="true"]{opacity:.55;cursor:default}
+.menu .menu-item[aria-disabled="true"]:hover{background:transparent}
 .menu .menu-scroll{max-height:min(58vh,520px);overflow-y:auto}
 .tip{position:relative;display:inline-flex}
 .tip .tip-box{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
@@ -1127,13 +1150,17 @@ a.btn{text-decoration:none}
 .fix-cell-r{position:sticky;right:var(--fix-right,0);z-index:7;background:var(--fix-bg,var(--see-surface))}
 .fix-cell-r.fix-r-first::before{content:"";position:absolute;top:0;left:0;bottom:-1px;width:30px;transform:translateX(-100%);transition:box-shadow .3s;pointer-events:none}
 .is-xscrollable:not(.is-xend) .fix-r-first::before,:scope.is-xscrollable:not(.is-xend) .fix-r-first::before{box-shadow:inset -10px 0 8px -8px color-mix(in srgb,var(--see-pure-black) 15%,transparent)}
-/* 字阶页盘点沉淀（页面有的库里必须有）：info 提示 / 底部横滚动条 /
-   浮动工具条 / 弹层面板 / 虚线添加按钮 */
-.info-tip{position:relative;display:inline-flex;vertical-align:middle;margin-left:2px}
-.info-tip .i{width:13px;height:13px;color:var(--see-muted);cursor:help;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;transition:background .12s,color .12s}
-.info-tip:hover .i,.info-tip:focus-within .i{color:var(--see-blue);background:var(--see-surface-muted);box-shadow:0 0 0 3px var(--see-surface-muted)}
-.info-tip .tb{display:none;position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:168px;background:var(--see-inverse-bg);color:var(--see-on-inverse);border-radius:7px;padding:7px 9px;font-size:10.5px;line-height:1.5;z-index:var(--see-z-popover);white-space:normal;font-weight:400}
-.info-tip:hover .tb,.info-tip:focus-within .tb{display:block}
+/* 字阶页盘点沉淀（页面有的库里必须有）：文字提示 / 底部横滚动条 /
+   浮动工具条 / 弹层面板 / 虚线添加按钮。文字提示 .info-tip 无图标：
+   文字本身是触发区，悬停停留 500ms（主流 tooltip 延迟，Material/
+   GitLab 同值）后显介绍，移出即隐；键盘聚焦立即显。 */
+.info-tip{position:relative;cursor:help}
+.info-tip .tb{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:168px;background:var(--see-inverse-bg);color:var(--see-on-inverse);border-radius:7px;padding:7px 9px;font-size:12px;line-height:1.5;z-index:var(--see-z-popover);white-space:normal;font-weight:400;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .12s,visibility 0s linear .12s}
+.info-tip:hover .tb{opacity:1;visibility:visible;transition:opacity .15s ease .5s,visibility 0s linear .5s}
+.info-tip:focus-visible .tb,.info-tip:focus-within .tb{opacity:1;visibility:visible;transition:opacity .15s}
+/* 宽介绍（v4.15.48）：长说明 262px；标签拖文字兼介绍触发时光标仍是拖动把手 */
+.info-tip.wide .tb{width:262px;text-align:left}
+.addon .drag-label.info-tip{cursor:ew-resize}
 .xbar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);width:min(680px,calc(100vw - 64px));height:8px;z-index:var(--see-z-dropdown-raised);display:none;touch-action:none;cursor:pointer}
 .xbar.on{display:block}
 .xbar-thumb{position:absolute;top:0;left:0;height:100%;min-width:36px;border-radius:999px;background:color-mix(in srgb,var(--see-ink) 28%,transparent);pointer-events:none}
@@ -1147,7 +1174,7 @@ a.btn{text-decoration:none}
 /* 表头下拉入口（字阶页沉淀）：默认纯文字+灰箭头，悬停/展开/聚焦灰底圆角 pill、箭头变蓝，
    展开箭头翻转。同类表头控件（比例/距离/预览/齿轮/info）共用这一套，禁止各写特例底色——
    白底悬停在白表头上等于没有效果（字阶页实查）。负 margin 抵消 padding，文字位置不跳。 */
-.th-btn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:6px;padding:3px 7px;margin:-3px -7px;background:transparent;color:var(--see-ink);font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .12s}
+.th-btn{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:6px;padding:3px 7px;margin:-3px -7px;background:transparent;color:var(--see-ink);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .12s} /* 字号继承表头，与列名同大 */
 .th-btn:hover,.th-btn[aria-expanded="true"]{background:var(--see-surface-muted)}
 .th-btn:focus-visible{outline:2px solid var(--see-blue);outline-offset:1px;background:var(--see-surface-muted)}
 .th-btn .ic,.th-btn svg{width:12px;height:12px;display:block;color:var(--see-muted);transition:color .12s,transform .12s}
@@ -1159,9 +1186,52 @@ a.btn{text-decoration:none}
 /* 双行分组表头：第一行组名横排跨本组列（色点+组名+小字注），第二行列名。
    组名禁止挤进窄列竖排（字阶页 8px 竖排实查）；列模板由宿主 grid-template-columns 给。 */
 .tbl-group-head{display:grid;gap:4px;align-items:center;margin-bottom:5px}
-.tbl-group-name{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 9px;border-radius:7px;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--see-ink-soft)}
+.tbl-group-name{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0;padding:var(--see-space-sm) var(--see-space-md);border-radius:7px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;color:var(--see-ink-soft)}
 .tbl-group-name i{width:8px;height:8px;border-radius:50%;flex:none}
-.tbl-group-name small{font-size:10px;font-weight:500;color:var(--see-muted)}
+.tbl-group-name small{font-size:12px;font-weight:500;color:var(--see-muted)}
+/* 组头设备信息（字阶页 2026-12-22）：无圆点，两行——第一行型号+线形小标签
+   （当前设备/终端设备，描边随组色），第二行分辨率|尺寸（分隔线
+   .tbl-group-sep：1px 竖线、高=该行文字 0.8em、距左右文字各 4px，
+   不用逗号，用户 2026-12-22 截图）。不挤压列宽；型号过长省略、
+   完整信息宿主放 title。 */
+.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tbl-group-name .tbl-group-tag{flex:none;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent;font-size:12px;font-weight:600;line-height:16px}
+.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;min-width:0;font-size:12px;font-weight:500;color:var(--see-muted);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.tbl-group-name .tbl-group-sep{flex:none;width:1px;height:.8em;margin:0 4px;background:currentColor;opacity:.5}
+/* 组头可点击选择（字阶页 2026-12-22）：两行（型号行+分辨率行）整块
+   是按钮热区，点击弹框选设备，免去右上角找入口；悬停/展开两行同时
+   灰底 pill（同 .th-btn，用户：只上一行太小）。下拉箭头在热区右侧
+   垂直居中两行（absolute top:50%），右 padding 预留箭头位防文字压箭头，
+   grid 两列（型号 minmax(0,max-content) 截断、标签 auto）防标签被挤下行；
+   有色浅底宿主经 --see-group-pick-hover 传同色深一档（颜色规范），
+   不传则中性灰底；
+   负 margin 抵消 padding，文字位置不跳。弹框内容与选择逻辑由宿主
+   承接（复用现有设备面板），库只给入口形式。 */
+.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:start;align-items:center;column-gap:6px;row-gap:1px;flex:1 1 100%;min-width:0;margin:-2px -5px;padding:2px 23px 2px 5px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .12s}
+.tbl-group-name .tbl-group-pick:hover,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{background:var(--see-group-pick-hover,var(--see-surface-muted))}
+.tbl-group-name .tbl-group-pick:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.tbl-group-name .tbl-group-chev{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex}
+.tbl-group-name .tbl-group-chev .ic,.tbl-group-name .tbl-group-chev svg{width:12px;height:12px;display:block;opacity:.65;transition:transform .12s}
+.tbl-group-name .tbl-group-pick[aria-expanded="true"] .tbl-group-chev{transform:translateY(-50%) rotate(180deg)}
+/* 组头块占满本组两整列（grid-column:span 2，左右边压两列外边，
+   禁止 margin-left 内缩——2026-12-22 实查块只占一列多）。块内
+   内边距按间距规范紧凑容器档：上下 --see-space-sm(6)、左右
+   --see-space-md(8)，左右相等上下相等；组内第一列
+   .tbl-group-first 左内缩同为 space-md。指标列（物理字高/CSS
+   字号/实际字号，印刷 pt 同列）列宽统一 --see-tbl-metric-col
+   88px，首列不另加宽（2026-12-22 用户定三列一致，112→96 仍太宽改 88）；
+   设备块跨两列 = 88×2+列距 4 = 180，含实际字号跨三列 = 272。 */
+.tbl-group-first{padding-left:var(--see-space-md)}
+/* 列文字光学居中起始（字阶页 2026-12-22）：数据仍左对齐，起始位=
+   列宽一半再往左移 2em（自身文字大小，用户 2026-12-22 定，3em 调回 2em），视觉上像居中。列名与数值
+   同加本类同起始；两者字号不同时宿主设 --tbl-col-em 为数据字号，
+   统一 2em 基准，否则起始位差字号差。50% 按列（grid 区）宽算。 */
+.tbl-col-center{padding-left:calc(50% - 2*var(--tbl-col-em,1em));text-align:left}
+/* 预览列左内缩（v4.15.35 用户：预览列前面加 2EM 间距）：列内容
+   左内缩 2em（自身字号），表头与数据同加同起始；真尺寸预览格
+   内层另有 3px 防裁内边距时，宿主以 calc(2em - 3px) 抵消，
+   使参照方框起始恰在 2em，与表头文字对齐。 */
+.tbl-col-inset{padding-left:2em}
 /* 真尺寸预览（字阶页沉淀）：字号=真实 px 不缩小不封顶；列宽固定，超出只在格内滚动，
    整表不撑宽、行高封顶视窗高。参照方块边长=真实字号。内容四周 3px 内边距不可省：
    方块贴滚动视窗角时会被视窗 4px 圆角裁掉角（实测 dx=0,dy=0 缺角）。
@@ -1173,17 +1243,49 @@ a.btn{text-decoration:none}
    .14–.22em），不留则可滚动区被墨迹撑高、装得下也出竖滚动条（字阶页实查）。
    inner 顶对齐：参照方块顶与 EM 框顶齐平，descender 空间只在文字下方。 */
 .true-preview{display:flex;flex-direction:column;gap:3px;min-width:0;max-height:calc(var(--true-device-height,100vh)/3);color:var(--see-ink);line-height:1.15}
-.true-preview-badge{flex:none;align-self:flex-start;font-size:10px;font-weight:600;color:var(--see-muted);background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:999px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.true-preview-badge{flex:none;align-self:flex-start;font-size:12px;font-weight:600;color:var(--see-muted);background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:999px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto;scrollbar-width:thin;border-radius:4px}
 .true-preview-view:focus-visible{outline:2px solid var(--see-blue);outline-offset:-2px}
 .true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}
 .size-box{flex:none;display:inline-block;border:1px solid var(--see-ink);box-sizing:border-box;background:transparent}
-.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em}
+/* 带开关按钮（v4.15.40，用户：EM框做成类似网页切换中英文的带开关
+   按钮；v4.15.41 去掉外框）：无框无底，只留文字+开关轨道，整钮
+   可点切换；开=轨道蓝、旋钮右，关=轨道灰、旋钮左。文字与开关
+   间距 4px（v4.15.42，用户：间距太大看不出是一起的，原 8px）。内层 .switch
+   只画轨道（span，非嵌套按钮），状态类 .on 挂整钮。 */
+.switch-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0;border:0;background:transparent;color:var(--see-ink);font:inherit;font-size:12px;font-weight:500;line-height:1;cursor:pointer;white-space:nowrap}
+.switch-btn:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
+.switch-btn:disabled{color:var(--see-disabled-text);cursor:default}
+.switch-btn .switch{display:inline-block;pointer-events:none}
+.switch-btn.on .switch{background:var(--see-accent-bg)}
+.switch-btn.on .switch::after{left:16px}
+.switch-btn:hover:not(:disabled) .switch{background:var(--see-border-hover)}
+.switch-btn.on:hover:not(:disabled) .switch{background:var(--see-accent-bg-hover)}
+/* 预览控制（v4.15.38，v4.15.39 改小按钮+弹框不常驻占地，v4.15.40
+   两钮为小号线框按钮「字体设置」「预览文字设置」、无下拉箭头，
+   不是下拉选项卡样式；v4.15.41 列末尾顺序：先预览字框开关（无外框），
+   再字体设置，再预览文字设置，两钮在列最右侧）：点开 .pop 弹框在里面调整——字体/
+   字重下拉、示例文字输入均为小号 .addon/.addon.select-only 整行宽；
+   选中字体/字重经 --preview-font/--preview-weight 传给 .em-text，
+   示例文字输入不实时生效：弹框内「确定」按钮（.preview-pop-actions
+   右对齐小号主按钮）点后宿主才以 emTextHTML 重渲染，Enter 同确定，
+   点外部/Esc 放弃草稿（v4.15.42，用户：输着变效果不好）。
+   弹框行标签与库框内文字恒 400 不加粗（v4.15.42：原行 600 被
+   .addon 内 select/input 继承，框里全加粗）。弹框右对齐按钮防右溢。 */
+.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.preview-controls .btn{font-size:12px}
+.preview-controls .pop{left:auto;right:0;width:248px}
+.preview-pop-row{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:400;color:var(--see-ink)}
+.preview-pop-row+.preview-pop-row{margin-top:10px}
+.preview-pop-row .addon{width:100%;font-weight:400}
+.preview-pop-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em;font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)}
 /* EM 框：方块字逐字 1em×1em 方框（.em-ch），拉丁等非方块字整词一个长框
    （.em-word，高 1em、宽=自然宽度、自然字距），空格自然宽（.em-space）。
    描边恒定 0.5px、10% 黑，不随字号放大。0.5px border 会被浏览器计算成 1px，
    改 0.5px 背景渐变条真画；相邻框共用边只画一条，避免叠深。
    SeeUI.emTextHTML(text) 生成单元。 */
+.em-off .em-ch::before,.em-off .em-word::before{display:none} /* EM框关：只隐框 */
 .em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left}
 .em-ch{width:1em}
 .em-space{display:inline-block;white-space:pre}
@@ -1460,6 +1562,93 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
 /* 前置图标拖动把手（宿主标 data-drag 或 .sd-drag）：ew 光标、移入图标变蓝，底色不变 */
 .addon .pre[data-drag],.addon .pre.sd-drag{cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:none}
 .addon .pre[data-drag]:hover,.addon .pre.sd-drag:hover{color:var(--see-blue)}
+/* 标签拖拽数值输入（v4.15.15，用户定版）：无图标，标签文字本身
+   就是拖拽把手——移到「距离」等标题文字上光标变 ew-resize 把手，
+   按住左右拖等差调值（同前置图标拖动一套，setupAddon 绑定）；
+   标签距左按档位 5/6/8、标签后隔 8px 接输入文字（同 .pre 几何），
+   移入/拖动中标签变蓝、底色不变不拆框；只读/禁用无把手光标。
+   单位贴数字（data-attached-unit，如 500毫米）或普通数值均可，
+   data-drag-step 定 1px 步长（缺省取 step）。 */
+.addon .drag-label{display:flex;align-items:center;padding:0 8px 0 var(--m);
+  font-size:var(--font);color:var(--see-muted);white-space:nowrap;
+  cursor:ew-resize;user-select:none;-webkit-user-select:none;touch-action:none}
+.addon .drag-label:hover,.addon .drag-label.dragging{color:var(--see-blue)}
+/* 标签拖字段（v4.15.29 建，v4.15.30 修几何，v4.15.31 修高亮框，用户截图）：
+   标签在白输入框外坐在宿主色底上，输入框调用无图标小号型
+   （data-size 定档，步进段同白底拼一整框到右缘——步进容器
+   恒不透明、只按钮显隐，否则隐藏时右段露宿主色底）。
+   标签黑色（ink-strong，不随组色）、字号=标签档+1
+   （小 12/中 13/大 14）、400 不加粗；文字左缘与宿主内容左缘对齐
+   （元素 margin-left:-1px 抵高亮框左扩的 1px）。
+   标签文字到输入框间距 = 标签-字段间距规范（.labeled 同值：
+   小 5=space-xs / 中 6=space-sm / 大 8=space-md）。
+   移入高亮框宽紧贴文字左右各多 1px（宽=文字宽+2），
+   上下维持与输入框一样高（v4.15.35 用户：EM+2 小框看不清，
+   恢复之前整高效果）；热区不变——左起文字左 1px、右到
+   输入框左缘、高同输入框，
+   间距段内移入同样触发高亮与把手。状态层按颜色规范：
+   中性白/灰底叠 8% 黑，有色浅底宿主传
+   --see-label-drag-hover=同色系深一档，不用黑叠加；
+   按下/拖动中再深一档。 */
+.addon.label-drag{--lab-font:12px;--lab-gap:var(--see-space-xs);
+  background:transparent;overflow:visible}
+.addon.label-drag[data-size="medium"]{--lab-font:13px;--lab-gap:var(--see-space-sm)}
+.addon.label-drag[data-size="large"]{--lab-font:14px;--lab-gap:var(--see-space-md)}
+.addon.label-drag:hover,.addon.label-drag:focus-within{box-shadow:none}
+.addon.label-drag .drag-label{position:relative;isolation:isolate;align-self:center;height:var(--h);
+  margin-left:-1px;padding:0 var(--lab-gap) 0 1px;
+  font-size:var(--lab-font);font-weight:400;color:var(--see-ink-strong)}
+.addon.label-drag .drag-label::before{content:"";position:absolute;left:0;top:0;bottom:0;
+  width:calc(100% - var(--lab-gap) + 1px);border-radius:var(--unit-box-r);z-index:-1;
+  background:transparent;transition:background .12s}
+.addon.label-drag .drag-label:hover{color:var(--see-ink-strong)}
+.addon.label-drag .drag-label:hover::before{background:var(--see-label-drag-hover,var(--see-state-hover))}
+.addon.label-drag .drag-label.dragging,.addon.label-drag.dragging-h .drag-label{color:var(--see-ink-strong)}
+.addon.label-drag .drag-label.dragging::before,.addon.label-drag.dragging-h .drag-label::before{
+  background:var(--see-label-drag-pressed,var(--see-label-drag-hover,var(--see-state-pressed)))}
+.addon.label-drag .adv-input{background:var(--see-surface);border-radius:var(--r) 0 0 var(--r);
+  padding-left:var(--see-space-md);font-weight:400;
+  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset 1px 0 0 var(--see-line-strong)}
+.addon.label-drag .stepper{background:var(--see-surface);border-radius:0;opacity:1;
+  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong)}
+/* 无单位盒时步进即最右段：右圆角+右描边（有单位盒时单位盒承接） */
+.addon.label-drag .stepper:last-child{border-radius:0 var(--r) var(--r) 0;
+  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}
+.addon.label-drag .stepper button{opacity:0;transition:opacity .12s}
+.addon.label-drag:has(>.adv-input:hover) .stepper button,.addon.label-drag .stepper:hover button,
+.addon.label-drag:has(>.adv-input:focus) .stepper button,.addon.label-drag .stepper:focus-within button{opacity:1}
+.addon.label-drag:has(>.adv-input:focus) .adv-input,.addon.label-drag:has(>.adv-input:focus) .stepper{
+  box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue)}
+.addon.label-drag:has(>.adv-input:focus) .adv-input{box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue),inset 1.5px 0 0 var(--see-blue)}
+.addon.label-drag:has(>.adv-input:focus) .stepper{box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue)}
+.addon.label-drag:has(>.adv-input:focus) .stepper:last-child{box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue),inset -1.5px 0 0 var(--see-blue)}
+/* 标签拖 + 单位下拉（v4.15.44 建、v4.15.45 顺序纠正，用户：单位在
+   最右边、步进在数值旁边）：白框顺序 输入|步进|单位盒，同首页面型
+   fieldHTML firstpage；单位盒同白底拼整框到右缘（整高、上下+右描边
+   续上、右圆角，移入灰底只占内缩区不露宿主色底），分割线在步进与
+   单位之间/箭头/菜单同 .addon .unit-box；聚焦蓝框三段连续。
+   步进规则见 SeeUI.lengthUnitGroups（拖动先落格点、1px 增量随单位
+   变大变小，步进键/上下键 = 10px 拖动量）。 */
+.addon.label-drag .unit-box{align-self:stretch;height:auto;margin:0;
+  background:var(--see-surface);border-radius:0 var(--r) var(--r) 0;
+  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}
+.addon.label-drag .unit-box:not(:disabled):hover,.addon.label-drag .unit-box:focus-visible,
+.addon.label-drag .unit-box[aria-expanded="true"]{
+  background:linear-gradient(var(--see-unit-hover),var(--see-unit-hover)) center/calc(100% - 2*var(--unit-inset)) calc(100% - 2*var(--unit-inset)) no-repeat,var(--see-surface)}
+.addon.label-drag:has(>.adv-input:focus) .unit-box{
+  box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue),inset -1.5px 0 0 var(--see-blue)}
+.addon.label-drag:has(>.adv-input[readonly]) .drag-label:hover::before,.addon.label-drag:has(>.adv-input:disabled) .drag-label:hover::before{background:transparent}
+/* 拖动中光标恒 ew-resize 把手：指针捕获下移到输入/框外
+   也不切换样式。输入类锁定后系统光标隐藏，仿真把手替身
+   与系统同款细双箭头，24×16 固定尺寸全程不变（v4.15.17，
+   不变大变小）；图形把手不锁定、用真系统光标。 */
+.addon.dragging,.addon.dragging *,.field.dragging,.field.dragging *{cursor:ew-resize!important}
+.fake-cursor{position:fixed;left:0;top:0;width:24px;height:16px;
+  z-index:var(--see-z-drag-cursor);pointer-events:none;line-height:0}
+.fake-cursor svg{display:block;width:24px!important;height:16px!important}
+.fake-cursor path{stroke-width:1}
+.addon.dragging-h .drag-label{color:var(--see-blue)}
+.addon:has(>.adv-input[readonly]) .drag-label,.addon:has(>.adv-input:disabled) .drag-label{color:var(--see-disabled-text);cursor:default}
 /* 拖动态（宿主拖动把手给整框加 .dragging-h）：蓝框同操作态、把手变蓝，
    当前/终端设备气泡一致；旧宿主样式只认 .whinp/.uni-field，.addon 原无反馈 */
 .addon.dragging-h{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
@@ -1470,7 +1659,7 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
    8px 间距已由标签右内距给出、输入左内距为 0 不叠加，后缀同理（总间距恒 8） */
 .addon>.adv-input:first-child{padding-left:var(--pad)}
 .addon>.adv-input:last-child{padding-right:var(--pad)}
-.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none} /* 宿主 input[type=number]:hover/:focus 底色会盖住整框 inset 外框，内层恒透明 */
+.addon:not(.label-drag) .adv-input:hover:not(:disabled),.addon:not(.label-drag) .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none} /* 宿主 input[type=number]:hover/:focus 底色会盖住整框 inset 外框，普通输入组内层恒透明；标签拖字段除外——其输入框是独立白框，移入/聚焦必须保持白底（v4.15.33 用户截图：通用透明规则优先级更高，移入白框消失只剩步进段） */
 .addon .adv-input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .addon .adv-input::-webkit-inner-spin-button,.addon .adv-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} /* 原生小步进与组件步进重复，关掉 */
 .addon .adv-input:disabled,.addon .addon-select:disabled{opacity:1;filter:none} /* 宿主 disabled 半透明/灰度不进组件 */

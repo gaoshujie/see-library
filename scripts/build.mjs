@@ -102,6 +102,13 @@ function compatCss(){
   out=out.replace(/\.addon:has\(\.adv-input:disabled\)(?: \.pre,\.addon:has\(\.adv-input:disabled\) \.post)?/g,'.addon .adv-input:disabled');
   // 前后缀下拉操作区悬停：compat 无 :has，降级为直接 hover（禁用下拉近似仍显灰底）
   out=out.replace(/\.addon-select-wrap:not\(:has\(\.addon-select:disabled\)\)/g,'.addon-select-wrap');
+  // 连体宽高连接块：compat 无 :has，描边/白阴影同面色与带按钮时连接块偏移降级为默认灰底居中
+  out=out.replace(/\.wh-pair\.locked:has\(>\.addon\.white\)::before,\s*\.wh-pair\.locked:has\(>\.addon\.white-shadow\)::before\{[^}]*\}/g,'');
+  out=out.replace(/\.wh-pair\.locked:has\(>\.wh-lock\)::before\{[^}]*\}/g,'');
+  // 标签拖拽只读/禁用无把手：compat 无 :has，降级保留把手光标（拖动本身仍被 JS 守卫）
+  out=out.replace(/\.addon:has\(>\.adv-input\[readonly\]\) \.drag-label,\.addon:has\(>\.adv-input:disabled\) \.drag-label\{[^}]*\}/g,'');
+  // 标签拖字段聚焦蓝框/只读无状态层：compat 无 :has，降级去掉（白框描边保留）
+  out=out.replace(/\.addon\.label-drag:has\([^)]*\)[^{]*\{[^}]*\}/g,'');
   // 去 @scope 包裹并前缀化选择器（递归处理 @media/@supports，@keyframes 不动）
   const splitSel=sel=>{const out=[];let d=0,cur='';for(const ch of sel){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
   const prefixSel=sel=>splitSel(sel).map(s=>{s=s.trim();

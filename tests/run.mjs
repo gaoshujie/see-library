@@ -82,7 +82,8 @@ t('no lightyear unit',!body.includes('光年')&&!js.includes('光年'));
       this.classList={contains:()=>false,add(){},remove(){},toggle(){}};}
     addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
     removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
-    setAttribute(){} querySelector(sel){return this.map[sel]??null;}
+    setAttribute(){} appendChild(c){c.parentElement=this;return c;} remove(){this.parentElement=null;}
+    querySelector(sel){return this.map[sel]??null;}
     querySelectorAll(){return [];} closest(){return null;}
   }
   const input=new El(), drag=new El(), field=new El();
@@ -298,7 +299,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     !demoJs.includes("['small','medium','large'].forEach")&&!demoJs.includes("sizes.map")&&
     !body.includes('三档 ×')&&!body.includes('状态（small）'));
   t('main/slider/firstpage grids have no size-label column',
-    body.includes('id="grid-main" style="grid-template-columns:220px 220px 260px"')&&
+    body.includes('id="grid-main" style="grid-template-columns:repeat(4,minmax(190px,1fr))"')&&
     body.includes('id="grid-slider" style="grid-template-columns:340px"')&&
     body.includes('id="grid-firstpage" style="grid-template-columns:340px"'));
   t('label rows keep type labels only (输入框/下拉/首页面型)',
@@ -339,13 +340,13 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
 {
   const demoJs=read('src/demo.js'),demoCss6=read('src/demo.css');
   t('generic .field without numeric type does not crash init',
-    js.includes("!['plain','icon','unit','slider','firstpage'].includes(type) || !input"));
+    js.includes("!['plain','icon','plain-unit','unit','slider','firstpage'].includes(type) || !input"));
   t('labeledHTML associates label/help/required with control',
     js.includes('aria-labelledby=')&&js.includes('aria-describedby=')&&js.includes('aria-required='));
   t('slider initial range follows value param',js.includes("value=\"'+pct+'\""));
   t('dynamic disabled guards stepper/unit/select',
     (js.match(/field\.classList\.contains\('disabled'\)/g)||[]).length>=6);
-  t('drag pointercancel cleanup',js.includes("listen(ctx,window,'pointercancel', end)"));
+  t('drag pointercancel cleanup',js.includes("addEventListener('pointercancel',end)"));
   t('unit menu aria-controls wired',js.includes("unitBtn.setAttribute('aria-controls',menu.id)"));
   t('finder valid combobox (div options, expanded/activedescendant)',
     body.includes('role="combobox"')&&demoJs.includes('finder-opt')&&
@@ -374,7 +375,8 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
       this.classList={contains:()=>false,add(){},remove(){},toggle(){}};}
     addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
     removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
-    setAttribute(){} querySelector(sel){return this.map[sel]??null;}
+    setAttribute(){} appendChild(c){c.parentElement=this;return c;} remove(){this.parentElement=null;}
+    querySelector(sel){return this.map[sel]??null;}
     querySelectorAll(){return [];} closest(){return null;}
     contains(el){return el===this||Object.values(this.map).includes(el);}
     blur(){ if(doc.activeElement===this) doc.activeElement=null; }
@@ -687,15 +689,20 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 {
   const demoJs=read('src/demo.js');
   t('plain numeric type: no drag icon, percent+stepper behavior shared with icon',
-    js.includes("pick(type,['plain','icon','unit','slider','firstpage']")&&
-    js.includes("(type==='plain'?'':drag)")&&
-    js.includes("['plain','icon','unit','slider','firstpage'].includes(type)")&&
+    js.includes("pick(type,['plain','icon','plain-unit','unit','slider','firstpage']")&&
+    js.includes("(type==='plain'||type==='plain-unit'?'':drag)")&&
+    js.includes("['plain','icon','plain-unit','unit','slider','firstpage'].includes(type)")&&
     js.includes("type === 'plain' || type === 'icon'")&&
     js.includes("type==='plain'||type==='icon'"));
   t('demo main grid: plain left of icon, then unit',
     body.includes('无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）')&&
     demoJs.indexOf("fieldHTML(size,'plain','160%'")<demoJs.indexOf("fieldHTML(size,'icon','160%'")&&
-    demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
+    demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'plain-unit','80'")&&
+    demoJs.indexOf("fieldHTML(size,'plain-unit','80'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
+  t('plain-unit numeric type: no icon, input|stepper|unit order, demo heading present',
+    js.includes("type==='unit'||type==='plain-unit'")&&
+    js.includes("type==='plain'||type==='plain-unit'?' no-icon'")&&
+    body.includes('无图标带单位选择</div>')&&body.includes('带图标带单位选择（段间距）</div>'));
 }
 
 // v2.1.3 长度/高度改封闭三角连线（用户粉笔图）；原开放箭头单独保留为拖动图标
@@ -843,8 +850,8 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
   t('large chevron capped at medium 12x20 in field/addon/split',
     css.includes('--chev-w:12px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
     css.includes('.btn[data-size="large"] .chev-ic{width:12px;height:20px;transform:translateY(1px)}')&&css.includes('--chev-dy:1px')&&css.includes('transform:translateY(var(--chev-dy)) rotate(180deg)'));
-  t('select check + fake cursor via iconSVG, checkbox drawn not glyph',
-    js.includes("iconSVG('check',{size:16,weight:700})")&&js.includes("iconSVG('drag-horizontal',{size:24,weight:700})")&&
+  t('select check via iconSVG, checkbox drawn not glyph',
+    js.includes("iconSVG('check',{size:16,weight:700})")&&
     !css.includes('content:"✓"')&&!demoJs.includes("textContent='×'")&&!demoJs.includes("open?'✕':'＋'"));
   t('demo glyph icons replaced by data-see-icon placeholders',
     !body.includes('>›</button>')&&!body.includes('>★</button>')&&!body.includes('aria-label="关闭">×</button>')&&
@@ -870,7 +877,7 @@ t('segmented radio label variant same geometry as button',
     css.includes('.field .stepper .ic>[data-see-icon],.addon .stepper .ic>[data-see-icon]{display:flex;width:100%;height:100%')&&
     css.includes('.field.firstpage .unit-box svg{width:var(--chev-w)!important;height:var(--chev-h)!important'));
   t('addon inner input transparent on hover/focus, frame stays, no native spin',
-    css.includes('.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none}')&&
+    css.includes('.addon:not(.label-drag) .adv-input:hover:not(:disabled),.addon:not(.label-drag) .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none}')&&
     css.includes('.addon .adv-input::-webkit-inner-spin-button')&&
     css.includes('.addon .adv-input:disabled,.addon .addon-select:disabled{opacity:1;filter:none}'));
 }
@@ -887,7 +894,7 @@ t('segmented radio label variant same geometry as button',
   t('readonly numbers ink not host blue, no stepper',
     css.includes('.addon .adv-input[readonly],.field input[readonly]{color:var(--see-ink)')&&
     css.includes('.addon .adv-input[readonly],.field:not(.firstpage) input[readonly]{font-weight:400}')&&
-    js.includes('input.readOnly||input.disabled')&&
+    js.includes('if(input.disabled||input.readOnly) return;')&&
     css.includes('.addon:has(>.adv-input[readonly]) .stepper'));
   t('addon prefix drag handle cursor/hover in core',
     css.includes('.addon .pre[data-drag],.addon .pre.sd-drag{cursor:ew-resize')&&
@@ -948,7 +955,7 @@ t('segmented radio label variant same geometry as button',
     css.includes('.field:has(>input[readonly]) .stepper{opacity:0!important;pointer-events:none}')&&
     css.includes('.field:has(>input[readonly]) .drag:hover{color:var(--see-muted)}')&&
     js.includes('const stepBy=(d,e)=>{ if(field.classList.contains(\'disabled\')||input.disabled||input.readOnly)')&&
-    js.includes('input.disabled || input.readOnly) return;')&&
+    js.includes('disabled:()=>field.classList.contains(\'disabled\')||input.disabled||input.readOnly')&&
     (js.match(/input\.readOnly/g)||[]).length>=6);
   t('firstpage locked number stays bold, readonly class muted wins',
     css.includes('.field.firstpage input[readonly]{font-weight:700}')&&
@@ -1006,10 +1013,10 @@ t('segmented radio label variant same geometry as button',
     tokens.includes('--see-z-overlay:var(--see-z-modal)')&&tokens.includes('--see-z-toast:140')&&
     css.includes('.drawer-wrap{position:fixed;inset:0;z-index:var(--see-z-drawer)')&&
     css.includes('z-index:var(--see-z-toast);'));
-  t('fixed layers portal to body (menus/panels/cursor/host layers)',
+  t('fixed layers portal to body (menus/panels/host layers)',
     js.includes('function portalize(owner,el)')&&js.includes("portal.className='see-ui see-portal'")&&
     js.includes('portalize(field,menu)')&&js.includes('portalize(field,panel)')&&
-    js.includes('portalize(field,fakeCursor)')&&js.includes("querySelectorAll('.overlay,.drawer-wrap,.toasts')")&&
+js.includes("querySelectorAll('.overlay,.drawer-wrap,.toasts')")&&
     css.includes(':scope.see-portal{background:transparent}'));
   t('global listeners early-return when closed/unfocused',
     js.includes("if(menu.classList.contains('open')) closeUnit()")&&
@@ -1030,7 +1037,8 @@ t('segmented radio label variant same geometry as button',
       this.classList={contains:()=>false,add(){},remove(){},toggle(){}};}
     addEventListener(k,f){(this.listeners[k]??=[]).push(f);}
     removeEventListener(k,f){this.listeners[k]=(this.listeners[k]||[]).filter(x=>x!==f);}
-    setAttribute(){} querySelector(sel){return this.map[sel]??null;}
+    setAttribute(){} appendChild(c){c.parentElement=this;return c;} remove(){this.parentElement=null;}
+    querySelector(sel){return this.map[sel]??null;}
     querySelectorAll(){return [];} closest(){return null;}
     contains(el){return el===this||Object.values(this.map).includes(el);}
     blur(){ if(doc.activeElement===this) doc.activeElement=null; }
@@ -1356,7 +1364,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.2');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.50');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2189,6 +2197,87 @@ t('v411 th-btn hover pill token + expanded flip + disabled',
   css.includes('.th-btn:disabled'));
 t('v411 group head horizontal name with dot',
   css.includes('.tbl-group-head{display:grid')&&css.includes('.tbl-group-name i{width:8px'));
+t('v41521 group head model + outline tag first line, meta second line',
+  css.includes('.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;font-weight:700')&&
+  css.includes('.tbl-group-name .tbl-group-tag{flex:none;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent')&&
+  css.includes('.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;')&&
+  css.includes('flex-wrap:wrap;column-gap:6px;row-gap:1px'));
+t('v41522 group head pick button model row clickable with chevron',
+  css.includes('.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:minmax(0,max-content) auto;')&&
+  css.includes('.tbl-group-name .tbl-group-pick:hover,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{background:var(--see-group-pick-hover,var(--see-surface-muted))}')&&
+  css.includes('.tbl-group-name .tbl-group-chev{position:absolute;right:5px;top:50%;transform:translateY(-50%)')&&
+  css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev'));
+t('v41543 group pick two-row hot zone, chevron centered, sep divider not comma',
+  css.includes('.tbl-group-name .tbl-group-sep{flex:none;width:1px;height:.8em;margin:0 4px;background:currentColor;opacity:.5}')&&
+  css.includes('padding:2px 23px 2px 5px')&&
+  css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev{transform:translateY(-50%) rotate(180deg)}')&&
+  body.includes('2880×1800<span class="tbl-group-sep"></span>13.3″')&&
+  body.includes('6.9″<span class="tbl-group-sep"></span>基准')&&
+  !body.includes('2880×1800，')&&
+  read('docs/API.md').includes('分隔线 `.tbl-group-sep` 代逗号'));
+t('v41522 group first column inset + wider inter-group gap',
+  css.includes('.tbl-group-first{padding-left:var(--see-space-md)}'));
+t('v41523 group head block spans full two columns, no margin inset',
+  css.includes('.tbl-group-name{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0;padding:var(--see-space-sm) var(--see-space-md)')&&
+  (body.match(/class="tbl-group-name" style="grid-column:span 2;/g)||[]).length===2&&
+  !body.includes('class="tbl-group-name" style="margin-left'));
+t('v41525 spacing geometric scale tokens + container rule in demo/api',
+  tokens.includes('--see-space-3xs:3px; --see-space-2xs:4px; --see-space-xs:5px;')&&
+  tokens.includes('--see-space-sm:6px; --see-space-md:8px; --see-space-lg:10px;')&&
+  tokens.includes('--see-space-xl:13px; --see-space-2xl:16px; --see-space-3xl:20px;')&&
+  tokens.includes('--see-space-4xl:25px; --see-space-5xl:32px; --see-space-6xl:40px;')&&
+  tokens.includes('公比 r=10^0.1≈1.259')&&tokens.includes('round(4×r^n)')&&
+  !tokens.includes('--see-space-lg:12px')&&!tokens.includes('--see-space-2xl:24px')&&
+  css.includes('--tbl-pad-block:var(--see-space-md);--tbl-pad-inline:var(--see-space-xl)')&&
+  css.includes('padding:var(--see-space-2xl)}')&&
+  body.includes('间距规范 Spacing')&&body.includes('等比阶梯'));
+t('v41533 column optical-center start = half column minus 2em, demo four cols',
+  css.includes('.tbl-col-center{padding-left:calc(50% - 2*var(--tbl-col-em,1em));text-align:left}')&&
+  !css.includes('calc(50% - 3*var(--tbl-col-em')&&
+  (body.match(/class="tbl-col-center"/g)||[]).length===8);
+t('v41529 color spec + label-drag field',
+  tokens.includes('--see-state-hover:color-mix(in srgb,var(--see-overlay) 8%,transparent)')&&
+  tokens.includes('--see-danger-container:#fee2e2')&&tokens.includes('--see-blue-container:#dbe7ff')&&
+  css.includes('.addon.label-drag .drag-label:hover::before{background:var(--see-label-drag-hover,var(--see-state-hover))}')&&
+  body.includes('addon label-drag')&&body.includes('--see-label-drag-hover:var(--see-danger-container)'));
+t('v41530 label-drag geometry: black 12 label, 5px gap, tight hover box, white stepper segment',
+  css.includes('.addon.label-drag{--lab-font:12px;--lab-gap:var(--see-space-xs);')&&
+  css.includes('margin-left:-1px;padding:0 var(--lab-gap) 0 1px;')&&
+  css.includes('font-size:var(--lab-font);font-weight:400;color:var(--see-ink-strong)}')&&
+  css.includes('width:calc(100% - var(--lab-gap) + 1px)')&&
+  css.includes('.addon.label-drag .stepper:last-child{border-radius:0 var(--r) var(--r) 0;')&&
+  css.includes('.addon.label-drag .stepper button{opacity:0;transition:opacity .12s}')&&
+  read('docs/API.md').includes('标签文字到输入框间距=标签-字段间距（小 5'));
+t('v41535 label-drag highlight full input height, width text+2, hot zone unchanged; preview col inset 2em',
+  css.includes('.addon.label-drag .drag-label::before{content:"";position:absolute;left:0;top:0;bottom:0;')&&
+  css.includes('width:calc(100% - var(--lab-gap) + 1px)')&&
+  !css.includes('height:calc(var(--lab-font) + 2px)')&&
+  css.includes('.addon.label-drag .drag-label{position:relative;isolation:isolate;align-self:center;height:var(--h);')&&
+  css.includes('.tbl-col-inset{padding-left:2em}')&&
+  read('docs/API.md').includes('上下与输入框一样高')&&
+  read('docs/API.md').includes('预览列左内缩 2em'));
+t('v41532 text tip no icon 500ms hover delay + metric cols 88',
+  css.includes('.info-tip{position:relative;cursor:help}')&&
+  css.includes('.info-tip:hover .tb{opacity:1;visibility:visible;transition:opacity .15s ease .5s,visibility 0s linear .5s}')&&
+  !css.includes('.info-tip .i{')&&
+  tokens.includes('--see-tbl-metric-col:88px')&&
+  read('docs/API.md').includes('悬停停留 500ms 主流延迟'));
+t('v41533 label-drag white input stays visible on hover/focus (generic transparent rule excludes it) + metric 88 start 2em',
+  css.includes('.addon:not(.label-drag) .adv-input:hover:not(:disabled),.addon:not(.label-drag) .adv-input:focus{border:0;background:transparent')&&
+  !css.includes('.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border:0;background:transparent')&&
+  css.includes('.addon.label-drag .adv-input{background:var(--see-surface)')&&
+  tokens.includes('--see-tbl-metric-col:88px')&&
+  read('docs/API.md').includes('44−24=20'));
+t('v41534 table text unified size: th inherits tier font, group head/badge 12',
+  css.includes('.tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600}')&&
+  !css.includes('.tbl[data-size="large"] th{font-size:13px}')&&
+  css.includes('.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;')&&
+  css.includes('.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;')&&
+  css.includes('.true-preview-badge{flex:none;align-self:flex-start;font-size:12px;')&&
+  read('docs/API.md').includes('表内字号统一'));
+t('v41527 metric columns unified token, demo repeat(4)',
+  tokens.includes('--see-tbl-metric-col:88px')&&
+  (body.match(/repeat\(4,var\(--see-tbl-metric-col\)\)/g)||[]).length===2);
 t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
   css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
@@ -2209,17 +2298,55 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.2'&&read('package.json').includes('"version": "4.15.2"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.50'&&read('package.json').includes('"version": "4.15.50"'));
 }
+t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
+  css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
+  css.includes('font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)')&&
+  body.includes('data-preview-controls')&&body.includes('data-preview-font')&&
+  body.includes('data-preview-weight')&&body.includes('data-preview-text')&&
+  read('src/demo.js').includes("querySelectorAll('[data-preview-controls]')")&&
+  read('docs/API.md').includes('预览控制 `.preview-controls`'));
+t('v41540 outline setting buttons + switch-btn EM toggle',
+  body.includes('class="btn outline" data-preview-pop-btn="font"')&&body.includes('>字体设置</button>')&&
+  body.includes('class="btn outline" data-preview-pop-btn="text"')&&body.includes('>预览文字设置</button>')&&
+  !body.includes('>字体<span data-see-icon="chevron-down-narrow"')&&
+  body.includes('class="switch-btn on" data-preview-em')&&!body.includes('btn outline switch-btn')&&css.includes('.switch-btn.on .switch{background:var(--see-accent-bg)}')&&
+  css.includes('.em-off .em-ch::before,.em-off .em-word::before{display:none}'));
+t('v41541 order EM switch then font then text, switch frameless',
+  body.indexOf('data-preview-em')<body.indexOf('data-preview-pop-btn="font"')&&
+  body.indexOf('data-preview-pop-btn="font"')<body.indexOf('data-preview-pop-btn="text"')&&
+  css.includes('.switch-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0;border:0;background:transparent')&&body.includes('>预览字框<span class="switch"')&&!body.includes('>EM框<span'));
+t('v41542 preview text confirm-only + switch gap4 + pop not bold',
+  body.includes('data-preview-text-confirm>确定</button>')&&
+  css.includes('.preview-pop-actions{display:flex;justify-content:flex-end;margin-top:10px}')&&
+  css.includes('.preview-pop-row{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:400')&&
+  css.includes('.preview-pop-row .addon{width:100%;font-weight:400}')&&
+  !read('src/demo.js').includes("text.addEventListener('input',sync)")&&
+  read('src/demo.js').includes('let committed=text.value'));
 t('v4112 em-text descender room: fits without spurious vertical scrollbar',
-  css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em}'));
+  css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em;font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)}'));
 t('v411 demo units + catalogue entries',
   body.includes('data-demo-unit="header-btn"')&&body.includes('data-demo-unit="true-size"')&&
   read('src/demo.js').includes("'header-btn'")&&read('src/demo.js').includes("'true-size'"));
 
-t('v411 addon leading-icon drag shares field drag (arithmetic, pointer lock)',
-  js.includes('function setupIconDrag')&&js.includes("field.querySelector('.pre[data-drag]')")&&
+t('v411 addon leading-icon drag shares field drag (arithmetic, system cursor)',
+  js.includes('function setupIconDrag')&&js.includes("field.querySelector('.pre[data-drag],.drag-label')")&&
   js.includes('setupIconDrag(field,input,drag,ctx,show)'));
+t('v41517 input drags lock+system-like fixed fake cursor, graphic dragValue system cursor',
+  js.includes('requestPointerLock')&&js.includes("dragSession(field,drag,ctx,{lock:true")&&
+  js.includes('width="24" height="16"')&&css.includes('.fake-cursor{position:fixed;left:0;top:0;width:24px;height:16px')&&
+  css.includes('.fake-cursor svg{display:block;width:24px!important;height:16px!important}')&&
+  !css.includes('cursor:none')&&!css.includes('cursor:url')&&
+  js.includes('drag.setPointerCapture(e.pointerId)')&&
+  css.includes('.addon.dragging,.addon.dragging *,.field.dragging,.field.dragging *{cursor:ew-resize!important}'));
+t('v41518 drag single implementation, fake cursor removed not portalized back',
+  js.includes('let activeDrag=null')&&!js.includes('portalize(field,fake)')&&
+  !js.includes('fakeCleanup')&&(js.match(/requestPointerLock/g)||[]).length===2);
+t('v41519 fake cursor inside see-ui portal scope, visible on host pages without body.see-ui',
+  js.includes("portal.className='see-ui see-portal'")&&js.includes('portal.appendChild(fake)')&&
+  js.includes('document.body.appendChild(portal)')&&js.includes('if(portal&&portal.remove)portal.remove()')&&
+  !js.includes('document.body.appendChild(fake)'));
 t('v411 menu item generic form with value + group label',
   css.includes('.menu .menu-item{')&&css.includes('.menu .menu-item .menu-val')&&
   css.includes('.menu .menu-scroll'));
@@ -2274,8 +2401,8 @@ t('v4130 scroll-table formal component: sticky double head + fixed cols + divide
   read('src/demo.js').includes('滑动表格 ScrollTable')&&
   !body.includes('data-demo-unit="fixed-columns"')&&!body.includes('固定表头 + 固定首列'));
 t('v4140 table system: sizes + filter/radio/colset/resize/virtual/responsive',
-  css.includes('.tbl[data-size="small"]{--tbl-pad-block:4px;--tbl-pad-inline:8px;font-size:12px}')&&
-  css.includes('.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:16px;font-size:14px}')&&
+  css.includes('.tbl[data-size="small"]{--tbl-pad-block:var(--see-space-2xs);--tbl-pad-inline:var(--see-space-md);font-size:12px}')&&
+  css.includes('.tbl[data-size="large"]{--tbl-pad-block:14px;--tbl-pad-inline:var(--see-space-2xl);font-size:14px}')&&
   css.includes('.tbl .col-resize{')&&css.includes('.tbl .th-filter{')&&
   css.includes('.tbl-virtual{')&&css.includes('.tbl-responsive td::before')&&
   css.includes('.tbl tfoot.sticky td{position:sticky')&&
@@ -2309,5 +2436,79 @@ t('v4151 addon catalog right after InputNumber (sidebar/overview/search/prev-nex
 t('v4152 pop direction (down default, .up only for bottom floating, anchored fixed, menu form)',
   css.includes('.pop.up{top:auto;bottom:calc(100% + 8px)}')&&css.includes('.pop.anchored{position:fixed}')
   &&css.includes('.pop.menu{width:296px;padding:4px}')&&body.includes('class="pop up"'));
+t('v4153 generic linear dragValue shares icon-drag session (1px=step, no proportional map)',
+  js.includes('function dragSession')&&js.includes('function bindDragValue')&&
+  js.includes('dragValue:bindDragValue')&&js.includes('dragSnap(v0,d,step)')&&
+  read('docs/API.md').includes('SeeUI.dragValue'));
+t('v4153 addon binds drag even when readonly at init (unlock later must work)',
+  js.includes('if(!input) return; /* 只读/禁用也照常绑定'));
+t('v4154 dragValue incremental map for auto-fit graphics (no frozen scale)',
+  js.includes('opts.map?opts.map(d,v0):dragSnap(v0,d,step)')&&
+  read('docs/API.md').includes('map(dx,v0)'));
+t('v4155 dragValue ordinary capture, system cursor, release at drop point (input lock separate v41517)',
+  js.includes('drag.setPointerCapture(e.pointerId)')&&js.includes('图形类不锁定'));
+t('v41512 back to standard drag (no view-scale state, best-effort release on handle)',
+  !js.includes('宿主须用视图比例尺')&&!js.includes('松手必落把手')&&
+  js.includes('会话单例')&&
+  read('docs/API.md').includes('系统 `ew-resize` 光标全程可见'));
+t('v41512 hidden addon-select hides chevron wrap too (no orphan arrow)',
+  js.includes('wrap.hidden=!!field.hidden')&&js.includes("attributeFilter:['hidden']")&&
+  css.includes('.addon-select-wrap[hidden]{display:none!important}'));
+t('v41513 wh-pair dimensions (simple link block + toggle lock variant)',
+  css.includes('.wh-pair.locked::before')&&css.includes('--wh-link-bg')&&
+  !css.includes('--wh-notch-bg')&&js.includes('setupWhPair')&&
+  body.includes('data-wh-pair="locked"')&&body.includes('data-wh-pair="toggle"')&&
+  read('docs/API.md').includes('.wh-pair'));
+t('v41515 label-drag numeric input (label text is handle, no icon, attached mm)',
+  css.includes('.addon .drag-label')&&css.includes('cursor:ew-resize')&&
+  js.includes("querySelector('.pre[data-drag],.drag-label')")&&
+  body.includes('class="drag-label" data-drag-step="1"')&&
+  body.includes('value="40毫米" data-attached-unit="毫米"')&&
+  read('docs/API.md').includes('.drag-label'));
+t('v41544 label-drag unit dropdown + length unit step rules (no pt/pc)',
+  css.includes('.addon.label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
+  js.includes('const LENGTH_UNIT_GROUPS=')&&js.includes('lengthUnitGroups:LENGTH_UNIT_GROUPS')&&
+  js.includes("dragStep:1,decimals:0")&&js.includes("dragStep:0.1,decimals:1")&&
+  js.includes("dragStep:0.001,decimals:1")&&js.includes("dragStep:0.000001,decimals:4")&&
+  !js.split('LENGTH_UNIT_GROUPS=')[1].split('];')[0].includes('points')&&
+  !js.split('LENGTH_UNIT_GROUPS=')[1].split('];')[0].includes('picas')&&
+  js.includes('dragHandle.dataset.dragStep=String(cur.dragStep)')&&
+  js.includes("input.insertAdjacentHTML('afterend',stepperHTML())")&&
+  body.includes('选择距离单位')&&body.includes('"dragStep":0.000001')&&
+  read('docs/API.md').includes('SeeUI.lengthUnitGroups'));
+{ // v4.15.48 物理字高单位制式真跑
+  const ctx={document:{readyState:'loading',addEventListener(){},removeEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,body:{appendChild(){}}},
+    console,setTimeout,window:{addEventListener(){},removeEventListener(){}},addEventListener(){},removeEventListener(){}};
+  vm.createContext(ctx);new vm.Script(js).runInContext(ctx);
+  const pu=ctx.window.SeeUI.physHeightUnit;
+  t('v41547 phys height unit by system (metric mm, imperial pt)',
+    typeof pu==='function'&&
+    ['millimeters','centimeters','meters','kilometers'].every(v=>pu(v).face==='mm'&&pu(v).perMm===1)&&
+    ['inches','feet','yards','miles'].every(v=>pu(v).face==='pt')&&
+    Math.abs(pu('inches').perMm-72/25.4)<1e-9&&
+    read('docs/API.md').includes('SeeUI.physHeightUnit'));
+}
+t('v41545 drag snap to step grid first + input|stepper|unit order',
+  js.includes('function dragSnap(v,d,step)')&&
+  js.includes('showValue(dragSnap(v0,d,step))')&&
+  js.includes('dragSnap(v0,d,step)')&&
+  js.includes('输入|步进|单位')&&
+  css.includes('.addon.label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
+  css.includes('border-radius:0 var(--r) var(--r) 0;\n  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}')&&
+  read('docs/API.md').includes('输入|步进|单位盒'));
+t('v41548 large label-drag + info-tip wide (no icon, label drags, 500ms intro)',
+  css.includes('.info-tip.wide .tb{width:262px')&&
+  css.includes('.addon .drag-label.info-tip{cursor:ew-resize}')&&
+  css.includes('.addon.label-drag[data-size="large"]{--lab-font:14px;--lab-gap:var(--see-space-md)}')&&
+  body.includes('class="addon label-drag" data-size="large"')&&
+  body.includes('class="drag-label info-tip wide"')&&
+  body.includes('value="1.25:1" data-ratio')&&
+  read('docs/API.md').includes('.info-tip.wide'));
+t('v41550 menu preset item value-first with sub description (no right value)',
+  css.includes('.menu .menu-item .menu-main{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}')&&
+  css.includes('.menu .menu-item .menu-sub{font-size:11px;font-weight:400;color:var(--see-muted);white-space:nowrap}')&&
+  css.includes('.menu .menu-item[aria-disabled="true"]{opacity:.55;cursor:default}')&&
+  body.includes('<span class="menu-main"><span>24.2′</span><span class="menu-sub">默认 · 覆盖阅读总频率 95%</span></span>')&&
+  read('docs/API.md').includes('.menu-sub'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
