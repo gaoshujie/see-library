@@ -802,10 +802,10 @@ document.addEventListener('click', e=>{
    document.querySelectorAll('[data-true-demo]').forEach(host=>{
      const input=host.querySelector('[data-true-device-input]'),cap=host.querySelector('[data-true-cap]');
      const sync=()=>{const h=Math.max(300,+input.value||900);host.style.setProperty('--true-device-height',h+'px');
-       if(cap)cap.textContent='封顶 = '+h+' ÷ 3 = '+Math.round(h/3)+'px';
+       if(cap)cap.textContent='封顶 = '+h+' ÷ 2 = '+Math.round(h/2)+'px';
        host.querySelectorAll('[data-true-badge]').forEach(b=>{const px=+b.dataset.trueBadge;
-         const over=1.25*px+33>h/3;
-         b.textContent='真实 '+px+'px · 方框边长=真实字号 · '+(over?'超封顶 '+Math.round(h/3)+'px · 格内滚动':'装得下 · 完整展示无滚动条');});};
+         const over=1.25*px+33>h/2;
+         b.textContent='真实 '+px+'px · 方框边长=真实字号 · '+(over?'超封顶 '+Math.round(h/2)+'px · 格内滚动':'装得下 · 完整展示无滚动条');});};
      if(input)input.addEventListener('input',sync);sync();
    });
    document.querySelectorAll('[data-see-icon]').forEach(el=>{

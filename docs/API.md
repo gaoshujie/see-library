@@ -160,15 +160,21 @@ Firefox 日期原生图标不可控；图表/业务模板与核心组件同库�
   时宿主在表容器设 `--tbl-col-em` 为数据字号统一基准，同起始。
 - 真尺寸预览 `.true-preview`（`.true-preview-badge` 标注 / `.true-preview-view` 格内滚动 /
   `.true-preview-inner` 内容）：字号=真实 px 不缩小不封顶，超出只在格内滚动，
-  整块（徽标+视窗）高封顶当前设备分辨率高的 1/3：
-  `max-height:calc(var(--true-device-height,100vh)/3)`，宿主把设备
+  整块（徽标+视窗）高封顶当前设备分辨率高的 1/2（v4.15.51，÷3 太低改 ÷2）：
+  `max-height:calc(var(--true-device-height,100vh)/2)`，宿主把设备
   分辨率高（CSS px，如逻辑分辨率高÷DPR，取不到用 `screen.height`）
   设到 `--true-device-height`，改设备参数时同步更新，封顶自动跟随；
   `.size-box` 参照方块边长由宿主设为真实字号。
+  全屏预览（v4.15.52）：徽标行 `.true-preview-head`（徽标 +
+  `.true-preview-full-btn` 全屏钮，maximize 图标）旁加
+  `data-true-full`，`SeeUI.init` 自动绑定，点击克隆
+  `.true-preview-inner` 进 `.true-fullscreen` 覆盖层真全屏查看
+  （被拒 fixed 铺满兜底），Esc/退出钮关闭、焦点还给全屏钮；
+  也可直接调 `SeeUI.trueFullscreen(节点或HTML,{title,emOff,returnFocus})`。
   内容四周 3px 内边距不可省——方块贴滚动视窗角会被视窗圆角裁掉角。
   预览列左内缩 2em（`.tbl-col-inset`，v4.15.35）：表头与数据格同加，
   格内以 `calc(2em - 3px)` 抵防裁内边距，方框起始恰 2em 与表头对齐。
-  视窗高随内容：装得下横竖都不出滚动条，超 1/3 才封顶格内滚动；
+  视窗高随内容：装得下横竖都不出滚动条，超 1/2 才封顶格内滚动；
   `.em-text` 底部 .25em 是拉丁下伸部（p 等）墨迹空间，不可省，
   否则墨迹撑高可滚动区、装得下也出竖滚动条。
 - 预览控制 `.preview-controls`（v4.15.38，v4.15.39 改小按钮+弹框，
@@ -225,6 +231,14 @@ Firefox 日期原生图标不可控；图表/业务模板与核心组件同库�
   改一值另一按比例联动）；`data-wh-pair="toggle"` 带 `.wh-lock`
   按钮可锁定/解锁（未锁分离，锁定小块连接+蓝色锁定态，图标库
   lock/unlock）。比例聚焦/按下时按当前 W/H 捕获。
+- 边距 `.margin-input`（MarginInput，Figma 式，v4.15.53）：收起
+  左右/上下两框（图标 margin-horizontal/vertical，改左右同步
+  左=右、改上下同步上=下），右侧联动钮（margin-all）展开
+  左/上/右/下四框逐边改、展开态钮蓝底，收起右=左、下=上。
+  `SeeUI.marginHTML(size,{left,top,right,bottom},{min,max,step,label})`
+  生成标记，`init` 自动绑定 `[data-margin-input]`；宿主听 root
+  的 `input`/`change`（`detail={left,top,right,bottom}`）或读
+  `data-left/top/right/bottom`。
 - 数值输入四式 `fieldHTML(size,type,value,variant)`：`plain` 无图标 /
   `icon` 带图标（百分比紧贴数字）/ `plain-unit` 无图标带单位选择 /
   `unit` 带图标带单位选择（段间距，v4.15.46 补齐无图标式）；

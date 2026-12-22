@@ -69,7 +69,7 @@
   --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
   --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110;
   --see-z-overlay:var(--see-z-modal); /* 遮罩与模态同层：.overlay 是含模态的容器 */
-  --see-z-command:130; --see-z-toast:140; --see-z-drag-cursor:9999;
+  --see-z-command:130; --see-z-toast:140; --see-z-fullscreen:1000; --see-z-drag-cursor:9999;
 }
 
 /* 暗色：宿主在 .see-ui 上加 data-theme="dark" 启用；data-theme="auto" 跟随系统。

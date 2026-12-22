@@ -1364,7 +1364,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.50');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.53');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2280,7 +2280,7 @@ t('v41527 metric columns unified token, demo repeat(4)',
   (body.match(/repeat\(4,var\(--see-tbl-metric-col\)\)/g)||[]).length===2);
 t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
-  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
+  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/2)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
 t('v4111 em box 0.5px 10% black gradient, shared edge once',
   css.includes('background-size:100% 0.5px,100% 0.5px,0.5px 100%')&&
   css.includes('var(--see-pure-black) 10%')&&css.includes('.em-ch.em-end::before')&&
@@ -2298,7 +2298,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.50'&&read('package.json').includes('"version": "4.15.50"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.53'&&read('package.json').includes('"version": "4.15.53"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2376,7 +2376,7 @@ t('v4123 right-fixed header cell, empty body placeholder must not stick',
   css.includes('表体空占位格禁止 sticky+不透明'));
 t('v4120 fixed-columns + true-size contrast demo units',
   body.includes('data-demo-unit="scroll-table"')&&body.includes('data-true-demo')&&
-  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 3 = 300px')&&
+  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 2 = 450px')&&
   read('src/demo.js').includes("'scroll-table'"));
 t('v4125 header divider + shadow segments must not overlap',
   css.includes('.fix-head-end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px')&&
@@ -2510,5 +2510,19 @@ t('v41550 menu preset item value-first with sub description (no right value)',
   css.includes('.menu .menu-item[aria-disabled="true"]{opacity:.55;cursor:default}')&&
   body.includes('<span class="menu-main"><span>24.2′</span><span class="menu-sub">默认 · 覆盖阅读总频率 95%</span></span>')&&
   read('docs/API.md').includes('.menu-sub'));
+t('v41552 true preview fullscreen button + overlay',
+  css.includes('.true-preview-head{display:flex;align-items:center;gap:6px')&&
+  css.includes('.true-preview-full-btn{')&&css.includes('.true-fullscreen{position:fixed;inset:0')&&
+  js.includes('function openTrueFullscreen')&&js.includes('trueFullscreen:openTrueFullscreen')&&
+  js.includes("querySelectorAll('[data-true-full]')")&&
+  (body.match(/data-true-full/g)||[]).length===2&&
+  read('docs/API.md').includes('SeeUI.trueFullscreen'));
+t('v41553 margin input figma style (pair collapsed, expand four sides)',
+  css.includes('.margin-input{display:grid;grid-template-columns:1fr 1fr 26px')&&
+  css.includes('.margin-input.expanded .margin-left')&&css.includes('.margin-input .margin-link.on{')&&
+  js.includes('function marginHTML')&&js.includes('marginHTML,')&&js.includes('initMarginInputs(root)')&&
+  js.includes("'margin-horizontal'")&&js.includes("'margin-all'")&&
+  body.includes('data-margin-input')&&body.includes('data-margin-side="left"')&&
+  read('docs/API.md').includes('SeeUI.marginHTML'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
