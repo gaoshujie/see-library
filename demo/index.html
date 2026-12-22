@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.2</title>
+<title>SEE 组件库 v4.15.50</title>
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/see-ui.css">
 <link rel="stylesheet" href="../src/mobile-tokens.css">
@@ -214,9 +214,9 @@
 <p class="input-section-note">数值、滑杆、首页面型、状态、标签位置、常用类型与表单进阶输入都在这一区，不再散在各处；选择框（下拉/勾选/单选/开关/分段）在本区之后单独成区。全局预览舞台里的输入框是状态演示、表格搜索/行内编辑是表格上下文，不算类型样板。</p>
 
 <nav class="sub-toc" aria-label="输入框子类目录"><a href="#input-number">数值</a><a href="#slider">滑杆</a><a href="#firstpage">首页面型</a><a href="#states">状态</a><a href="#label-pos">标签</a><a href="#common">常用类型</a><a href="#advanced">表单与进阶</a></nav>
-<h3 id="input-number">数值输入（无图标 / 带图标 / 带单位选择 · 带图标可拖、可点上下箭头、可输入）</h3>
-<div class="grid" id="grid-main" style="grid-template-columns:220px 220px 260px">
-  <div class="hd" data-demo-unit="input-number">无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带单位选择（段间距）</div>
+<h3 id="input-number">数值输入（无图标 / 带图标 / 无图标带单位选择 / 带图标带单位选择 · 带图标可拖、可点上下箭头、可输入）</h3>
+<div class="grid" id="grid-main" style="grid-template-columns:repeat(4,minmax(190px,1fr))">
+  <div class="hd" data-demo-unit="input-number">无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">无图标带单位选择</div><div class="hd" data-demo-unit="input-number">带图标带单位选择（段间距）</div>
 </div>
 
 <h3 id="slider">滑杆型（左图标+百分比 · 分割线 · 右滑杆）</h3>
@@ -392,11 +392,14 @@
  <span style="font-size:12px">当前筛选条件下没有结果</span>
  <div style="margin-top:10px"><button type="button" class="btn outline" data-size="small" data-state-action="已清除筛选">清除筛选</button></div></div></div></div>
 
-<div class="lib-item wide" data-demo-unit="header-btn"><p class="lib-lab">表头下拉 HeaderBtn · 双行分组表头（悬停/展开灰底 pill，箭头变蓝翻转）</p>
- <div class="tbl-group-head" style="grid-template-columns:90px 90px 1fr 1fr">
+<div class="lib-item wide" data-demo-unit="header-btn"><p class="lib-lab">表头下拉 HeaderBtn · 双行分组表头（两行整块可点击选设备，悬停两行同时灰底、箭头居中两行，分隔线代逗号）</p>
+ <div class="tbl-group-head" style="grid-template-columns:90px 90px repeat(4,var(--see-tbl-metric-col))">
   <span></span><span></span>
-  <span class="tbl-group-name"><i style="background:var(--see-danger)"></i>当前设备<small>基准</small></span>
-  <span class="tbl-group-name"><i style="background:var(--see-violet)"></i>终端设备</span></div>
+  <span class="tbl-group-name" style="grid-column:span 2;background:color-mix(in srgb,var(--see-danger) 8%,transparent);color:var(--see-danger);--see-group-pick-hover:var(--see-danger-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="false" title="点击选择当前设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">当前设备</span><span class="tbl-group-meta">2880×1800<span class="tbl-group-sep"></span>13.3″</span><span class="tbl-group-chev"><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></span></button></span>
+  <span class="tbl-group-name" style="grid-column:span 2;background:var(--see-blue-surface);color:var(--see-blue);--see-group-pick-hover:var(--see-blue-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="true" title="点击选择终端设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">终端设备</span><span class="tbl-group-meta">1320×2868<span class="tbl-group-sep"></span>6.9″<span class="tbl-group-sep"></span>基准</span><span class="tbl-group-chev"><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></span></button></span></div>
+ <div style="display:grid;grid-template-columns:90px 90px repeat(4,var(--see-tbl-metric-col));gap:4px;font-size:11.5px;padding:2px 0">
+  <span></span><span></span><span class="tbl-col-center">物理字高</span><span class="tbl-col-center">CSS 字号</span><span class="tbl-col-center">物理字高</span><span class="tbl-col-center">CSS 字号</span>
+  <span></span><span></span><span class="tbl-col-center">3.17 mm</span><span class="tbl-col-center"><b>15.9 px</b></span><span class="tbl-col-center">3.52 mm</span><span class="tbl-col-center"><b>17.7 px</b></span></div>
  <div style="display:flex;gap:28px;align-items:center;padding:6px 2px">
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="false" title="点击调整层级比例">比例<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="true" title="点击调整距离">距离 <span class="th-val">72 cm</span><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
@@ -408,13 +411,25 @@
 <div class="lib-item wide" data-demo-unit="true-size"><p class="lib-lab">真尺寸预览 TrueSize · 参照方块 + EM 框（中文逐字方框、英文整词长框）</p>
  <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 1/3</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。</p>
  <div data-true-demo style="--true-device-height:900px">
+ <div class="preview-controls" data-preview-controls style="margin-bottom:10px">
+  <button type="button" class="switch-btn on" data-preview-em role="switch" aria-checked="true" title="显示/隐藏文字后面的预览字框">预览字框<span class="switch" aria-hidden="true"></span></button>
+  <span class="pop-wrap"><button type="button" class="btn outline" data-preview-pop-btn="font" aria-haspopup="true" aria-expanded="false">字体设置</button>
+   <span class="pop preview-pop" data-preview-pop="font">
+    <label class="preview-pop-row">字体<span class="addon select-only" data-size="small"><select class="addon-select" data-preview-font aria-label="预览字体"><option value="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">系统黑体</option><option value="'PingFang SC','Hiragino Sans GB',sans-serif">苹方</option><option value="'Microsoft YaHei','PingFang SC',sans-serif">微软雅黑</option><option value="'Noto Sans SC','Source Han Sans SC',sans-serif">Noto Sans SC</option><option value="'Songti SC',SimSun,serif">宋体</option><option value="'Noto Serif SC','Songti SC',serif">Noto Serif SC</option><option value="'Kaiti SC',KaiTi,serif">楷体</option><option value="FangSong,'STFangsong',serif">仿宋</option></select></span></label>
+    <label class="preview-pop-row">字重<span class="addon select-only" data-size="small"><select class="addon-select" data-preview-weight aria-label="预览字重"><option value="400">常规 400</option><option value="500">中 500</option><option value="700">粗 700</option><option value="900">特粗 900</option></select></span></label>
+   </span></span>
+  <span class="pop-wrap"><button type="button" class="btn outline" data-preview-pop-btn="text" aria-haspopup="true" aria-expanded="false">预览文字设置</button>
+   <span class="pop preview-pop" data-preview-pop="text">
+    <label class="preview-pop-row">示例文字<span class="addon" data-size="small"><input class="adv-input" type="text" value="示例" maxlength="20" placeholder="示例文字" data-preview-text aria-label="示例文字"></span></label><span class="preview-pop-actions"><button type="button" class="btn primary" data-preview-text-confirm>确定</button></span>
+   </span></span>
+ </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="900" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"><span class="post">px 设备高</span></span>
   <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 3 = 300px</b>
  </div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例 example"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="210">真实 210px · 接近封顶 · 仍完整展示</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 210px"><span class="true-preview-inner"><span class="size-box" style="width:210px;height:210px" title="真实大小参照方框：边长 210px = 真实字号"></span><span class="em-text" style="font-size:210px" data-em-text="示例 example"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="420">真实 420px · 超封顶 · 格内滚动</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 420px"><span class="true-preview-inner"><span class="size-box" style="width:420px;height:420px" title="真实大小参照方框：边长 420px = 真实字号"></span><span class="em-text" style="font-size:420px" data-em-text="示例 example"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="210">真实 210px · 接近封顶 · 仍完整展示</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 210px"><span class="true-preview-inner"><span class="size-box" style="width:210px;height:210px" title="真实大小参照方框：边长 210px = 真实字号"></span><span class="em-text" style="font-size:210px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="420">真实 420px · 超封顶 · 格内滚动</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 420px"><span class="true-preview-inner"><span class="size-box" style="width:420px;height:420px" title="真实大小参照方框：边长 420px = 真实字号"></span><span class="em-text" style="font-size:420px" data-em-text="示例"></span></span></span></div>
  </div>
 </div>
 
@@ -638,6 +653,42 @@
   <div><div class="sw2" style="background:var(--see-chart-5)"></div><b>错误</b>#dc2626</div>
   <div><div class="sw2" style="background:var(--see-surface)"></div><b>圆角</b>4 / 6 / 8</div>
  </div>
+ <div style="margin-top:12px;font-size:12px;color:var(--see-muted)">
+  <b style="color:var(--see-ink)">颜色规范 Color</b>：语义色分档 surface 浅底 / container 深一档 / line 描边 / 主色 / hover / active，成对 on- 前景，只取档不发明色。
+  状态层：白色/纯灰中性底移入叠 8% 黑 <code>--see-state-hover</code>（按下 12% / 聚焦 10% / 拖动 16%，暗色叠白）；
+  有颜色的浅底不用黑叠加，直接用同色系更深一档（如红浅底 hover 用 <code>--see-danger-container</code>、蓝浅底用 <code>--see-blue-container</code>）。
+  <span style="display:flex;gap:6px;margin-top:8px" aria-hidden="true">
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-danger-surface);box-shadow:inset 0 0 0 1px var(--see-danger-border)"></i>
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-danger-container)"></i>
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-blue-surface);box-shadow:inset 0 0 0 1px var(--see-blue-line)"></i>
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-blue-container)"></i>
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)"></i>
+   <i style="flex:1;height:22px;border-radius:4px;background:var(--see-state-hover)"></i>
+  </span>
+ </div>
+ <div style="margin-top:12px;font-size:12px;color:var(--see-muted)">
+  <b style="color:var(--see-ink)">间距规范 Spacing</b>：等比阶梯（与尺寸档 26/32/40 同源），
+  公比 <code>r=10^0.1≈1.259</code>，基准小档 4px，每档 <code>round(4×r^n)</code> 取整数像素：
+  <code>--see-space-3xs 3 / 2xs 4 / xs 5 / sm 6 / md 8 / lg 10 / xl 13 / 2xl 16 / 3xl 20 / 4xl 25 / 5xl 32 / 6xl 40</code>，
+  只取阶梯值，禁止随手发明阶梯外孤立间距。容器内边距左右相等、上下相等，
+  只写 <code>padding:上下 左右</code> 两值：紧凑容器（表头设备块/气泡）
+  <code>sm/md = 6/8</code>，标准容器 <code>md/xl = 8/13</code>（= 表格中等档），
+  宽松容器 <code>lg/2xl = 10/16</code>，卡片 <code>2xl = 16</code> 四边；表格紧凑档 <code>2xs/md = 4/8</code>。
+  <span style="display:flex;gap:6px;align-items:flex-end;margin-top:8px" aria-hidden="true">
+   <i style="display:block;width:3px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:4px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:5px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:6px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:8px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:10px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:13px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:16px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:20px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:25px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:32px;height:14px;background:var(--see-blue)"></i>
+   <i style="display:block;width:40px;height:14px;background:var(--see-blue)"></i>
+  </span>
+ </div>
  <div class="type-scale" style="margin-top:12px">
   <div><span>标题 20 / 700</span><b style="font-size:20px">页面标题</b></div>
   <div><span>小标题 15 / 600</span><b style="font-size:15px">分区标题</b></div>
@@ -684,6 +735,7 @@
  <div class="menu" role="menu">
   <div class="menu-lab">分组</div>
   <button type="button" class="on" role="menuitem">已选中</button>
+  <div class="menu-item" role="option" tabindex="-1"><span class="menu-main"><span>24.2′</span><span class="menu-sub">默认 · 覆盖阅读总频率 95%</span></span></div>
   <button type="button" role="menuitem">普通项</button>
   <button type="button" disabled role="menuitem">禁用项</button>
   <div class="menu-sep"></div>
@@ -867,7 +919,7 @@
   <div class="field color-field" data-size="large" data-color-picker data-value="#244594"><button type="button" class="color-trigger" aria-label="选择颜色"><span class="color-chip"><i></i></span></button><input class="color-hex" value="#244594" aria-label="颜色十六进制值"><span class="color-alpha-wrap"><input class="color-alpha" value="100" inputmode="numeric" aria-label="透明度"><span aria-hidden="true">%</span></span></div>
   <div class="form-help">SV 方块、色相/透明度条、吸管、HSB/RGB/HSL/HEX 与本页预设色。</div></div>
  </div></div>
-<div class="lib-item" data-demo-unit="addon"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀 / 单位贴数字 / 比例）</p>
+<div class="lib-item" data-demo-unit="addon"><p class="lib-lab">输入组 Addon（区号 / 货币 / 后缀 / 单位贴数字 / 比例 / 标签拖拽）</p>
  <div class="lib-col">
   <div class="addon"><span class="pre">+86</span><input class="adv-input" placeholder="手机号" aria-label="手机号"></div>
   <div class="addon"><span class="pre">¥</span><input class="adv-input" value="1,280" aria-label="金额"><span class="post">元</span></div>
@@ -878,6 +930,14 @@
   <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="angle" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="24.2′" data-attached-unit="′" min="0.1" max="180" step="0.1" aria-label="视角（单位贴数字）"></div>
   <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="16px" data-attached-unit="px" min="0" step="1" aria-label="字号（px，单位贴数字）"></div>
   <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="percent" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（拖拽调前数，改后数自动归一）"></div>
+  <div class="wh-pair locked" data-wh-pair="locked" data-size="small" style="width:260px" aria-label="宽高（长宽比锁死）"><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1024" min="1" aria-label="宽（长宽比锁死）"></span><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1536" min="1" aria-label="高（长宽比锁死）"></span></div>
+  <div class="wh-pair" data-wh-pair="toggle" data-size="small" style="width:260px" aria-label="宽高（可锁定长宽比）"><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="37" min="1" aria-label="宽"></span><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="35" min="1" aria-label="高"></span><button type="button" class="wh-lock" aria-pressed="false" aria-label="锁定长宽比" title="锁定长宽比"><span class="ic-unlock" data-see-icon="unlock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span><span class="ic-lock" data-see-icon="lock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div class="form-help">连体宽高 Dimensions：上=锁死版（两框间隔8px+中间小块同色底连接、无按钮、改一值另一按比例联动）；下=可锁定版（未锁分离，点锁变小块连接+蓝色锁定态）。</div>
+  <div style="width:230px;padding:6px 8px;border-radius:7px;background:var(--see-danger-surface);color:var(--see-danger)"><div class="addon label-drag" data-size="small" style="--see-label-drag-hover:var(--see-danger-container)"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">距离</span><input class="adv-input" type="number" value="500" min="50" step="10" aria-label="距离（标签拖拽，单位可切换）"><button type="button" class="unit-box" data-unit="millimeters" aria-label="选择距离单位" data-unit-groups='[{"label":"公制","options":[{"value":"millimeters","label":"毫米 mm","face":"mm","factor":1,"step":10,"dragStep":1,"decimals":0},{"value":"centimeters","label":"厘米 cm","face":"cm","factor":10,"step":1,"dragStep":0.1,"decimals":1},{"value":"meters","label":"米 m","face":"m","factor":1000,"step":0.01,"dragStep":0.001,"decimals":1},{"value":"kilometers","label":"千米 km","face":"km","factor":1000000,"step":0.00001,"dragStep":0.000001,"decimals":4}]},{"label":"英制","options":[{"value":"inches","label":"英寸 in","face":"in","factor":25.4,"step":0.5,"dragStep":0.05,"decimals":2},{"value":"feet","label":"英尺 ft","face":"ft","factor":304.8,"step":0.05,"dragStep":0.005,"decimals":2},{"value":"yards","label":"码 yd","face":"yd","factor":914.4,"step":0.01,"dragStep":0.001,"decimals":2},{"value":"miles","label":"英里 mi","face":"mi","factor":1609344,"step":0.00001,"dragStep":0.000001,"decimals":4}]}]'><span class="unit-label">mm</span></button></div></div>
+  <div style="width:230px;padding:6px 8px;border-radius:7px;background:var(--see-blue-surface);color:var(--see-blue)"><div class="addon label-drag" data-size="small" style="--see-label-drag-hover:var(--see-blue-container)"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">高度</span><input class="adv-input" type="text" inputmode="decimal" value="40毫米" data-attached-unit="毫米" min="1" step="1" aria-label="高度（标签拖拽，单位毫米）"></div></div>
+  <div class="addon label-drag" data-size="large" style="width:230px"><span class="drag-label info-tip wide" tabindex="0" title="按住左右拖动调节">视角<span class="tb">悬停停留 500ms 后出现的介绍文字，无感叹号图标；文字本身既是拖动把手也是介绍触发区。</span></span><input class="adv-input" type="text" inputmode="decimal" value="24.2′" data-attached-unit="′" min="0.1" max="180" step="0.1" aria-label="视角（大号标签拖拽，单位贴数字）"></div>
+  <div class="addon label-drag" data-size="large" style="width:230px"><span class="drag-label" title="按住左右拖动调节">比例</span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（大号标签拖拽，拖拽调前数）"></div>
+  <div class="form-help">标签拖字段：标签在白输入框外坐在色底上，默认透明；移到「距离/高度」文字上整块圆角变同色系深一档、光标变拖动把手，按住左右拖调值（1px=1毫米），也可直接输入/步进；距离带单位下拉（毫米/厘米/米/千米/英寸/英尺/码/英里，无点/皮卡），拖动增量随单位变大变小（毫米1/厘米0.1/米0.001/千米0.000001 每px，1px≈1mm），高度单位贴数字；大号两例（视角贴 ′/比例 1.25:1）标签文字拖调、无前置图标，视角文字悬停 500ms 出宽介绍（.info-tip.wide，无感叹号）。中性白/灰底移入叠 8% 黑。</div>
   <div class="form-help">单单位贴数字（24.2′ / 16px，同百分比形式，输入完成自动补单位）；比例合一 1.25:1（拖拽调前数，输 1.2 完成变 1.2:1，改成 1.25:0.9 完成自动归一）。</div>
   <div class="addon select-only"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
  </div></div>
@@ -1205,7 +1265,7 @@ field.height = size;</div>
   下拉箭头：窄图标 small 16×10 距右5，medium 20×12 距右6，large 封顶中号 20×12 距右8（大号框不放大箭头）。<br>
   默认灰底；hover 只显示稍深的外框、底色不变；操作中外框变蓝；移入拖动区只图标变蓝；内层输入无边框（去嵌套）。不可用时底色不变，只文字和图标变灰，移入/点击都无反应。<br>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
-  百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；只有段间距带单位选择 %/mm/px，点开弹框选、切换保持实际间距；右侧操作区（单位选择/选项盒/下拉箭头/图标按钮）鼠标移入整块灰底圆角、文字变墨色，展开与键盘聚焦同态，禁用无效果；单位分割线高=单位文字字号×90%（小11.7/中12.6/大13.5）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
+  百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；带单位选择两式（无图标/带图标）同为 %/mm/px，点开弹框选、切换保持实际间距；右侧操作区（单位选择/选项盒/下拉箭头/图标按钮）鼠标移入整块灰底圆角、文字变墨色，展开与键盘聚焦同态，禁用无效果；单位分割线高=单位文字字号×90%（小11.7/中12.6/大13.5）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
   <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
 <b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>

@@ -27,11 +27,44 @@
   --see-spectrum-green:#0f0; --see-spectrum-cyan:#0ff; --see-spectrum-blue:#00f; --see-spectrum-magenta:#f0f;
   /* 禁用（底色不变、只灰字；禁用态豁免对比度，见 docs/API.md） */
   --see-disabled-text:#9aa3b2; --see-disabled-line:#a8b0bf; --see-disabled-bg:#e7ebf1;
+  /* 颜色规范（唯一真源，2026-12-22 建）：语义色分档
+     surface 浅底 / container 深一档容器 / line 描边 / 主色 /
+     hover / active，每档成对 on- 前景；新组件只取档不发明色。
+     状态层规则：白色/纯灰中性底移入叠 8% 黑（暗色叠 8% 白，
+     --see-state-hover），按下 12%、拖动 16%、聚焦 10%；
+     有颜色的浅底不用黑叠加，直接用同色系更深一档
+     （如红浅底 hover 用 danger-container、蓝浅底用
+     blue-container），宿主经 --see-label-drag-hover 传入。 */
+  --see-overlay:#000;
+  --see-state-hover:color-mix(in srgb,var(--see-overlay) 8%,transparent);
+  --see-state-focus:color-mix(in srgb,var(--see-overlay) 10%,transparent);
+  --see-state-pressed:color-mix(in srgb,var(--see-overlay) 12%,transparent);
+  --see-state-dragged:color-mix(in srgb,var(--see-overlay) 16%,transparent);
+  --see-blue-container:#dbe7ff; --see-blue-on-container:#0d3fb4;
+  --see-danger-surface:#fef2f2; --see-danger-container:#fee2e2; --see-danger-on-container:#991b1b;
+  --see-success-surface:#f0fdf4; --see-success-container:#dcfce7; --see-success-on-container:#166534;
+  --see-warning-container:#fef3c7; --see-warning-on-container:#92400e;
   /* 尺寸档：26/32/40，圆角 4/6/8，图标 16/20/24 */
   --see-size-small:26px; --see-size-medium:32px; --see-size-large:40px;
   --see-radius-small:4px; --see-radius-medium:6px; --see-radius-large:8px;
   --see-icon-small:16px; --see-icon-medium:20px; --see-icon-large:24px;
   --see-label-small:11px; --see-label-medium:12px; --see-label-large:13px;
+  /* 设备指标列宽（物理字高/CSS 字号/实际字号，印刷 pt 同列）：三列统一
+     88px（2026-12-22 用户定，112→96 仍太宽改 88），首列不另加宽；设备块跨两列 =
+     88×2+列距 4 = 180，含实际字号跨三列 = 88×3+4×2 = 272。 */
+  --see-tbl-metric-col:88px;
+  /* 间距规范（唯一真源，2026-12-22 改等比）：与尺寸档同源的等比阶梯，
+     不是等差。公比 r=10^0.1≈1.259（尺寸档 26/32/40 即按此公比
+     整数校准），基准取小档 4px（2xs），每档 = round(4×r^n)
+     四舍五入取整数像素（.5 进位；一律从基准算，不逐档连乘取整
+     以免漂移）。阶梯只取下表，禁止随手发明 7/9/11/12/14/15 等
+     阶梯外孤立值（组件内部光学校准值除外，见 docs/API.md
+     「间距规范」）。容器内边距左右相等、上下相等，只用
+     padding:var(--see-space-Y) var(--see-space-X) 两值写法。 */
+  --see-space-3xs:3px; --see-space-2xs:4px; --see-space-xs:5px;
+  --see-space-sm:6px; --see-space-md:8px; --see-space-lg:10px;
+  --see-space-xl:13px; --see-space-2xl:16px; --see-space-3xl:20px;
+  --see-space-4xl:25px; --see-space-5xl:32px; --see-space-6xl:40px;
   /* 层级表（禁止随手写大数字；0–4 为组件内局部堆叠） */
   --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
   --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110;
@@ -61,6 +94,15 @@
   --see-disabled-text:#6b7a90; --see-disabled-line:#55657d; --see-disabled-bg:#232c3a;
   --see-chart-1:#6b97ff; --see-chart-2:#2dd4bf; --see-chart-3:#fbbf24;
   --see-chart-4:#4ade80; --see-chart-5:#f87171; --see-chart-6:#94a3b8;
+  --see-overlay:#fff;
+  --see-state-hover:color-mix(in srgb,var(--see-overlay) 8%,transparent);
+  --see-state-focus:color-mix(in srgb,var(--see-overlay) 10%,transparent);
+  --see-state-pressed:color-mix(in srgb,var(--see-overlay) 12%,transparent);
+  --see-state-dragged:color-mix(in srgb,var(--see-overlay) 16%,transparent);
+  --see-blue-container:#24365e; --see-blue-on-container:#93b8ff;
+  --see-danger-surface:#2a1717; --see-danger-container:#451f1f; --see-danger-on-container:#fca5a5;
+  --see-success-surface:#12261a; --see-success-container:#1a3a26; --see-success-on-container:#86efac;
+  --see-warning-container:#453410; --see-warning-on-container:#fcd34d;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){
@@ -83,6 +125,15 @@
     --see-disabled-text:#6b7a90; --see-disabled-line:#55657d; --see-disabled-bg:#232c3a;
     --see-chart-1:#6b97ff; --see-chart-2:#2dd4bf; --see-chart-3:#fbbf24;
     --see-chart-4:#4ade80; --see-chart-5:#f87171; --see-chart-6:#94a3b8;
+  --see-overlay:#fff;
+  --see-state-hover:color-mix(in srgb,var(--see-overlay) 8%,transparent);
+  --see-state-focus:color-mix(in srgb,var(--see-overlay) 10%,transparent);
+  --see-state-pressed:color-mix(in srgb,var(--see-overlay) 12%,transparent);
+  --see-state-dragged:color-mix(in srgb,var(--see-overlay) 16%,transparent);
+  --see-blue-container:#24365e; --see-blue-on-container:#93b8ff;
+  --see-danger-surface:#2a1717; --see-danger-container:#451f1f; --see-danger-on-container:#fca5a5;
+  --see-success-surface:#12261a; --see-success-container:#1a3a26; --see-success-on-container:#86efac;
+  --see-warning-container:#453410; --see-warning-on-container:#fcd34d;
   color-scheme:dark;
   }
 }
