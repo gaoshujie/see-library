@@ -82,6 +82,10 @@ function compatCss(){
   let out=tokens+'\n'+css;
   out=out.replace(/color-mix\(in srgb,var\((--see-[a-z0-9-]+)\)\s+([\d.]+)%,transparent\)/g,
     (_,name,pct)=>{const[r,g,b]=hexRgb(resolve(light[name]));return `rgba(${r},${g},${b},${pct/100})`;});
+  // 两令牌实色混（EM 框线黑10%混surface，v4.15.86）：按浅色令牌值展开为 rgb
+  out=out.replace(/color-mix\(in srgb,var\((--see-[a-z0-9-]+)\)\s+([\d.]+)%,var\((--see-[a-z0-9-]+)\)\)/g,
+    (_,a,pct,b)=>{const A=hexRgb(resolve(light[a])),B=hexRgb(resolve(light[b])),t=pct/100;
+      return `rgb(${A.map((v,i)=>Math.round(v*t+B[i]*(1-t))).join(',')})`;});
   // 单核选择器 :is(.field,.addon) 的 :has 降级（compat 无 :has）
   out=out.replace(/:is\(\.field,\.addon\):has\(>input:(hover|focus)\) \.stepper/g,':is(.field,.addon)>input:$1~.stepper');
   out=out.replace(/:is\(\.field,\.addon\):has\(>\.adv-input:(hover|focus)\) \.stepper/g,':is(.field,.addon)>.adv-input:$1~.stepper');
