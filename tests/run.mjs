@@ -21,15 +21,28 @@ t('edge distance single source: text/icon/stepper/affix --m=--pad 8/10/12 (v4.15
    '.field input[type=date]{padding-right:var(--m)}',
    'width:calc(var(--icon) + 2*(var(--m) - var(--unit-inset,4px)))']
   .every(x=>css.includes(x))&&!css.includes('--m:5px')&&!css.includes('--m:6px'));
-t('option menu red line + option arrow gap8 (v4.15.78)',
+t('option menu red line + option arrow gap by tier (v4.15.78/83)',
   css.includes('padding:5px calc(var(--pad) - 5px)')&&
   css.includes('padding:0 calc(var(--pad) - 5px)')&&
   css.includes('.menu{--pad:12px')&&
   js.includes("menu.dataset.size=field.dataset.size||'medium'")&&
-  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:8px;'));
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:var(--unit-gap);'));
 t('size/radius/icon/label tokens wired (not dead tokens)',
   ['--see-size-small:26px','--see-size-medium:32px','--see-size-large:42px'].every(s=>tokens.includes(s))&&
   ['var(--see-radius-small)','var(--see-icon-large)','var(--see-label-large)'].every(s=>css.includes(s)));
+t('stepper region ratio consistent 8x16/10x20/12x24 tiers (v4.15.81)',
+  ['--step-w:8px; --step-h:8px','--step-w:10px;--step-h:10px','--step-w:12px;--step-h:12px']
+  .every(x=>css.includes(x))&&!css.includes('--step-w:14px')&&!css.includes('--step-w:16px'));
+t('stepper glyph ink width 10.5=12x87.5% face rate, not 6 (v4.15.81)',
+  js.includes('<path d="M.75 6.3125L6 .1875L11.25 6.3125Z"/>')&&
+  js.includes('<path d="M.75 1.6875L6 7.8125L11.25 1.6875Z"/>')&&
+  !js.includes('M3 5.5L6 2L9 5.5')&&!js.includes('M3 2.5L6 6L9 2.5')&&
+  js.includes("name==='stepper-up'||name==='stepper-down'")&&
+  js.includes('const k=+((10.5-stroke)/10.5).toFixed(4),cy='));
+t('stepper triangle optical centroid outward 0.75, residual ~0.27 (v4.15.82)',
+  !js.includes('M.75 7.0625L6 .9375')&&!js.includes('M.75 .9375L6 7.0625')&&
+  js.includes("cy=name==='stepper-up'?3.25:4.75")&&
+  js.includes('重心偏向底边 h/6'));
 t('stepper hidden by opacity only (no right-edge dead zone)',
   !/\.field \.stepper\{[^}]*pointer-events:none/.test(css));
 t('stepper not shown by unit/option menu focus (no field :focus-within)',
@@ -278,6 +291,8 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     demoJs.includes("q('.adv-input,.tag-input,.otp,.tbl-search,.tbl-select')")&&
     css.includes('.adv-input.white-shadow{')&&css.includes('.tag-input.white{')&&
     css.includes('.otp.white-shadow input{')&&css.includes('.tbl-search.white{'));
+  t('adv-input in field inherits tier font 13/14/15 (v4.15.87)',
+    css.includes(':is(.field,.addon) .adv-input{--h:inherit;--r:inherit;--font:inherit;--pad:inherit}'));
   t('adv-input default grey, disabled keeps own bg',
     css.includes('.adv-input{--h:var(--see-size-medium)')&&css.includes('width:100%;height:var(--h);border:1px solid transparent')&&
     css.includes('.adv-input.white-shadow:disabled{background:var(--see-surface);box-shadow:none}'));
@@ -804,9 +819,9 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 }
 // v2.0.11 手机号区号箭头间距：箭头紧贴 +86、后隔 8px 接输入（用户截图指出）
 {
-  t('phone addon-select: chevron tight to code, 8px gap to input, wrap lifecycle',
+  t('phone addon-select: chevron tight to code, tier gap to input, wrap lifecycle',
     css.includes(':is(.field,.addon) .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;')&&
-    css.includes('padding:0 calc(8px - var(--unit-chev-w)/16) 0 calc(var(--m) - var(--unit-inset))')&&
+    css.includes('padding:0 calc(var(--unit-gap) - var(--unit-chev-w)/16) 0 calc(var(--m) - var(--unit-inset))')&&
     css.includes(':is(.field,.addon) .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);')&&
     css.includes(':is(.field,.addon) .addon-select-wrap svg{width:var(--unit-chev-w,10px)!important;height:var(--unit-chev-h,20px)!important')&&
     css.includes('--chev-w:8px; --chev-h:16px')&&css.includes('--chev-w:10px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
@@ -925,7 +940,7 @@ t('segmented radio label variant same geometry as button',
     js.includes("model.input.insertAdjacentHTML('afterend',stepperHTML())")&&
     css.includes(':is(.field,.addon):has(>.adv-input:hover) .stepper')&&
     css.includes(':is(.field,.addon) .stepper:hover')&&
-    css.includes('--step-w:12px; --step-h:8px'));
+    css.includes('--step-w:8px; --step-h:8px'));
   t('readonly numbers ink not host blue, no stepper',
     css.includes(':is(.field,.addon) .adv-input[readonly],.field input[readonly]{color:var(--see-ink)')&&
     css.includes(':is(.field,.addon) .adv-input[readonly],.field:not(.firstpage) input[readonly]{font-weight:400}')&&
@@ -963,8 +978,8 @@ t('segmented radio label variant same geometry as button',
     css.includes(':is(.field,.addon) .addon-select{flex:0 0 auto;max-width:none;border:0;border-radius:0;background:transparent;box-shadow:none')&&
     css.includes(':is(.field,.addon) .addon-select:focus{border:0;box-shadow:none;outline:none}'));
   t('addon-select extends under chevron so arrow click opens native menu',
-    css.includes('padding:0 calc(var(--unit-chev-w,10px) + 8px) 0 0;')&&
-    css.includes('margin-right:calc(-1*(var(--unit-chev-w,10px) + 8px - var(--unit-chev-w,10px)/16))')&&
+    css.includes('padding:0 calc(var(--unit-chev-w,10px) + var(--unit-gap,5px)) 0 0;')&&
+    css.includes('margin-right:calc(-1*(var(--unit-chev-w,10px) + var(--unit-gap,5px) - var(--unit-chev-w,10px)/16))')&&
     css.includes('margin-right:calc(-1*(var(--chev-w) + var(--pad) - var(--chev-w)/16))')&&
     css.includes('position:relative;z-index:1;pointer-events:none')&&
     js.includes('field.showPicker')&&js.includes("listen(ctx,wrap,'click'"));
@@ -1400,7 +1415,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.79');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.87');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2317,10 +2332,12 @@ t('v41527 metric columns unified token, demo repeat(4)',
 t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
   css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/2)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
-t('v4111 em box 0.5px 10% black gradient, shared edge once',
-  css.includes('background-size:100% 0.5px,100% 0.5px,0.5px 100%')&&
-  css.includes('var(--see-pure-black) 10%')&&css.includes('.em-ch.em-end::before')&&
-  css.includes('.em-word.em-join::before')&&!css.includes('.em-ch:last-child'));
+t('v41586 em box single 1px grid line centered on char boundary, solid color no double-dark',
+  css.includes('.em-ch::before,.em-word::before{content:"";position:absolute;inset:0 -0.5px;')&&
+  css.includes('background-size:100% 0.5px,100% 0.5px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0')&&
+  css.includes('var(--see-pure-black) 10%,var(--see-surface)')&&
+  !css.includes('var(--see-pure-black) 10%,transparent')&&
+  !css.includes('.em-ch.em-end::before')&&!css.includes('.em-word.em-join::before'));
 { // v4.11.1 EM 分词真跑：方块字逐字方框、拉丁整词长框、空格自然宽
   const ctx={document:{readyState:'loading',addEventListener(){},removeEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,body:{appendChild(){}}},
     console,setTimeout,window:{addEventListener(){},removeEventListener(){}},addEventListener(){},removeEventListener(){}};
@@ -2328,13 +2345,14 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   const em=ctx.window.SeeUI.emTextHTML;
   const h=em('示例 example');
   t('v4111 em CJK per-char boxes, latin one word box, natural space',
-    (h.match(/class="em-ch/g)||[]).length===2&&h.includes('class="em-ch em-end">例</span>')&&
+    (h.match(/class="em-ch/g)||[]).length===2&&h.includes('class="em-ch">例</span>')&&
     h.includes('<span class="em-space"> </span>')&&
     h.includes('<span class="em-word">example</span>')&&!h.includes('em-ch">e'));
-  t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
-    em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
-    em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.79'&&read('package.json').includes('"version": "4.15.79"'));
+  t('v41586 em adjacent CJK+latin plain units (no em-join/em-end), html escaped',
+    em('字a<b').includes('class="em-word">a&lt;b</span>')&&
+    em('a字').includes('class="em-ch">字</span>')&&
+    !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.87'&&read('package.json').includes('"version": "4.15.87"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2617,7 +2635,7 @@ t('v41563 unit placement rule (single attached, selectable rightmost, wrap right
 t('v41564 trailing unit select same as unit-box (divider, tight chevron, hover block, fit width)',
   css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child::before{content:"";position:absolute;left:0;top:50%;')&&
   css.includes('height:calc(var(--font,13px)*.9)')&&
-  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:8px;')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:var(--unit-gap);')&&
   css.includes('margin-left:2px;padding:0 8px 0 10px}')&&
   css.includes('field-sizing:content;')&&
   css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child:hover::before,')&&
@@ -2665,5 +2683,12 @@ t('v41579 unit inner-box chevron follows inner tier (large inner32 -> medium 10x
   css.includes(':is(.field,.addon).select-only .addon-select-wrap svg{width:var(--chev-w)!important;height:var(--chev-h)!important')&&
   css.includes('--chev-w:12px;--chev-h:24px')&&
   read('docs/API.md').includes('大号内框高 32=中号'));
+t('v41584 unit gap 4/5/6 = pad/2 consecutive ladder (user 6/4/3 skips 5, ratio 1.5 != r)',
+  css.includes('--unit-gap:4px')&&css.includes('--unit-gap:5px')&&css.includes('--unit-gap:6px')&&
+  !css.includes('--unit-gap:8px')&&
+  css.includes('align-items:center;gap:var(--unit-gap);')&&
+  css.includes('padding:0 calc(var(--unit-chev-w,10px) + var(--unit-gap,5px)) 0 0')&&
+  !css.includes('var(--unit-chev-w,10px) + 8px')&&
+  read('docs/API.md').includes('小4/中5/大6'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -70,8 +70,8 @@ const ICONS=[
 ['menu','菜单','方向与导航','导航 列表 menu','<path d="M4 6h16M4 12h16M4 18h16"/>','<rect x="4" y="5" width="16" height="2.4" rx="1.2"/><rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/><rect x="4" y="16.6" width="16" height="2.4" rx="1.2"/>'],
 ['chevron-down','向下箭头','方向与导航','展开 下拉 chevron down','<path d="m6 9 6 6 6-6"/>','<path d="M4.5 8 12 15.5 19.5 8l-2.2-2.2L12 11.1 6.7 5.8z"/>'],
 ['chevron-down-narrow','下拉箭头（窄）','方向与导航','下拉 窄箭头 chevron down narrow select','<path d="M.5 6.5l3.5 3.5 3.5-3.5"/>','<path d="M1.34 5.2 4 9l2.66-3.8.84 1.2L4 11.4.5 6.4z"/>',[8,16]],
-['stepper-up','步进上','操作','步进 增加 上三角 stepper up','<path d="M3 5.5L6 2L9 5.5H3Z"/>','<path d="M3 5.5L6 2L9 5.5H3Z"/>',[12,8]],
-['stepper-down','步进下','操作','步进 减少 下三角 stepper down','<path d="M3 2.5L6 6L9 2.5H3Z"/>','<path d="M3 2.5L6 6L9 2.5H3Z"/>',[12,8]],
+['stepper-up','步进上','操作','步进 增加 上三角 stepper up','<path d="M.75 6.3125L6 .1875L11.25 6.3125Z"/>','<path d="M.75 6.3125L6 .1875L11.25 6.3125Z"/>',[12,8]],
+['stepper-down','步进下','操作','步进 减少 下三角 stepper down','<path d="M.75 1.6875L6 7.8125L11.25 1.6875Z"/>','<path d="M.75 1.6875L6 7.8125L11.25 1.6875Z"/>',[12,8]],
 ['chevron-right','向右箭头','方向与导航','进入 下一步 chevron right','<path d="m9 6 6 6-6 6"/>','<path d="M8 4.5 15.5 12 8 19.5 5.8 17.3 11.1 12 5.8 6.7z"/>'],
 ['arrow-left','左箭头','方向与导航','返回 后退 arrow left back','<path d="M20 12H5m6-6-6 6 6 6"/>','<path d="M21 10.8H10l4.5-4.5L12.2 4 4 12l8.2 8 2.3-2.3L10 13.2h11z"/>'],
 ['arrow-right','右箭头','方向与导航','前进 下一步 arrow right next','<path d="M4 12h15m-6-6 6 6-6 6"/>','<path d="M3 10.8h11L9.5 6.3 11.8 4 20 12l-8.2 8-2.3-2.3 4.5-4.5H3z"/>'],
@@ -259,7 +259,7 @@ function iconSVG(name,opts){
   const size=Math.max(16,Math.min(192,Math.round(+opts.size)||16)); /* 最小 em16，数值化防属性注入 */
   const cls=String(opts.class||'').replace(/[^a-zA-Z0-9 _-]/g,'');
   const weight=ICON_WEIGHTS[opts.weight]?+opts.weight:400;
-  const canvas=item[6]||[24,24]; /* 窄字形自带画布：下拉半 EM 8×16（宽恒=高/2，16→8×16、24→12×24；字面宽=框宽87.5%同普通图标（含描边墨迹，16档墨迹7、左右内距0.5；中心线7加描边原溢出画布占满，用户2026-12-23指出，现按字重等比收缩中心线使含描边墨迹恒87.5%）；墨迹中心在画布中心下0.25单位光学居中（原上0.5，用户2026-12-23：重心下移））、步进 12×8 */
+  const canvas=item[6]||[24,24]; /* 窄字形自带画布：下拉半 EM 8×16（宽恒=高/2，16→8×16、24→12×24；字面宽=框宽87.5%同普通图标（含描边墨迹，16档墨迹7、左右内距0.5；中心线7加描边原溢出画布占满，用户2026-12-23指出，现按字重等比收缩中心线使含描边墨迹恒87.5%）；墨迹中心在画布中心下0.25单位光学居中（原上0.5，用户2026-12-23：重心下移））、步进 12×8（墨迹宽 10.5=12×87.5% 同字面率、左右内距各0.75、高6.125保原三角斜率；原墨迹宽6只有50%，用户2026-12-23指出宽只有6；三角重心偏向底边 h/6≈1.02 单位、两三角向中线聚拢，上三角上移/下三角下移各0.75 单位光学居中，重心残差约0.27 单位同下拉箭头0.25 规范，外侧内距0.1875 不溢画布，用户2026-12-23） */
   const letter=ICON_LETTER.has(name);
   let body=letter
     ? item[4].replace('<text ','<text text-anchor="middle" dominant-baseline="central"'
@@ -274,6 +274,13 @@ function iconSVG(name,opts){
   if(name==='chevron-down-narrow'&&style!=='filled'){
     const k=+((7-stroke)/7).toFixed(4);
     body='<g transform="translate(4 8.25) scale('+k+') translate(-4 -8.25)">'+body+'</g>';
+  }
+  /* 步进三角同理：实心墨迹宽10.5=12×87.5%；线框按字重等比收缩
+     （绕各自墨迹中心：上三角6,3.25/下三角6,4.75，保光学外移0.75），
+     含描边墨迹宽恒10.5，不溢出12画布。 */
+  if((name==='stepper-up'||name==='stepper-down')&&style!=='filled'){
+    const k=+((10.5-stroke)/10.5).toFixed(4),cy=name==='stepper-up'?3.25:4.75;
+    body='<g transform="translate(6 '+cy+') scale('+k+') translate(-6 -'+cy+')">'+body+'</g>';
   }
   const paint=letter||(style==='filled'&&!ICON_FILLED_LINE.has(name))
     ? 'fill="currentColor" stroke="none"'
@@ -307,21 +314,18 @@ const pick=(v,list,fb)=>list.includes(v)?v:fb; /* 生成 HTML 的枚举参数白
 /* EM 框文本：方块字（汉字/假名/谚文）逐字一个 .em-ch 1em×1em 方框；
    拉丁等非方块字不逐字母套方框，整词一个 .em-word 长框（高 1em、宽=自然宽度、
    自然字距）；空格自然宽、不占整 EM。框高由 CSS 1em 决定，宿主只给
-   .em-text 设 font-size=真实字号。相邻框共用边只画一条（.em-join 去左描边、
-   CJK 串末字 .em-end 补右描边），避免两条 0.5px 10% 黑叠深。 */
+   .em-text 设 font-size=真实字号。字间只一根 1px 竖线居中压字界
+   （v4.15.86，CSS 网格线重合实现），不逐字双线。 */
 function emTextHTML(text){
   const square=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-  const chars=[...String(text)];let html='',i=0,prevBox=false;
+  const chars=[...String(text)];let html='',i=0;
   while(i<chars.length){
     const ch=chars[i];
     if(ch===' '){let j=i;while(j<chars.length&&chars[j]===' ')j++;
-      html+='<span class="em-space">'+' '.repeat(j-i)+'</span>';prevBox=false;i=j;}
-    else if(square.test(ch)){let j=i;while(j<chars.length&&square.test(chars[j]))j++;
-      for(let k=i;k<j;k++)html+='<span class="em-ch'+(k===i&&prevBox?' em-join':'')+(k===j-1?' em-end':'')+'">'+escHTML(chars[k])+'</span>';
-      prevBox=true;i=j;}
+      html+='<span class="em-space">'+' '.repeat(j-i)+'</span>';i=j;}
+    else if(square.test(ch)){html+='<span class="em-ch">'+escHTML(ch)+'</span>';i++;}
     else{let j=i;while(j<chars.length&&chars[j]!==' '&&!square.test(chars[j]))j++;
-      html+='<span class="em-word'+(prevBox?' em-join':'')+'">'+escHTML(chars.slice(i,j).join(''))+'</span>';
-      prevBox=true;i=j;}
+      html+='<span class="em-word">'+escHTML(chars.slice(i,j).join(''))+'</span>';i=j;}
   }
   return html;
 }
@@ -2051,7 +2055,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.79', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.87', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
