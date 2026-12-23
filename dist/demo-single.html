@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.50</title>
+<title>SEE 组件库 v4.15.60</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -51,8 +51,12 @@
   --see-danger-surface:#fef2f2; --see-danger-container:#fee2e2; --see-danger-on-container:#991b1b;
   --see-success-surface:#f0fdf4; --see-success-container:#dcfce7; --see-success-on-container:#166534;
   --see-warning-container:#fef3c7; --see-warning-on-container:#92400e;
-  /* 尺寸档：26/32/40，圆角 4/6/8，图标 16/20/24 */
-  --see-size-small:26px; --see-size-medium:32px; --see-size-large:40px;
+  /* 尺寸档：26/32/42（2026-12-23 用户定大号 42，尽量不取单数），
+     圆角 4/6/8，图标 16/20/24。公式：基准小号 26，公比
+     r=10^0.1≈1.259（≈2^(1/3)），每档从基准算 26×r^n 后
+     取最近偶数：26 / 26×r=32.7→32 / 26×r²=41.2→42。
+     不逐档连乘取整（32×r=40.3 会漂回 40）。 */
+  --see-size-small:26px; --see-size-medium:32px; --see-size-large:42px;
   --see-radius-small:4px; --see-radius-medium:6px; --see-radius-large:8px;
   --see-icon-small:16px; --see-icon-medium:20px; --see-icon-large:24px;
   --see-label-small:11px; --see-label-medium:12px; --see-label-large:13px;
@@ -61,8 +65,8 @@
      88×2+列距 4 = 180，含实际字号跨三列 = 88×3+4×2 = 272。 */
   --see-tbl-metric-col:88px;
   /* 间距规范（唯一真源，2026-12-22 改等比）：与尺寸档同源的等比阶梯，
-     不是等差。公比 r=10^0.1≈1.259（尺寸档 26/32/40 即按此公比
-     整数校准），基准取小档 4px（2xs），每档 = round(4×r^n)
+     不是等差。公比 r=10^0.1≈1.259（尺寸档 26/32/42 即按此公比
+     从基准 26 取最近偶数校准），基准取小档 4px（2xs），每档 = round(4×r^n)
      四舍五入取整数像素（.5 进位；一律从基准算，不逐档连乘取整
      以免漂移）。阶梯只取下表，禁止随手发明 7/9/11/12/14/15 等
      阶梯外孤立值（组件内部光学校准值除外，见 docs/API.md
@@ -76,7 +80,7 @@
   --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
   --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110;
   --see-z-overlay:var(--see-z-modal); /* 遮罩与模态同层：.overlay 是含模态的容器 */
-  --see-z-command:130; --see-z-toast:140; --see-z-drag-cursor:9999;
+  --see-z-command:130; --see-z-toast:140; --see-z-fullscreen:1000; --see-z-drag-cursor:9999;
 }
 
 /* 暗色：宿主在 .see-ui 上加 data-theme="dark" 启用；data-theme="auto" 跟随系统。
@@ -153,7 +157,7 @@
    档位    框高  圆角  图标  上/下/左距  图标→文字  拖动区宽
    small    26     4     16       5            8        5+16+8=29
    medium   32     6     20       6            8        6+20+8=34
-   large    40     8     24       8            8        8+24+8=40
+   large    42     8     24    左8/上下9      8        8+24+8=40（区宽）
 
    上下调节（small，用户 SVG 定版）:
      每图标 8高×12宽，两图标上下相接，合并 16高×12宽
@@ -222,7 +226,7 @@
 }
 /* 左图标按框高几何居中：占位 span 与 svg 都脱离文字基线，
    否则 .see-icon 的 vertical-align:-.125em + 宿主 line-height 会把图标顶偏，
-   上下间距不等（大号 40 框 24 图标应上下各 8） */
+   上下间距不等（大号 42 框 24 图标应上下各 9） */
 .field .drag>[data-see-icon]{display:flex;align-items:center;line-height:0}
 .field .drag svg{display:block;width:var(--icon)!important;height:var(--icon)!important;flex-shrink:0;vertical-align:0} /* !important:iconSVG 内联宽高不得压过档位几何（步进/窄箭头同理） */
 /* 移入拖动区：只让图标变蓝，底色不变（不拆框） */
@@ -357,7 +361,7 @@
 }
 
 /* ---------- 首页面型（第一页主数值框）：左语义图标 + 粗数字 + 右单位盒 ----------
-   截图定版（large 40）：白框，左视角符号，数字粗体大号，
+   截图定版（large 42）：白框，左视角符号，数字粗体大号，
    右边单位默认透明底+左侧分割线（选项一 + 窄箭头），移入/展开/聚焦才整块灰底圆角，
    盒高=框高-2×内距（small20/medium24/large30，large 与原页 30 内嵌块一致），
    盒圆角小2/中3/大4（不跟框圆角走），上/下/右距框均为 --unit-inset（小3/中4/大5）；数字字号 15/17/20、字重700。
@@ -541,6 +545,21 @@
 .wh-pair .wh-lock.on .ic-unlock{display:none}
 .wh-pair .wh-lock.on .ic-lock{display:block}
 .wh-pair .wh-lock:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
+
+/* 边距 MarginInput（Figma 式）：收起左右/上下两框+联动钮，
+   展开左上/右下四框（钮蓝底）；间隔 8px 同 wh-pair。 */
+.margin-input{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:start}
+.margin-input>.addon{min-width:0}
+.margin-input .margin-left,.margin-input .margin-top,.margin-input .margin-right,.margin-input .margin-bottom{display:none}
+.margin-input.expanded .margin-h,.margin-input.expanded .margin-v{display:none}
+.margin-input.expanded .margin-left,.margin-input.expanded .margin-top,.margin-input.expanded .margin-right,.margin-input.expanded .margin-bottom{display:flex}
+.margin-input .margin-link{grid-column:3;grid-row:1;width:26px;height:26px;padding:0;align-self:center;
+  border:1.5px solid var(--see-border-hover);background:transparent;color:var(--see-muted);
+  border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.margin-input .margin-link svg{width:16px;height:16px;display:block}
+.margin-input .margin-link:hover{color:var(--see-ink)}
+.margin-input .margin-link.on{background:var(--see-blue-container);border-color:var(--see-blue);color:var(--see-blue)}
+.margin-input .margin-link:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 .range-input{display:flex;align-items:center;gap:8px}
 .range-input .field{flex:1;min-width:0}
 .range-input .range-sep{color:var(--see-muted);flex:0 0 auto}
@@ -637,7 +656,7 @@
 /* 分段选择：三档同输入框高；灰底无描边无阴影、选中白块，描边/白阴影选中灰块 */
 .seg{display:flex;background:var(--see-bg);border:0;box-shadow:none;border-radius:4px;height:26px;padding:3px;gap:2px;width:220px}
 .seg[data-size="medium"]{height:32px;border-radius:6px;padding:3px}
-.seg[data-size="large"]{height:40px;border-radius:8px;padding:4px}
+.seg[data-size="large"]{height:42px;border-radius:8px;padding:4px}
 .seg button{flex:1;border:0;background:transparent;border-radius:3px;cursor:pointer;
   font:inherit;font-size:13px;color:var(--see-muted);padding:0 8px;white-space:nowrap;
   transition:background .15s,color .15s}
@@ -764,7 +783,7 @@
   border:1px solid var(--see-line);border-radius:12px;
   box-shadow:0 16px 40px color-mix(in srgb,var(--see-shadow) 18%,transparent)}
 .color-panel[data-size="small"]{--h:26px;--r:4px}
-.color-panel[data-size="large"]{--h:40px;--r:8px}
+.color-panel[data-size="large"]{--h:42px;--r:8px}
 .color-panel.open{display:block}
 .color-sv{position:relative;height:216px;border-radius:8px;cursor:crosshair;touch-action:none;overflow:hidden;
   background:linear-gradient(to top,var(--see-pure-black),transparent),
@@ -831,7 +850,7 @@
 
 /* ---------- 按钮：整套定版 ----------
    三档与输入框同高同圆角：small26/圆角4/字13/图标16，
-   medium32/6/14/20，large40/8/15/24；左右内距10/12/14，图标文字距6。
+   medium32/6/14/20，large42/8/15/24；左右内距10/12/14，图标文字距6。
    类型：实心主按钮、实心次按钮、线框、文字、危险实心、危险线框/文字、
    图标、图标+文字、按钮组、分裂下拉、整行。状态：默认/hover加深或浅底/
    active再加深/focus蓝外圈/disabled灰字无反应/loading转圈且不可点。
@@ -844,7 +863,7 @@
   cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none;
   transition:background .12s,border-color .12s,color .12s,box-shadow .12s}
 .btn[data-size="medium"]{--h:32px;--r:6px;--font:14px;--icon:20px;--pad:12px}
-.btn[data-size="large"]{--h:40px;--r:8px;--font:15px;--icon:24px;--pad:14px}
+.btn[data-size="large"]{--h:42px;--r:8px;--font:15px;--icon:24px;--pad:14px}
 .btn svg{width:var(--icon)!important;height:var(--icon)!important;flex:0 0 auto}
 a.btn{text-decoration:none}
 .btn:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
@@ -945,7 +964,7 @@ a.btn{text-decoration:none}
    （Regular 约0.07em，即1000网格70；其余按「十」字重比例约84/113/141）：
    400→1.68、500→2.02、700→2.71、900→3.38 单位（24 画布），跟在哪个字重后面就用哪档；
    实心没有描边，不分字重，是比 900 更强调的一档。
-   输入框/按钮只用 16/20/24 三档，分别配框高 26/32/40；
+   输入框/按钮只用 16/20/24 三档，分别配框高 26/32/42；
    不做像素对齐，靠现代屏幕抗锯齿；只守下限：最小 em 16，
    400 档在 16 时实际约 1.12px；900 档描边 3.38 单位，内部间隙不足时改用实心。
    默认方 em，像汉字一格；窄图标像半角标点，字宽约 0.6em、高仍 1em：
@@ -958,7 +977,7 @@ a.btn{text-decoration:none}
   color:inherit;vertical-align:-.125em}
 .see-icon[data-icon-size="20"]{font-size:20px}
 .see-icon[data-icon-size="24"]{font-size:24px}
-/* ---------- 组件库补全（同套变量：蓝/灰/圆角4·6·8/三档26·32·40） ---------- */
+/* ---------- 组件库补全（同套变量：蓝/灰/圆角4·6·8/三档26·32·42） ---------- */
 .divider{border:0;border-top:1px solid var(--see-line-strong);margin:0;width:100%}
 .divider.dashed{border-top-style:dashed}
 .divider-text{display:flex;align-items:center;gap:10px;color:var(--see-muted);font-size:12px}
@@ -980,7 +999,7 @@ a.btn{text-decoration:none}
   border-radius:4px;font:inherit;font-size:13px;color:var(--see-ink);cursor:pointer}
 .pager.white button{background:var(--see-surface);border-color:var(--see-line-strong)}
 .pager[data-size="medium"] button{min-width:32px;height:32px;border-radius:6px}
-.pager[data-size="large"] button{min-width:40px;height:40px;border-radius:8px;font-size:15px}
+.pager[data-size="large"] button{min-width:42px;height:42px;border-radius:8px;font-size:15px}
 .pager button:hover:not(:disabled):not(.on){border-color:var(--see-border-hover)}
 .pager.white button:hover:not(:disabled):not(.on){border-color:var(--see-disabled-line)}
 .pager button.on{background:var(--see-accent-bg);border-color:var(--see-blue);color:var(--see-on-accent);font-weight:600}
@@ -991,7 +1010,7 @@ a.btn{text-decoration:none}
    docs/TABLE-SYSTEM.md）：尺寸三档 data-size=small 紧凑/medium 中等（默认）/
    large 大。Ant 官方 cellPaddingBlock 8/12/16、Inline 8/8/16、字号恒 14；
    MUI 密度行高 36/52/67；Carbon 行高 24/32/40/48/64。本库按自身三档
-   控件 26/32/40 协调：紧凑行高≈26（配小控件）、中等≈36、大≈48，
+   控件 26/32/42 协调：紧凑行高≈26（配小控件）、中等≈36、大≈48，
    内边距/字号如下，宿主可覆盖 --tbl-pad-block/--tbl-pad-inline。
    表内字号统一：列名/数值/标签同档同字号（紧凑 12/中等 13/大 14），
    表头不再小一号；字阶表用紧凑档，整表 12px（预览真尺寸除外）。 */
@@ -1024,7 +1043,19 @@ a.btn{text-decoration:none}
 .list li{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:13px;border-bottom:1px solid var(--see-surface-muted)}
 .list li:last-child{border-bottom:0}.list li:hover{background:var(--see-blue-surface)}
 .list .grow{flex:1;min-width:0}.list .meta{color:var(--see-muted);font-size:12px}
-.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--see-surface-muted);color:var(--see-muted)}
+/* 徽标四档（v4.15.55 用户定高）：小 16 / 中 20 / 大 26 / 特大 32，
+   字号 10/11/12/13（小号 v4.15.59 定 10，辅助信息），左右内距
+   取间距阶梯 4/6/8/10，字重恒 400。两种形态（v4.15.58）：默认圆边胶囊
+   border-radius:999px；data-shape="rounded" 圆角边 2px。
+   不加粗。小号 16 比小号输入框 26 矮 10；默认（无 data-size）= 中号 20。
+   基准视觉等比：步进 10^0.1≈1.259（2^(1/3)≈1.260 同），从小号 16
+   逐档乘步进取整得 16→20.1→25.3→31.9，即 16/20/25/32；用户定
+   大号 26（比公式 25 高 1），按用户值 16/20/26/32 落地，差异在此注明。 */
+.badge{display:inline-flex;align-items:center;gap:5px;height:20px;font-size:11px;font-weight:400;line-height:1;padding:0 6px;border-radius:999px;background:var(--see-surface-muted);color:var(--see-muted);white-space:nowrap}
+.badge[data-size="small"]{height:16px;font-size:10px;padding:0 4px}
+.badge[data-size="large"]{height:26px;font-size:12px;padding:0 8px}
+.badge[data-size="xlarge"]{height:32px;font-size:13px;padding:0 10px}
+.badge[data-shape="rounded"]{border-radius:2px}
 .badge.blue{background:color-mix(in srgb,var(--see-blue) 10%,transparent);color:var(--see-blue)}.badge.green{background:color-mix(in srgb,var(--see-success) 12%,transparent);color:var(--see-success-dark)}
 .badge.amber{background:color-mix(in srgb,var(--see-warning) 12%,transparent);color:var(--see-warning-dark)}.badge.red{background:color-mix(in srgb,var(--see-danger) 10%,transparent);color:var(--see-danger)}
 .badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -1383,18 +1414,34 @@ a.btn{text-decoration:none}
    整表不撑宽、行高封顶视窗高。参照方块边长=真实字号。内容四周 3px 内边距不可省：
    方块贴滚动视窗角时会被视窗 4px 圆角裁掉角（实测 dx=0,dy=0 缺角）。
    视窗高随内容：装得下无滚动条，整块（徽标+视窗）超当前设备分辨率
-   高的 1/3 才封顶格内滚动。设备分辨率高（CSS px）由宿主设
+   高的 1/2 才封顶格内滚动（v4.15.51 用户：÷3 太低改 ÷2）。设备分辨率高（CSS px）由宿主设
    --true-device-height（如逻辑分辨率高÷DPR），未设兜底 100vh。
    关键是 .em-text
    底部留 .25em descender 空间——拉丁 p 等下伸部墨迹在 EM 框底之下（实测溢出约
    .14–.22em），不留则可滚动区被墨迹撑高、装得下也出竖滚动条（字阶页实查）。
    inner 顶对齐：参照方块顶与 EM 框顶齐平，descender 空间只在文字下方。 */
-.true-preview{display:flex;flex-direction:column;gap:3px;min-width:0;max-height:calc(var(--true-device-height,100vh)/3);color:var(--see-ink);line-height:1.15}
-.true-preview-badge{flex:none;align-self:flex-start;font-size:12px;font-weight:600;color:var(--see-muted);background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:999px;padding:1px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.true-preview{display:flex;flex-direction:column;gap:3px;min-width:0;max-height:calc(var(--true-device-height,100vh)/2);color:var(--see-ink);line-height:1.15}
+.true-preview-badge{flex:none;align-self:flex-start;display:inline-flex;align-items:center;height:16px;font-size:10px;font-weight:400;line-height:1;color:var(--see-muted);background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:2px;padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto;scrollbar-width:thin;border-radius:4px}
 .true-preview-view:focus-visible{outline:2px solid var(--see-blue);outline-offset:-2px}
 .true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}
 .size-box{flex:none;display:inline-block;border:1px solid var(--see-ink);box-sizing:border-box;background:transparent}
+
+/* 全屏预览（v4.15.52，用户：看不全预览字，徽标旁加全屏按钮）：
+   徽标行 .true-preview-head = 徽标 + 全屏钮（同高圆角边 2px，maximize 图标）；
+   点击打开 .true-fullscreen 覆盖层（真全屏 requestFullscreen，被拒时
+   fixed 铺满兜底），内层克隆真尺寸内容原样滚动查看，顶栏标题+退出钮，
+   Esc/退出钮关闭并把焦点还给全屏钮。EM 框开关状态随克隆带入。 */
+.true-preview-head{display:flex;align-items:center;gap:6px;flex:none}
+.true-preview-full-btn{display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 4px;border:1px solid var(--see-line);border-radius:2px;background:var(--see-surface);color:var(--see-muted);font:inherit;font-size:10px;font-weight:400;line-height:1;cursor:pointer;white-space:nowrap}
+.true-preview-full-btn:hover{background:var(--see-surface-muted);color:var(--see-ink)}
+.true-preview-full-btn:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
+.true-fullscreen{position:fixed;inset:0;z-index:var(--see-z-fullscreen);display:flex;flex-direction:column;background:var(--see-surface);color:var(--see-ink)}
+.true-fullscreen-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--see-line);font-size:13px;font-weight:600}
+.true-fullscreen-close{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border:1px solid var(--see-line);border-radius:6px;background:var(--see-surface);color:var(--see-ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.true-fullscreen-close:hover{background:var(--see-surface-muted)}
+.true-fullscreen-close:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
+.true-fullscreen-view{flex:1;min-height:0;overflow:auto;padding:16px}
 /* 带开关按钮（v4.15.40，用户：EM框做成类似网页切换中英文的带开关
    按钮；v4.15.41 去掉外框）：无框无底，只留文字+开关轨道，整钮
    可点切换；开=轨道蓝、旋钮右，关=轨道灰、旋钮左。文字与开关
@@ -1433,10 +1480,17 @@ a.btn{text-decoration:none}
    改 0.5px 背景渐变条真画；相邻框共用边只画一条，避免叠深。
    SeeUI.emTextHTML(text) 生成单元。 */
 .em-off .em-ch::before,.em-off .em-word::before{display:none} /* EM框关：只隐框 */
-.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left}
+/* 字形居中校正（v4.15.60，用户截图大字偏下溢出框）：框高 1em、行高 1 时
+   基线位置由字体 hhea ascent/descent 决定（基线=(1em+asc-desc)/2），
+   现代 CJK 字体 asc≈1.15em、desc≈.29em，基线落在 .93em，字形墨迹
+   中心比框中心低约 .05em，大字时明显偏下。字形设计基准是表意字框
+   （ideographic em box，基线应在 .88em），故整行字形按 --em-shift
+   平移（SeeUI.emAlign 按当前字体实测写入，负值上移），框 ::before
+   反向平移留在原位；拉丁/连字符同行同移，基线关系不变。 */
+.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;transform:translateY(var(--em-shift,0))}
 .em-ch{width:1em}
 .em-space{display:inline-block;white-space:pre}
-.em-ch::before,.em-word::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;
+.em-ch::before,.em-word::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat;transform:translateY(calc(-1*var(--em-shift,0)));
   background-image:linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent)),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent)),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,transparent),color-mix(in srgb,var(--see-pure-black) 10%,transparent));
   background-size:100% 0.5px,100% 0.5px,0.5px 100%;background-position:0 0,0 100%,0 0}
 .em-ch.em-end::before,.em-word::before{
@@ -1547,7 +1601,7 @@ a.btn{text-decoration:none}
 .adv-input.white:disabled{background:var(--see-surface-subtle);border-color:var(--see-line)}
 .adv-input.white-shadow:disabled{background:var(--see-surface);box-shadow:none}
 .adv-input[data-size="small"]{height:26px;border-radius:4px;font-size:13px}
-.adv-input[data-size="large"]{height:40px;border-radius:8px;font-size:15px}
+.adv-input[data-size="large"]{height:42px;border-radius:8px;font-size:15px}
 textarea.adv-input{height:auto;min-height:64px;padding:8px 10px;resize:vertical;line-height:1.6}
 .char-count{text-align:right;font-size:12px;color:var(--see-muted);margin-top:3px}
 .otp{display:flex;gap:8px}.otp input{width:40px;height:44px;text-align:center;font-size:18px;font-weight:600;
@@ -1671,7 +1725,7 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
 .addon{--h:32px;--r:6px;--icon:20px;--m:6px;--pad:10px;--font:13px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--step-w:14px;--step-h:10px;
   display:flex;align-items:stretch;height:var(--h);border-radius:var(--r);background:var(--see-bg);overflow:hidden;transition:box-shadow .15s}
 .addon[data-size="small"]{--h:26px;--r:4px;--icon:16px;--m:5px;--pad:8px;--chev-w:10px;--chev-h:16px;--chev-dy:.5px;--step-w:12px;--step-h:8px}
-.addon[data-size="large"]{--h:40px;--r:8px;--icon:24px;--m:8px;--pad:12px;--font:15px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--step-w:16px;--step-h:12px}
+.addon[data-size="large"]{--h:42px;--r:8px;--icon:24px;--m:8px;--pad:12px;--font:15px;--chev-w:12px;--chev-h:20px;--chev-dy:1px;--step-w:16px;--step-h:12px}
 .addon:hover{box-shadow:inset 0 0 0 1px var(--see-border-hover)}
 .addon:focus-within{box-shadow:inset 0 0 0 1.5px var(--see-blue)}
 .addon .pre,.addon .post{display:flex;align-items:center;background:transparent;
@@ -1836,7 +1890,7 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
   display:none;gap:4px;padding:4px;background:var(--see-surface);border:1px solid var(--see-line);
   border-radius:calc(var(--r) + 2px);box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 14%,transparent)}
 .time-panel[data-size="small"]{--h:26px;--r:4px}
-.time-panel[data-size="large"]{--h:40px;--r:8px;--font:15px}
+.time-panel[data-size="large"]{--h:42px;--r:8px;--font:15px}
 .time-panel.open{display:flex}
 .time-col{display:flex;flex-direction:column;gap:2px;max-height:calc(var(--h)*6 + 10px);
   overflow-y:auto;scrollbar-width:thin;padding-right:2px}
@@ -4420,7 +4474,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 <span class="top-group desktop-top-only"><span class="gt-lab">样式</span><span class="gt-seg" role="group" aria-label="组件样式（只改组件本身，页面框架固定）">
 <button type="button" data-top-env="grey" aria-pressed="false">灰底</button><button type="button" data-top-env="white" aria-pressed="false">描边</button><button type="button" data-top-env="white-shadow" class="on" aria-pressed="true">白阴影</button></span></span>
 <span class="top-group desktop-top-only"><span class="gt-lab">尺寸</span><span class="gt-seg" role="group" aria-label="全页尺寸">
-<button type="button" data-top-size="small" aria-pressed="false">26</button><button type="button" data-top-size="medium" aria-pressed="false">32</button><button type="button" data-top-size="large" class="on" aria-pressed="true">40</button></span></span>
+<button type="button" data-top-size="small" aria-pressed="false">26</button><button type="button" data-top-size="medium" aria-pressed="false">32</button><button type="button" data-top-size="large" class="on" aria-pressed="true">42</button></span></span>
 <span class="top-group"><span class="gt-lab">主题</span><span class="gt-seg" role="group" aria-label="全页主题">
 <button type="button" data-top-theme="light" class="on" aria-pressed="true">浅色</button><button type="button" data-top-theme="dark" aria-pressed="false">暗色</button><button type="button" data-top-theme="auto" aria-pressed="false">跟随系统</button></span></span>
 </div>
@@ -4545,7 +4599,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <tbody>
    <tr><td>small</td><td class="num">26 / 4</td><td class="num"><b>16×16</b></td><td class="num">14×14</td><td class="num">5</td><td class="num">8</td><td class="num">1.12 / 1.81px</td><td class="num">13</td><td>小输入框、小按钮、菜单</td></tr>
    <tr><td>medium</td><td class="num">32 / 6</td><td class="num"><b>20×20</b></td><td class="num">17.5×17.5</td><td class="num">6</td><td class="num">8</td><td class="num">1.4 / 2.26px</td><td class="num">14</td><td>中输入框、中按钮、列表</td></tr>
-   <tr><td>large</td><td class="num">40 / 8</td><td class="num"><b>24×24</b></td><td class="num">21×21</td><td class="num">8</td><td class="num">8</td><td class="num">1.68 / 2.71px</td><td class="num">15</td><td>大输入框、大按钮、页头操作</td></tr>
+   <tr><td>large</td><td class="num">42 / 8</td><td class="num"><b>24×24</b></td><td class="num">21×21</td><td class="num">8</td><td class="num">8</td><td class="num">1.68 / 2.71px</td><td class="num">15</td><td>大输入框、大按钮、页头操作</td></tr>
   </tbody>
  </table>
  <table class="icon-size-table" aria-label="图标字重规则">
@@ -4802,7 +4856,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  </div></div>
 
 <div class="lib-item wide" data-demo-unit="true-size"><p class="lib-lab">真尺寸预览 TrueSize · 参照方块 + EM 框（中文逐字方框、英文整词长框）</p>
- <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 1/3</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。</p>
+ <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 1/2</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。徽标旁「全屏预览」全屏看该行真尺寸。</p>
  <div data-true-demo style="--true-device-height:900px">
  <div class="preview-controls" data-preview-controls style="margin-bottom:10px">
   <button type="button" class="switch-btn on" data-preview-em role="switch" aria-checked="true" title="显示/隐藏文字后面的预览字框">预览字框<span class="switch" aria-hidden="true"></span></button>
@@ -4818,11 +4872,11 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="900" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"><span class="post">px 设备高</span></span>
-  <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 3 = 300px</b>
+  <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 2 = 450px</b>
  </div>
  <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="210">真实 210px · 接近封顶 · 仍完整展示</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 210px"><span class="true-preview-inner"><span class="size-box" style="width:210px;height:210px" title="真实大小参照方框：边长 210px = 真实字号"></span><span class="em-text" style="font-size:210px" data-em-text="示例"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="420">真实 420px · 超封顶 · 格内滚动</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 420px"><span class="true-preview-inner"><span class="size-box" style="width:420px;height:420px" title="真实大小参照方框：边长 420px = 真实字号"></span><span class="em-text" style="font-size:420px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="210">真实 210px · 接近封顶 · 仍完整展示</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 210px"><span class="true-preview-inner"><span class="size-box" style="width:210px;height:210px" title="真实大小参照方框：边长 210px = 真实字号"></span><span class="em-text" style="font-size:210px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="420">真实 420px · 超封顶 · 格内滚动</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 420px"><span class="true-preview-inner"><span class="size-box" style="width:420px;height:420px" title="真实大小参照方框：边长 420px = 真实字号"></span><span class="em-text" style="font-size:420px" data-em-text="示例"></span></span></span></div>
  </div>
 </div>
 
@@ -5060,7 +5114,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   </span>
  </div>
  <div style="margin-top:12px;font-size:12px;color:var(--see-muted)">
-  <b style="color:var(--see-ink)">间距规范 Spacing</b>：等比阶梯（与尺寸档 26/32/40 同源），
+  <b style="color:var(--see-ink)">间距规范 Spacing</b>：等比阶梯（与尺寸档 26/32/42 同源），
   公比 <code>r=10^0.1≈1.259</code>，基准小档 4px，每档 <code>round(4×r^n)</code> 取整数像素：
   <code>--see-space-3xs 3 / 2xs 4 / xs 5 / sm 6 / md 8 / lg 10 / xl 13 / 2xl 16 / 3xl 20 / 4xl 25 / 5xl 32 / 6xl 40</code>，
   只取阶梯值，禁止随手发明阶梯外孤立间距。容器内边距左右相等、上下相等，
@@ -5325,6 +5379,8 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="percent" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（拖拽调前数，改后数自动归一）"></div>
   <div class="wh-pair locked" data-wh-pair="locked" data-size="small" style="width:260px" aria-label="宽高（长宽比锁死）"><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1024" min="1" aria-label="宽（长宽比锁死）"></span><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1536" min="1" aria-label="高（长宽比锁死）"></span></div>
   <div class="wh-pair" data-wh-pair="toggle" data-size="small" style="width:260px" aria-label="宽高（可锁定长宽比）"><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="37" min="1" aria-label="宽"></span><span class="addon" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="35" min="1" aria-label="高"></span><button type="button" class="wh-lock" aria-pressed="false" aria-label="锁定长宽比" title="锁定长宽比"><span class="ic-unlock" data-see-icon="unlock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span><span class="ic-lock" data-see-icon="lock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
+  <div style="width:300px"><div class="margin-input" data-margin-input data-size="small" role="group" aria-label="边距" data-left="32" data-top="29" data-right="32" data-bottom="29"><span class="addon margin-fld margin-h" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-horizontal" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="h" value="32" min="0" step="1" aria-label="左右边距"></span><span class="addon margin-fld margin-v" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-vertical" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="v" value="29" min="0" step="1" aria-label="上下边距"></span><span class="addon margin-fld margin-left" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="left" value="32" min="0" step="1" aria-label="左边距"></span><span class="addon margin-fld margin-top" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-top" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="top" value="29" min="0" step="1" aria-label="上边距"></span><span class="addon margin-fld margin-right" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="right" value="32" min="0" step="1" aria-label="右边距"></span><span class="addon margin-fld margin-bottom" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-bottom" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="bottom" value="29" min="0" step="1" aria-label="下边距"></span><button type="button" class="margin-link" aria-expanded="false" aria-label="展开四边边距" title="展开四边边距"><span data-see-icon="margin-all" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div></div>
+  <div class="form-help">边距 MarginInput（Figma 式）：收起左右/上下两框（改一对同步两边），点右侧联动钮展开左/上/右/下四边逐边改（钮蓝底），收起右=左、下=上。</div>
   <div class="form-help">连体宽高 Dimensions：上=锁死版（两框间隔8px+中间小块同色底连接、无按钮、改一值另一按比例联动）；下=可锁定版（未锁分离，点锁变小块连接+蓝色锁定态）。</div>
   <div style="width:230px;padding:6px 8px;border-radius:7px;background:var(--see-danger-surface);color:var(--see-danger)"><div class="addon label-drag" data-size="small" style="--see-label-drag-hover:var(--see-danger-container)"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">距离</span><input class="adv-input" type="number" value="500" min="50" step="10" aria-label="距离（标签拖拽，单位可切换）"><button type="button" class="unit-box" data-unit="millimeters" aria-label="选择距离单位" data-unit-groups='[{"label":"公制","options":[{"value":"millimeters","label":"毫米 mm","face":"mm","factor":1,"step":10,"dragStep":1,"decimals":0},{"value":"centimeters","label":"厘米 cm","face":"cm","factor":10,"step":1,"dragStep":0.1,"decimals":1},{"value":"meters","label":"米 m","face":"m","factor":1000,"step":0.01,"dragStep":0.001,"decimals":1},{"value":"kilometers","label":"千米 km","face":"km","factor":1000000,"step":0.00001,"dragStep":0.000001,"decimals":4}]},{"label":"英制","options":[{"value":"inches","label":"英寸 in","face":"in","factor":25.4,"step":0.5,"dragStep":0.05,"decimals":2},{"value":"feet","label":"英尺 ft","face":"ft","factor":304.8,"step":0.05,"dragStep":0.005,"decimals":2},{"value":"yards","label":"码 yd","face":"yd","factor":914.4,"step":0.01,"dragStep":0.001,"decimals":2},{"value":"miles","label":"英里 mi","face":"mi","factor":1609344,"step":0.00001,"dragStep":0.000001,"decimals":4}]}]'><span class="unit-label">mm</span></button></div></div>
   <div style="width:230px;padding:6px 8px;border-radius:7px;background:var(--see-blue-surface);color:var(--see-blue)"><div class="addon label-drag" data-size="small" style="--see-label-drag-hover:var(--see-blue-container)"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">高度</span><input class="adv-input" type="text" inputmode="decimal" value="40毫米" data-attached-unit="毫米" min="1" step="1" aria-label="高度（标签拖拽，单位毫米）"></div></div>
@@ -5426,7 +5482,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <span class="avatar-stack"><span class="avatar">一</span><span class="avatar grey">二</span><span class="avatar">+3</span></span></div></div>
 <div class="lib-item"><p class="lib-lab">徽标 Badge / 标签 Tag</p>
  <div class="lib-col">
-  <div class="lib-row" data-demo-unit="badge"><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span></div>
+  <div class="lib-row" data-demo-unit="badge"><span class="badge" data-size="small">小号 16</span><span class="badge">中号 20</span><span class="badge" data-size="large">大号 26</span><span class="badge" data-size="xlarge">特大号 32</span><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span><span class="badge" data-size="small" data-shape="rounded">小号圆角边 16</span><span class="badge" data-shape="rounded">中号圆角边</span><span class="badge blue" data-shape="rounded">圆角边</span></div>
   <div class="lib-row" data-demo-unit="tag"><span class="tag">标签一<button type="button" aria-label="移除标签一"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">标签二<button type="button" aria-label="移除标签二"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">轮播 Carousel</p>
@@ -5660,7 +5716,7 @@ field.height = size;</div>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
   百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；带单位选择两式（无图标/带图标）同为 %/mm/px，点开弹框选、切换保持实际间距；右侧操作区（单位选择/选项盒/下拉箭头/图标按钮）鼠标移入整块灰底圆角、文字变墨色，展开与键盘聚焦同态，禁用无效果；单位分割线高=单位文字字号×90%（小11.7/中12.6/大13.5）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
-  <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
+  <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/42）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
 <b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
 <b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
 <b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>
@@ -5806,6 +5862,13 @@ const ICONS=[
 ['list','列表','界面与工具','清单 list','<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>','<circle cx="4" cy="6" r="1.8"/><circle cx="4" cy="12" r="1.8"/><circle cx="4" cy="18" r="1.8"/><rect x="8" y="4.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="10.8" width="13" height="2.4" rx="1.2"/><rect x="8" y="16.8" width="13" height="2.4" rx="1.2"/>'],
 ['layout','布局','界面与工具','版式 layout','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v2.8h13.2V5.4zm0 5.2v8h2.8v-8zm5.2 0v8h7.6v-8z"/>'],
 ['sidebar','侧栏','界面与工具','侧边栏 sidebar','<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>','<path fill-rule="evenodd" d="M3 3h18v18H3zm2.4 2.4v13.2h2.8V5.4zm5.2 0v13.2h7.6V5.4z"/>'],
+['margin-horizontal','左右边距','界面与工具','边距 左右 水平 padding margin horizontal','<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M8.5 5v14M15.5 5v14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v11.2h1.7V6.4zm4.1 0v11.2h2.5V6.4zm4.9 0v11.2h2.3V6.4z"/>'],
+['margin-vertical','上下边距','界面与工具','边距 上下 垂直 padding margin vertical','<rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M5 8.5h14M5 15.5h14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v1.7h11.2V6.4zm0 4.1v2.5h11.2v-2.5zm0 4.9v2.3h11.2v-2.3z"/>'],
+['margin-left','左边距','界面与工具','边距 左 padding margin left','<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M8.5 5v14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v11.2h1.7V6.4zm4.1 0v11.2h6.1V6.4z"/>'],
+['margin-top','上边距','界面与工具','边距 上 padding margin top','<rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M5 8.5h14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v1.7h11.2V6.4zm0 4.1v6.1h11.2v-6.1z"/>'],
+['margin-right','右边距','界面与工具','边距 右 padding margin right','<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M15.5 5v14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v11.2h6.1V6.4zm8.5 0v11.2h2.3V6.4z"/>'],
+['margin-bottom','下边距','界面与工具','边距 下 padding margin bottom','<rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M5 15.5h14"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v6.1h11.2V6.4zm0 8.5v2.3h11.2v-2.3z"/>'],
+['margin-all','四边边距','界面与工具','边距 四边 展开 padding margin all individual','<rect x="4" y="4" width="16" height="16" rx="1.5"/><rect x="8.5" y="8.5" width="7" height="7"/>','<path fill-rule="evenodd" d="M4 4h16v16H4zm2.4 2.4v11.2h11.2V6.4zm2.1 2.1v7h7v-7z"/>'],
 ['maximize','放大窗口','界面与工具','全屏 maximize expand','<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>','<path d="M3 3h8v2.6H6.2L10 9.4 8.2 11.2 4.4 7.4V12H3zm18 0v9h-2.6V7.4l-3.8 3.8-1.8-1.8 3.8-3.8H13V3zM3 21v-9h2.6v4.6l3.8-3.8 1.8 1.8-3.8 3.8H12V21zm18 0h-8v-2.6h4.6l-3.8-3.8 1.8-1.8 3.8 3.8V12H21z"/>'],
 ['minimize','缩小窗口','界面与工具','退出全屏 minimize','<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>','<path d="M9.4 3v6.4H3V6.8h3.8L3 3zm5.2 0L21 3l-3.8 3.8H21v2.6h-6.4zm0 18v-6.4H21v2.6h-3.8L21 21zm-5.2 0L3 21l3.8-3.8H3v-2.6h6.4z"/>'],
 ['zoom-in','放大','界面与工具','缩放 zoom in','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6M8 11h6"/>','<path fill-rule="evenodd" d="M11 3a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 11 3Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-1 2h2v2h2v2h-2v2h-2v-2H8v-2h2z"/>'],
@@ -5987,6 +6050,41 @@ function emTextHTML(text){
       prevBox=true;i=j;}
   }
   return html;
+}
+/* EM 框字形居中校正（v4.15.60）：实测当前字体基线偏移，返回 em 单位平移量。
+   现状基线=(1em+fontAsc-fontDesc)/2（hhea 度量，现代 CJK 约 .93em）；
+   目标基线=框中心+(墨迹上伸-墨迹下伸)/2，使满格字墨迹中心与框中心重合
+   （约 .88em）。用墨迹实测而非表意基线：字体栈回退时度量字体与字形
+   字体可能不同，墨迹界始终是实际字形的。无墨迹界的浏览器兜底
+   -.05em（现代 CJK 通用值）；结果钳制 [-.15,.1] 防异常字体。 */
+const emShiftCache=new Map();
+function emShift(fontFamily,fontWeight){
+  const key=(fontWeight||400)+'|'+fontFamily;
+  if(emShiftCache.has(key))return emShiftCache.get(key);
+  let shift=-0.05;
+  try{
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.font=(fontWeight||400)+' 100px '+fontFamily;
+    const m=ctx.measureText('静夜思李白字国');
+    if(m.actualBoundingBoxAscent&&m.fontBoundingBoxAscent){
+      shift=(50+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
+        -(100+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2)/100;
+      shift=Math.max(-0.15,Math.min(0.1,shift));
+    }
+  }catch(_){}
+  emShiftCache.set(key,shift);
+  return shift;
+}
+/* 给 .em-text 容器写入 --em-shift（按其计算字体/字重）；纯拉丁文本
+   不校正（拉丁字形本就坐在基线上，EM 框只是参照）。宿主动态换字体/
+   文字后重调；init 自动处理页面已有 .em-text。 */
+function emAlign(el){
+  if(!el||!el.style||typeof el.style.setProperty!=='function')return;
+  if(!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(el.textContent||'')){
+    el.style.removeProperty('--em-shift');return;
+  }
+  const cs=getComputedStyle(el);
+  el.style.setProperty('--em-shift',emShift(cs.fontFamily,cs.fontWeight).toFixed(4)+'em');
 }
 function fieldHTML(size, type, value, variant){
   size=pick(size,['small','medium','large'],'medium');
@@ -7520,11 +7618,116 @@ function initWhPairs(root){const scope=root&&root.querySelectorAll?root:document
   const els=[...scope.querySelectorAll('[data-wh-pair]')];
   if(root&&root.matches&&root.matches('[data-wh-pair]'))els.unshift(root);
   els.forEach(setupWhPair);}
+
+/* 全屏真尺寸预览（v4.15.53）：克隆内容进覆盖层，真全屏优先、
+   被拒 fixed 铺满兜底；Esc/退出钮关闭，焦点还给触发钮。
+   opts:{title, emOff, returnFocus}；content 为节点（克隆）或 HTML。 */
+function openTrueFullscreen(content,opts){
+  opts=opts||{};
+  document.querySelectorAll('.true-fullscreen').forEach(n=>n.remove());
+  let portal=document.querySelector('.see-ui.see-portal');
+  if(!portal){portal=document.createElement('div');portal.className='see-ui see-portal';document.body.appendChild(portal);}
+  const ov=document.createElement('div');
+  ov.className='true-fullscreen'+(opts.emOff?' em-off':'');
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.setAttribute('aria-label',opts.title||'全屏预览');
+  const head=document.createElement('div');head.className='true-fullscreen-head';
+  const title=document.createElement('span');title.textContent=opts.title||'全屏预览';
+  const close=document.createElement('button');close.type='button';close.className='true-fullscreen-close';
+  close.innerHTML=iconSVG('close',{size:16,weight:400})+'退出全屏';
+  head.append(title,close);
+  const view=document.createElement('div');view.className='true-fullscreen-view';view.tabIndex=0;
+  if(content&&content.nodeType===1)view.appendChild(content.cloneNode(true));
+  else view.innerHTML=content||'';
+  ov.append(head,view);portal.appendChild(ov);
+  let entered=false;
+  const cleanup=()=>{document.removeEventListener('fullscreenchange',onFs);
+    document.removeEventListener('keydown',onKey,true);ov.remove();
+    if(opts.returnFocus&&opts.returnFocus.focus)opts.returnFocus.focus();};
+  const onFs=()=>{if(document.fullscreenElement===ov)entered=true;
+    else if(entered)cleanup();};
+  const onKey=e=>{if(e.key==='Escape'&&!document.fullscreenElement)cleanup();};
+  document.addEventListener('fullscreenchange',onFs);
+  document.addEventListener('keydown',onKey,true);
+  close.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else cleanup();});
+  if(ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});
+  close.focus();
+  return ov;
+}
+function initTrueFullButtons(root){
+  (root&&root.querySelectorAll?root:document).querySelectorAll('[data-true-full]').forEach(btn=>{
+    if(btn.dataset.trueFullInit)return;btn.dataset.trueFullInit='1';
+    btn.addEventListener('click',()=>{
+      const host=btn.closest('.true-preview');if(!host)return;
+      const inner=host.querySelector('.true-preview-inner');if(!inner)return;
+      const badge=host.querySelector('.true-preview-badge');
+      openTrueFullscreen(inner,{title:badge?badge.textContent.trim():'全屏预览',
+        emOff:!!btn.closest('.em-off'),returnFocus:btn});
+    });
+  });
+}
+
+/* 边距 MarginInput（Figma 式，v4.15.53）：收起=左右/上下两框
+   （改左右同步左=右、改上下同步上=下）；右侧联动钮展开四边
+   左/上/右/下逐边改，展开态钮蓝色；收起时右=左、下=上。
+   宿主听 root 的 input/change（detail={left,top,right,bottom}），
+   或读 data-left/top/right/bottom。marginHTML(size,values,opts)
+   生成标记，init 自动绑定 [data-margin-input]。 */
+function marginHTML(size,values,opts){
+  size=pick(size,['small','medium','large'],'small');
+  values=values||{};opts=opts||{};
+  const v=k=>{const n=parseFloat(values[k]);return isFinite(n)?n:0;};
+  const min=opts.min!=null?' min="'+opts.min+'"':'', max=opts.max!=null?' max="'+opts.max+'"':'';
+  const step=' step="'+(opts.step!=null?opts.step:1)+'"';
+  const fld=(side,icon,label,val)=>'<span class="addon margin-fld margin-'+side+'" data-size="'+size+'"><span class="pre" data-drag title="左右拖动调节">'+iconSVG(icon,{size:16,weight:400})+'</span><input class="adv-input" type="number" data-margin-side="'+side+'" value="'+val+'"'+min+max+step+' aria-label="'+label+'"></span>';
+  return '<div class="margin-input" data-margin-input data-size="'+size+'" role="group" aria-label="'+escHTML(opts.label||'边距')+'" data-left="'+v('left')+'" data-top="'+v('top')+'" data-right="'+v('right')+'" data-bottom="'+v('bottom')+'">'
+    +fld('h','margin-horizontal','左右边距',v('left'))
+    +fld('v','margin-vertical','上下边距',v('top'))
+    +fld('left','margin-left','左边距',v('left'))
+    +fld('top','margin-top','上边距',v('top'))
+    +fld('right','margin-right','右边距',v('right'))
+    +fld('bottom','margin-bottom','下边距',v('bottom'))
+    +'<button type="button" class="margin-link" aria-expanded="false" aria-label="展开四边边距" title="展开四边边距">'+iconSVG('margin-all',{size:16,weight:400})+'</button></div>';
+}
+const boundMargins=new Map();
+function setupMarginInput(rootEl){
+  if(boundMargins.has(rootEl))return;
+  const inp={};rootEl.querySelectorAll('[data-margin-side]').forEach(i=>inp[i.dataset.marginSide]=i);
+  const btn=rootEl.querySelector('.margin-link');if(!btn||!inp.left)return;
+  const num=i=>{const n=parseFloat(i.value);return isFinite(n)?Math.max(parseFloat(i.min)||0,n):0;};
+  const vals=()=>({left:num(inp.left),top:num(inp.top),right:num(inp.right),bottom:num(inp.bottom)});
+  const emit=()=>{const d=vals();['left','top','right','bottom'].forEach(k=>rootEl.dataset[k]=d[k]);
+    rootEl.dispatchEvent(new CustomEvent('input',{bubbles:true,detail:d}));
+    rootEl.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:d}));};
+  const onPair=pair=>()=>{const v=num(inp[pair]);
+    if(pair==='h'){inp.left.value=v;inp.right.value=v;}else{inp.top.value=v;inp.bottom.value=v;}emit();};
+  const onSide=side=>()=>{inp[side==='left'||side==='right'?'h':'v'].value=num(inp[side]);emit();};
+  const handlers=[['h',onPair('h')],['v',onPair('v')],['left',onSide('left')],['top',onSide('top')],['right',onSide('right')],['bottom',onSide('bottom')]];
+  handlers.forEach(([k,fn])=>inp[k].addEventListener('input',fn));
+  const onBtn=()=>{const open=rootEl.classList.toggle('expanded');
+    btn.classList.toggle('on',open);btn.setAttribute('aria-expanded',String(open));
+    const lab=open?'收起为左右/上下边距':'展开四边边距';
+    btn.setAttribute('aria-label',lab);btn.title=lab;
+    if(open){inp.left.value=num(inp.h);inp.right.value=num(inp.h);inp.top.value=num(inp.v);inp.bottom.value=num(inp.v);}
+    else{inp.right.value=num(inp.left);inp.bottom.value=num(inp.top);inp.h.value=num(inp.left);inp.v.value=num(inp.top);}
+    emit();};
+  btn.addEventListener('click',onBtn);
+  boundMargins.set(rootEl,()=>{handlers.forEach(([k,fn])=>inp[k].removeEventListener('input',fn));
+    btn.removeEventListener('click',onBtn);boundMargins.delete(rootEl);});
+}
+function initMarginInputs(root){const scope=root&&root.querySelectorAll?root:document;
+  const els=[...scope.querySelectorAll('[data-margin-input]')];
+  if(root&&root.matches&&root.matches('[data-margin-input]'))els.unshift(root);
+  els.forEach(setupMarginInput);}
+
 function initSeeUI(root){
   portalHostLayers(root||document);
+  initTrueFullButtons(root);
   fieldsIn(root||document).forEach(initField);
   initFixScrolls(root);
   initWhPairs(root);
+  initMarginInputs(root);
+  (root||document).querySelectorAll&&((root||document).querySelectorAll('.em-text')||[]).forEach(emAlign);
 }
 /* 解绑 root 内（或全部）字段：移除全部监听、生成菜单与状态标记，可重新 init。
    返回解绑字段数。宿主移除 DOM 前调用，避免 document/window 监听残留。 */
@@ -7541,6 +7744,7 @@ function destroySeeUI(root){
     n++;
   });
   (root&&root.querySelectorAll?[...root.querySelectorAll('[data-wh-pair]')]:[...boundWhPairs.keys()]).forEach(el=>{const off=boundWhPairs.get(el);if(off)off();});
+  (root&&root.querySelectorAll?[...root.querySelectorAll('[data-margin-input]')]:[...boundMargins.keys()]).forEach(el=>{const off=boundMargins.get(el);if(off)off();});
   restoreHostLayers(root);
   fixScrolls(root).forEach(el=>{const off=boundFixScrolls.get(el);
     if(off){off();boundFixScrolls.delete(el);}
@@ -7550,7 +7754,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.50', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.60', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9259,7 +9463,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.50'};
+window.SeeMobile={init,destroy,version:'4.15.60'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
@@ -9267,7 +9471,7 @@ else init();
 
 /* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。
    核心已包 IIFE，演示也只经 SeeUI 出口取函数/图标注册表，不吃全局。 */
-const {iconSVG,fieldHTML,selectHTML,labeledHTML,emTextHTML,icons:ICONS,iconWeights:ICON_WEIGHTS,iconGlyphStrokes:ICON_GLYPH_STROKES,setLocked:setFieldLocked}=window.SeeUI;
+const {iconSVG,fieldHTML,selectHTML,labeledHTML,emTextHTML,emAlign,icons:ICONS,iconWeights:ICON_WEIGHTS,iconGlyphStrokes:ICON_GLYPH_STROKES,setLocked:setFieldLocked}=window.SeeUI;
 const ICON_MAP=Object.fromEntries(ICONS.map(i=>[i[0],i]));
 /* 演示区：每种类型只摆一行，尺寸由顶部全局变量统一控制，不再小/中/大各摆一份 */
 function buildMainGrids(){
@@ -9339,7 +9543,7 @@ let applyGlobalStyleSize=null;
   const cur={env:'white-shadow',size:'large',state:'default'};
   const note=document.getElementById('gt-note');
   const ENV_LAB={grey:'灰底',white:'描边','white-shadow':'白阴影'};
-  const SIZE_LAB={small:'26',medium:'32',large:'40'};
+  const SIZE_LAB={small:'26',medium:'32',large:'42'};
   const STATE_LAB={default:'Default',hover:'Hover',focus:'Focus',disabled:'Disabled',error:'Error'};
   function apply(){
     stage.dataset.state=cur.state;
@@ -10035,7 +10239,7 @@ document.addEventListener('click', e=>{
 
  /* ---- 图标系统：占位填充 + 用法样板 + 可搜索目录 ---- */
  (function(){
-   document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);});
+   document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);emAlign(el);});
    document.querySelectorAll('[data-preview-controls]').forEach(ctl=>{
      const host=ctl.closest('[data-true-demo]')||document;
      const font=ctl.querySelector('[data-preview-font]'),weight=ctl.querySelector('[data-preview-weight]'),text=ctl.querySelector('[data-preview-text]');
@@ -10043,7 +10247,7 @@ document.addEventListener('click', e=>{
      const sync=()=>{host.querySelectorAll('[data-em-text]').forEach(el=>{
        el.style.setProperty('--preview-font',font.value);
        el.style.setProperty('--preview-weight',weight.value);
-       el.innerHTML=emTextHTML(committed.trim()||'示例');});};
+       el.innerHTML=emTextHTML(committed.trim()||'示例');emAlign(el);});};
      [font,weight].forEach(el=>el.addEventListener('change',sync));
      /* 示例文字不实时生效（v4.15.42）：点「确定」/Enter 才变，点外部/Esc 放弃草稿 */
      const confirmText=()=>{committed=text.value;sync();closePops();
@@ -10069,10 +10273,10 @@ document.addEventListener('click', e=>{
    document.querySelectorAll('[data-true-demo]').forEach(host=>{
      const input=host.querySelector('[data-true-device-input]'),cap=host.querySelector('[data-true-cap]');
      const sync=()=>{const h=Math.max(300,+input.value||900);host.style.setProperty('--true-device-height',h+'px');
-       if(cap)cap.textContent='封顶 = '+h+' ÷ 3 = '+Math.round(h/3)+'px';
+       if(cap)cap.textContent='封顶 = '+h+' ÷ 2 = '+Math.round(h/2)+'px';
        host.querySelectorAll('[data-true-badge]').forEach(b=>{const px=+b.dataset.trueBadge;
-         const over=1.25*px+33>h/3;
-         b.textContent='真实 '+px+'px · 方框边长=真实字号 · '+(over?'超封顶 '+Math.round(h/3)+'px · 格内滚动':'装得下 · 完整展示无滚动条');});};
+         const over=1.25*px+33>h/2;
+         b.textContent='方框边长 = '+(px*25.4/96).toFixed(2)+' mm = '+(px*72/96).toFixed(2)+' pt = 终端CSS '+px+'px'+(over?' · 格内滚动':'');});};
      if(input)input.addEventListener('input',sync);sync();
    });
    document.querySelectorAll('[data-see-icon]').forEach(el=>{
@@ -10545,7 +10749,7 @@ document.addEventListener('click', e=>{
        ['主题','data-theme="dark" / "auto"','浅色','与桌面共用顶部主题切换，令牌整套换暗色']]
       .map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="doc-api-name"':'')+'>'+c+'</td>').join('')+'</tr>').join('')
      +'</tbody></table><p class="doc-note">完整参数与边界见 docs/API.md 移动端一节。</p>';
-   const rows=[['data-size','small / medium / large','—','尺寸档位 26 / 32 / 40，圆角 4 / 6 / 8；顶部全局尺寸统一切换'],
+   const rows=[['data-size','small / medium / large','—','尺寸档位 26 / 32 / 42，圆角 4 / 6 / 8；顶部全局尺寸统一切换'],
     ['样式类','（默认灰底）/ .white 描边 / .white-shadow 白阴影','—','一个核心派生三种样式；只改组件本身，页面框架固定'],
     ['disabled','.disabled 或 disabled 属性','false','底色不变、只灰字，移入与点击都无反应'],
     ['aria-*','aria-label / aria-pressed / aria-expanded 等','—','图标按钮与状态组件必须有可读名称与状态']];

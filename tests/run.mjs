@@ -16,7 +16,7 @@ for(const s of ['--h:var(--see-size-small)','--h:var(--see-size-medium)','--h:va
   '--drag-w:29px','--drag-w:34px','--drag-w:40px',
   '--unit-inset:3px','--unit-inset:4px','--unit-inset:5px']) t('geometry '+s,css.includes(s));
 t('size/radius/icon/label tokens wired (not dead tokens)',
-  ['--see-size-small:26px','--see-size-medium:32px','--see-size-large:40px'].every(s=>tokens.includes(s))&&
+  ['--see-size-small:26px','--see-size-medium:32px','--see-size-large:42px'].every(s=>tokens.includes(s))&&
   ['var(--see-radius-small)','var(--see-icon-large)','var(--see-label-large)'].every(s=>css.includes(s)));
 t('stepper hidden by opacity only (no right-edge dead zone)',
   !/\.field \.stepper\{[^}]*pointer-events:none/.test(css));
@@ -1364,7 +1364,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.50');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.60');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2268,19 +2268,19 @@ t('v41533 label-drag white input stays visible on hover/focus (generic transpare
   css.includes('.addon.label-drag .adv-input{background:var(--see-surface)')&&
   tokens.includes('--see-tbl-metric-col:88px')&&
   read('docs/API.md').includes('44−24=20'));
-t('v41534 table text unified size: th inherits tier font, group head/badge 12',
+t('v41534 table text unified size: th inherits tier font, group head 12 badge small 11',
   css.includes('.tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600}')&&
   !css.includes('.tbl[data-size="large"] th{font-size:13px}')&&
   css.includes('.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;')&&
   css.includes('.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;')&&
-  css.includes('.true-preview-badge{flex:none;align-self:flex-start;font-size:12px;')&&
+  css.includes('.true-preview-badge{flex:none;align-self:flex-start;display:inline-flex;align-items:center;height:16px;font-size:10px;')&&
   read('docs/API.md').includes('表内字号统一'));
 t('v41527 metric columns unified token, demo repeat(4)',
   tokens.includes('--see-tbl-metric-col:88px')&&
   (body.match(/repeat\(4,var\(--see-tbl-metric-col\)\)/g)||[]).length===2);
 t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
-  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
+  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/2)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
 t('v4111 em box 0.5px 10% black gradient, shared edge once',
   css.includes('background-size:100% 0.5px,100% 0.5px,0.5px 100%')&&
   css.includes('var(--see-pure-black) 10%')&&css.includes('.em-ch.em-end::before')&&
@@ -2298,7 +2298,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.50'&&read('package.json').includes('"version": "4.15.50"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.60'&&read('package.json').includes('"version": "4.15.60"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2376,7 +2376,7 @@ t('v4123 right-fixed header cell, empty body placeholder must not stick',
   css.includes('表体空占位格禁止 sticky+不透明'));
 t('v4120 fixed-columns + true-size contrast demo units',
   body.includes('data-demo-unit="scroll-table"')&&body.includes('data-true-demo')&&
-  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 3 = 300px')&&
+  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 2 = 450px')&&
   read('src/demo.js').includes("'scroll-table'"));
 t('v4125 header divider + shadow segments must not overlap',
   css.includes('.fix-head-end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px')&&
@@ -2510,5 +2510,62 @@ t('v41550 menu preset item value-first with sub description (no right value)',
   css.includes('.menu .menu-item[aria-disabled="true"]{opacity:.55;cursor:default}')&&
   body.includes('<span class="menu-main"><span>24.2′</span><span class="menu-sub">默认 · 覆盖阅读总频率 95%</span></span>')&&
   read('docs/API.md').includes('.menu-sub'));
+t('v41552 true preview fullscreen button + overlay',
+  css.includes('.true-preview-head{display:flex;align-items:center;gap:6px')&&
+  css.includes('.true-preview-full-btn{')&&css.includes('.true-fullscreen{position:fixed;inset:0')&&
+  js.includes('function openTrueFullscreen')&&js.includes('trueFullscreen:openTrueFullscreen')&&
+  js.includes("querySelectorAll('[data-true-full]')")&&
+  (body.match(/data-true-full/g)||[]).length===2&&
+  read('docs/API.md').includes('SeeUI.trueFullscreen'));
+t('v41553 margin input figma style (pair collapsed, expand four sides)',
+  css.includes('.margin-input{display:grid;grid-template-columns:1fr 1fr 26px')&&
+  css.includes('.margin-input.expanded .margin-left')&&css.includes('.margin-input .margin-link.on{')&&
+  js.includes('function marginHTML')&&js.includes('marginHTML,')&&js.includes('initMarginInputs(root)')&&
+  js.includes("'margin-horizontal'")&&js.includes("'margin-all'")&&
+  body.includes('data-margin-input')&&body.includes('data-margin-side="left"')&&
+  read('docs/API.md').includes('SeeUI.marginHTML'));
+t('v41555 badge sizes small16/medium20/large26/xlarge32 weight400, true badge small',
+  css.includes('.badge[data-size="small"]{height:16px;font-size:10px;padding:0 4px}')&&
+  css.includes('.badge[data-size="large"]{height:26px;font-size:12px;padding:0 8px}')&&
+  css.includes('.badge[data-size="xlarge"]{height:32px;font-size:13px;padding:0 10px}')&&
+  css.includes('height:20px;font-size:11px;font-weight:400')&&
+  css.includes('.true-preview-badge{flex:none;align-self:flex-start;display:inline-flex;align-items:center;height:16px;font-size:10px;font-weight:400')&&
+  css.includes('.true-preview-full-btn{display:inline-flex;align-items:center;gap:4px;height:16px')&&
+  body.includes('data-size="small">小号 16')&&body.includes('data-size="xlarge">特大号 32')&&
+  read('docs/API.md').includes('小号 16 比小号输入框 26 矮 10'));
+t('v41556 large tier 42 even-round 10^0.1 (btn/addon/seg/pager/adv/panels, icon24/font15/r8 kept)',
+  tokens.includes('--see-size-large:42px')&&tokens.includes('26×r²=41.2→42')&&
+  css.includes('.btn[data-size="large"]{--h:42px;--r:8px;--font:15px;--icon:24px')&&
+  css.includes('.addon[data-size="large"]{--h:42px;--r:8px;--icon:24px;--m:8px')&&
+  css.includes('.seg[data-size="large"]{height:42px')&&
+  css.includes('.pager[data-size="large"] button{min-width:42px;height:42px')&&
+  css.includes('.adv-input[data-size="large"]{height:42px')&&
+  css.includes('.color-panel[data-size="large"]{--h:42px')&&
+  css.includes('.time-panel[data-size="large"]{--h:42px')&&
+  !css.includes('--h:40px')&&body.includes('data-top-size="large" class="on" aria-pressed="true">42<')&&
+  read('docs/API.md').includes('取最近偶数'));
+t('v41559 small badge font10 padding4 (aux info, true badge + full btn synced)',
+  css.includes('.badge[data-size="small"]{height:16px;font-size:10px;padding:0 4px}')&&
+  css.includes('height:16px;font-size:10px;font-weight:400;line-height:1;color:var(--see-muted);background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:2px;padding:0 4px')&&
+  css.includes('.true-preview-full-btn{display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 4px')&&
+  css.includes('font:inherit;font-size:10px;font-weight:400;line-height:1;cursor:pointer')&&
+  read('docs/API.md').includes('v4.15.59 用户定 10'));
+t('v41558 badge two shapes capsule default + rounded 2px, true badge/full btn rounded',
+  css.includes('.badge[data-shape="rounded"]{border-radius:2px}')&&
+  css.includes('height:20px;font-size:11px;font-weight:400;line-height:1;padding:0 6px;border-radius:999px')&&
+  css.includes('background:var(--see-surface-subtle);border:1px solid var(--see-line);border-radius:2px;padding:0 4px')&&
+  css.includes('.true-preview-full-btn{display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 4px;border:1px solid var(--see-line);border-radius:2px;')&&
+  body.includes('data-shape="rounded">小号圆角边 16')&&
+  read('docs/API.md').includes('data-shape="rounded"'));
+t('v41560 em glyph centering (emAlign measured shift, box counter-translate, demo badge wording)',
+  css.includes('transform:translateY(var(--em-shift,0))')&&
+  css.includes('transform:translateY(calc(-1*var(--em-shift,0)))')&&
+  js.includes('function emAlign')&&js.includes('actualBoundingBoxAscent')&&
+  js.includes('emTextHTML, emAlign, emShift,')&&
+  js.includes("querySelectorAll('.em-text')")&&
+  read('src/demo.js').includes('emAlign(el)')&&
+  read('src/demo.js').includes('方框边长 = ')&&
+  !read('src/demo.js').includes('方框边长=真实字号')&&
+  read('docs/API.md').includes('SeeUI.emAlign(el)'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

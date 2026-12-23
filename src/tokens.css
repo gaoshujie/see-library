@@ -44,8 +44,12 @@
   --see-danger-surface:#fef2f2; --see-danger-container:#fee2e2; --see-danger-on-container:#991b1b;
   --see-success-surface:#f0fdf4; --see-success-container:#dcfce7; --see-success-on-container:#166534;
   --see-warning-container:#fef3c7; --see-warning-on-container:#92400e;
-  /* 尺寸档：26/32/40，圆角 4/6/8，图标 16/20/24 */
-  --see-size-small:26px; --see-size-medium:32px; --see-size-large:40px;
+  /* 尺寸档：26/32/42（2026-12-23 用户定大号 42，尽量不取单数），
+     圆角 4/6/8，图标 16/20/24。公式：基准小号 26，公比
+     r=10^0.1≈1.259（≈2^(1/3)），每档从基准算 26×r^n 后
+     取最近偶数：26 / 26×r=32.7→32 / 26×r²=41.2→42。
+     不逐档连乘取整（32×r=40.3 会漂回 40）。 */
+  --see-size-small:26px; --see-size-medium:32px; --see-size-large:42px;
   --see-radius-small:4px; --see-radius-medium:6px; --see-radius-large:8px;
   --see-icon-small:16px; --see-icon-medium:20px; --see-icon-large:24px;
   --see-label-small:11px; --see-label-medium:12px; --see-label-large:13px;
@@ -54,8 +58,8 @@
      88×2+列距 4 = 180，含实际字号跨三列 = 88×3+4×2 = 272。 */
   --see-tbl-metric-col:88px;
   /* 间距规范（唯一真源，2026-12-22 改等比）：与尺寸档同源的等比阶梯，
-     不是等差。公比 r=10^0.1≈1.259（尺寸档 26/32/40 即按此公比
-     整数校准），基准取小档 4px（2xs），每档 = round(4×r^n)
+     不是等差。公比 r=10^0.1≈1.259（尺寸档 26/32/42 即按此公比
+     从基准 26 取最近偶数校准），基准取小档 4px（2xs），每档 = round(4×r^n)
      四舍五入取整数像素（.5 进位；一律从基准算，不逐档连乘取整
      以免漂移）。阶梯只取下表，禁止随手发明 7/9/11/12/14/15 等
      阶梯外孤立值（组件内部光学校准值除外，见 docs/API.md
@@ -69,7 +73,7 @@
   --see-z-sticky:50; --see-z-dropdown:60; --see-z-dropdown-raised:65;
   --see-z-popover:70; --see-z-drawer:90; --see-z-modal:110;
   --see-z-overlay:var(--see-z-modal); /* 遮罩与模态同层：.overlay 是含模态的容器 */
-  --see-z-command:130; --see-z-toast:140; --see-z-drag-cursor:9999;
+  --see-z-command:130; --see-z-toast:140; --see-z-fullscreen:1000; --see-z-drag-cursor:9999;
 }
 
 /* 暗色：宿主在 .see-ui 上加 data-theme="dark" 启用；data-theme="auto" 跟随系统。
