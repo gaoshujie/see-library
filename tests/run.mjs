@@ -515,9 +515,9 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     !body.includes('常用补充类型')&&!body.includes('<h2 id="slider"')&&!body.includes('<h2 id="common"')&&
     sec.includes('<h3 id="common">常用类型'));
   t('catalog entry order: inputs contiguous, then select, then other entry',
-    demoJs4.indexOf("['动态输入 DynamicInput'")<demoJs4.indexOf("['选择框 Select'")&&
-    demoJs4.indexOf("['选择框 Select'")<demoJs4.indexOf("['级联 Cascader'")&&
-    demoJs4.indexOf("['搜索/密码/日期/颜色','常用类型']")<demoJs4.indexOf("['选择框 Select'"));
+    demoJs4.indexOf("['输入框与带下拉输入框 Input'")<demoJs4.indexOf("['动态输入 DynamicInput'")&&
+    demoJs4.indexOf("['动态输入 DynamicInput'")<demoJs4.indexOf("['级联 Cascader'")&&
+    !demoJs4.includes("['选择框 Select','选择框','select']")&&!demoJs4.includes("['数字输入 InputNumber'"));
   t('h3 subsections indexed for finder/sidebar jumps',
     demoJs4.includes("querySelectorAll('h2[id],h3[id]')"));
 }
@@ -1364,7 +1364,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.60');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.65');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2298,7 +2298,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.60'&&read('package.json').includes('"version": "4.15.60"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.65'&&read('package.json').includes('"version": "4.15.65"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2432,7 +2432,7 @@ t('v4150 attached-unit + ratio addon (unit hugs number, ratio normalizes)',
   body.includes('value="16px" data-attached-unit="px"')&&
   body.includes('value="1.25:1" data-ratio'));
 t('v4151 addon catalog right after InputNumber (sidebar/overview/search/prev-next single source)',
-  read('src/demo.js').includes("['数字输入 InputNumber','数值输入','input-number'],['输入组 Addon','输入组','addon'],['滑杆 Slider'"));
+  read('src/demo.js').includes("['输入框与带下拉输入框 Input','输入框','input input-number addon slider firstpage label-pos input-types select']"));
 t('v4152 pop direction (down default, .up only for bottom floating, anchored fixed, menu form)',
   css.includes('.pop.up{top:auto;bottom:calc(100% + 8px)}')&&css.includes('.pop.anchored{position:fixed}')
   &&css.includes('.pop.menu{width:296px;padding:4px}')&&body.includes('class="pop up"'));
@@ -2567,5 +2567,35 @@ t('v41560 em glyph centering (emAlign measured shift, box counter-translate, dem
   read('src/demo.js').includes('方框边长 = ')&&
   !read('src/demo.js').includes('方框边长=真实字号')&&
   read('docs/API.md').includes('SeeUI.emAlign(el)'));
+t('v41561 form align right edge + op area (fa-field/fa-row/fa-op, demo sample)',
+  css.includes('.form-align,:scope.form-align{--form-op-w:26px;--form-op-gap:8px}')&&
+  css.includes('.form-align .fa-field{width:calc(100% - var(--form-op-w) - var(--form-op-gap));box-sizing:border-box}')&&
+  css.includes('.form-align .fa-op{flex:0 0 var(--form-op-w);width:var(--form-op-w)}')&&
+  body.includes('form-align')&&body.includes('fa-op')&&
+  read('docs/API.md').includes('.form-align')&&css.includes('.wh-pair>.addon{flex:1;min-width:0;position:relative;z-index:1}')&&css.includes('background:var(--wh-link-bg);z-index:0'));
+t('v41562 seg icon button centered, icon size by tier',
+  css.includes('.seg button{display:flex;align-items:center;justify-content:center}')&&
+  css.includes('.seg button svg{width:var(--seg-icon,16px)!important')&&
+  css.includes('.seg[data-size="large"]{--seg-icon:24px}'));
+t('v41563 unit placement rule (single attached, selectable rightmost, wrap right inset)',
+  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child{margin-right:var(--unit-inset,4px)}')&&
+  read('docs/API.md').includes('## 选用规则')&&read('docs/API.md').includes('只有可选择才放最后面')&&
+  body.includes('选用规则：单单位'));
+t('v41564 trailing unit select same as unit-box (divider, tight chevron, hover block, fit width)',
+  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child::before{content:"";position:absolute;left:0;top:50%;')&&
+  css.includes('height:calc(var(--font,13px)*.9)')&&
+  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child{position:relative;gap:4px;')&&
+  css.includes('margin-left:2px;padding:0 8px 0 10px}')&&
+  css.includes('field-sizing:content;')&&
+  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child:hover::before,')&&
+  js.includes("CSS.supports('field-sizing','content')")&&js.includes('fitUnit')&&
+  read('docs/API.md').includes('左侧竖分割线'));
+t('v41565 input selection shared field/addon (click select-all, number->text+inputmode)',
+  js.includes('function setupInputSelection(input,ctx,opts)')&&
+  js.includes("setupInputSelection(input,ctx,{disabled:()=>field.classList.contains('disabled')})")&&
+  js.includes('const sel=setupInputSelection(input,ctx,{')&&
+  js.includes("if(input.type==='number'){")&&js.includes("input.setAttribute('inputmode','decimal')")&&
+  js.includes('inputSelection:bindInputSelection')&&
+  read('docs/API.md').includes('SeeUI.inputSelection(el)'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
