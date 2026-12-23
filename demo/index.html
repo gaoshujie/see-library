@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.53</title>
+<title>SEE 组件库 v4.15.60</title>
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/see-ui.css">
 <link rel="stylesheet" href="../src/mobile-tokens.css">
@@ -27,7 +27,7 @@
 <span class="top-group desktop-top-only"><span class="gt-lab">样式</span><span class="gt-seg" role="group" aria-label="组件样式（只改组件本身，页面框架固定）">
 <button type="button" data-top-env="grey" aria-pressed="false">灰底</button><button type="button" data-top-env="white" aria-pressed="false">描边</button><button type="button" data-top-env="white-shadow" class="on" aria-pressed="true">白阴影</button></span></span>
 <span class="top-group desktop-top-only"><span class="gt-lab">尺寸</span><span class="gt-seg" role="group" aria-label="全页尺寸">
-<button type="button" data-top-size="small" aria-pressed="false">26</button><button type="button" data-top-size="medium" aria-pressed="false">32</button><button type="button" data-top-size="large" class="on" aria-pressed="true">40</button></span></span>
+<button type="button" data-top-size="small" aria-pressed="false">26</button><button type="button" data-top-size="medium" aria-pressed="false">32</button><button type="button" data-top-size="large" class="on" aria-pressed="true">42</button></span></span>
 <span class="top-group"><span class="gt-lab">主题</span><span class="gt-seg" role="group" aria-label="全页主题">
 <button type="button" data-top-theme="light" class="on" aria-pressed="true">浅色</button><button type="button" data-top-theme="dark" aria-pressed="false">暗色</button><button type="button" data-top-theme="auto" aria-pressed="false">跟随系统</button></span></span>
 </div>
@@ -152,7 +152,7 @@
   <tbody>
    <tr><td>small</td><td class="num">26 / 4</td><td class="num"><b>16×16</b></td><td class="num">14×14</td><td class="num">5</td><td class="num">8</td><td class="num">1.12 / 1.81px</td><td class="num">13</td><td>小输入框、小按钮、菜单</td></tr>
    <tr><td>medium</td><td class="num">32 / 6</td><td class="num"><b>20×20</b></td><td class="num">17.5×17.5</td><td class="num">6</td><td class="num">8</td><td class="num">1.4 / 2.26px</td><td class="num">14</td><td>中输入框、中按钮、列表</td></tr>
-   <tr><td>large</td><td class="num">40 / 8</td><td class="num"><b>24×24</b></td><td class="num">21×21</td><td class="num">8</td><td class="num">8</td><td class="num">1.68 / 2.71px</td><td class="num">15</td><td>大输入框、大按钮、页头操作</td></tr>
+   <tr><td>large</td><td class="num">42 / 8</td><td class="num"><b>24×24</b></td><td class="num">21×21</td><td class="num">8</td><td class="num">8</td><td class="num">1.68 / 2.71px</td><td class="num">15</td><td>大输入框、大按钮、页头操作</td></tr>
   </tbody>
  </table>
  <table class="icon-size-table" aria-label="图标字重规则">
@@ -667,7 +667,7 @@
   </span>
  </div>
  <div style="margin-top:12px;font-size:12px;color:var(--see-muted)">
-  <b style="color:var(--see-ink)">间距规范 Spacing</b>：等比阶梯（与尺寸档 26/32/40 同源），
+  <b style="color:var(--see-ink)">间距规范 Spacing</b>：等比阶梯（与尺寸档 26/32/42 同源），
   公比 <code>r=10^0.1≈1.259</code>，基准小档 4px，每档 <code>round(4×r^n)</code> 取整数像素：
   <code>--see-space-3xs 3 / 2xs 4 / xs 5 / sm 6 / md 8 / lg 10 / xl 13 / 2xl 16 / 3xl 20 / 4xl 25 / 5xl 32 / 6xl 40</code>，
   只取阶梯值，禁止随手发明阶梯外孤立间距。容器内边距左右相等、上下相等，
@@ -1035,7 +1035,7 @@
  <span class="avatar-stack"><span class="avatar">一</span><span class="avatar grey">二</span><span class="avatar">+3</span></span></div></div>
 <div class="lib-item"><p class="lib-lab">徽标 Badge / 标签 Tag</p>
  <div class="lib-col">
-  <div class="lib-row" data-demo-unit="badge"><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span></div>
+  <div class="lib-row" data-demo-unit="badge"><span class="badge" data-size="small">小号 16</span><span class="badge">中号 20</span><span class="badge" data-size="large">大号 26</span><span class="badge" data-size="xlarge">特大号 32</span><span class="badge">默认</span><span class="badge blue">进行中</span><span class="badge green">成功</span><span class="badge amber">警告</span><span class="badge red">错误</span><span class="badge" data-size="small" data-shape="rounded">小号圆角边 16</span><span class="badge" data-shape="rounded">中号圆角边</span><span class="badge blue" data-shape="rounded">圆角边</span></div>
   <div class="lib-row" data-demo-unit="tag"><span class="tag">标签一<button type="button" aria-label="移除标签一"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span><span class="tag">标签二<button type="button" aria-label="移除标签二"><span data-see-icon="close" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></span></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">轮播 Carousel</p>
@@ -1269,7 +1269,7 @@ field.height = size;</div>
   拖图标调节时能看到光标随拖动移动，松手后光标回到开始拖的位置，不停在移动到的地方。拖动锁定状态：<span id="lock-status">未拖动</span><br>
   百分比紧贴数字（160%）且一直显示：在输入区点一下全选（直接打字或上下键调整），再点一下光标落到点的位置，之后再点还是光标（落到点的位置，不再全选）；拖选到东西则高亮拖的那一块（如只选 160% 里的 0 直接删），之后点一下变光标、再点还是光标；拖动但没选中任何东西、松开仍全选；键盘 Tab 进入也全选、键盘上下键调整、步进、拖动都保留 %；局部改一位（如选中 34% 的 4 改成 5）立刻变 35%、% 不消失；只有全选重输时输入过程中是纯数字，输入完成（回车/失焦）自动变回 80% 形式（系统默认知道是百分比）；上下箭头默认隐藏、移入输入区才显示；带单位选择两式（无图标/带图标）同为 %/mm/px，点开弹框选、切换保持实际间距；右侧操作区（单位选择/选项盒/下拉箭头/图标按钮）鼠标移入整块灰底圆角、文字变墨色，展开与键盘聚焦同态，禁用无效果；单位分割线高=单位文字字号×90%（小11.7/中12.6/大13.5）居中、不通高（样板 px 按 96dpi 换算、演示字号 4.2mm；宿主须接当前设备实际像素，见 API 已知边界）。<br>
   <b>选择框</b>：下拉单选/带图标/可搜索/多选点开弹框选，选中蓝色+对勾、不可选项灰色，打开时箭头翻转、外框变蓝，键盘上下键/回车/Esc 可操作，多选不关菜单并显示已选几项；勾选含未选/已选/半选/禁用，单选含未选/已选/禁用，开关含关/开/禁用，分段含选中/未选/禁用；尺寸与样式随顶部全局变量、正文只摆一份，状态规则与输入框一致（hover 深外框、操作蓝框、不可用灰字无反应）。
-  <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/40）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
+  <b>按钮</b>：实心主/次、线框、文字（蓝/中性）、危险实心/线框/文字、图标、图标+文字、按钮组、分裂下拉、整行；尺寸随顶部全局变量（26/32/42）、圆角随档位4/6/8，正文只摆一份、随顶部样式切换；hover加深或浅底、active再加深、键盘焦点蓝外圈、不可用灰色无反应、加载中转圈且不可重复点击。<br>
 <b>图标系统</b>：SEE 自有 SVG，只做线框/实心两种，不做双色渐变；像字体一样用，16/20/24 是 em 框、字面约占85–90%、与文字同基线，间距从 em 框边缘量；不做像素对齐，最小 em 16；线框描边随字重 400→1.68/500→2.02/700→2.71/900→3.38 单位（按汉字「十」笔画原粗细，Regular 约0.07em，不加粗），跟在哪个字重后面用哪档（正文400、按钮500、标题700），实心不分字重；共163个图标7类；输入框左距5/6/8、图标到文字8、右距5/6/8，按钮图标到文字6；目录可按中文/英文/用途搜索，可切风格、字重和预览尺寸（样式在顶部全局切换），点图标复制 SVG。<br>
 <b>表格全状态</b>：排序/筛选/搜索/多选半选/批量条/展开行/可编辑单元格/分页每页条数/密度随全局尺寸/列显隐/新增删除/合计，空/加载骨架/错误重试/无权限只读，固定表头首列横向滚动、斑马纹边框、分组合并表头、树形表格、单元格对齐省略换行链接标签开关；正文只摆一份，随顶部样式切换。<br>
 <b>图表全类型</b>：指标卡迷你趋势、柱状分组堆叠、横向条形、折线、面积、饼、环形、散点气泡、雷达、仪表、热力、漏斗、瀑布、K线、箱线、矩形树图，空/加载/错误状态；纯 SVG/CSS 无外部库，悬停看数值、点图例隐藏系列；正文只摆一份，随顶部样式切换。<br>

@@ -1,5 +1,5 @@
 {
-  "description": "SEE 组件库：桌面端三档 26/32/40 三样式 + 独立移动端组件库（Material Design 3）",
+  "description": "SEE 组件库：桌面端三档 26/32/42 三样式 + 独立移动端组件库（Material Design 3）",
   "engines": {
     "node": ">=18"
   },
@@ -19,7 +19,7 @@
     "test": "node scripts/build.mjs && node tests/run.mjs"
   },
   "type": "module",
-  "version": "4.15.53",
+  "version": "4.15.60",
   "browserslist": [
     "Chrome >= 118",
     "Edge >= 118",

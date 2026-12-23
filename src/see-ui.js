@@ -318,6 +318,41 @@ function emTextHTML(text){
   }
   return html;
 }
+/* EM 框字形居中校正（v4.15.60）：实测当前字体基线偏移，返回 em 单位平移量。
+   现状基线=(1em+fontAsc-fontDesc)/2（hhea 度量，现代 CJK 约 .93em）；
+   目标基线=框中心+(墨迹上伸-墨迹下伸)/2，使满格字墨迹中心与框中心重合
+   （约 .88em）。用墨迹实测而非表意基线：字体栈回退时度量字体与字形
+   字体可能不同，墨迹界始终是实际字形的。无墨迹界的浏览器兜底
+   -.05em（现代 CJK 通用值）；结果钳制 [-.15,.1] 防异常字体。 */
+const emShiftCache=new Map();
+function emShift(fontFamily,fontWeight){
+  const key=(fontWeight||400)+'|'+fontFamily;
+  if(emShiftCache.has(key))return emShiftCache.get(key);
+  let shift=-0.05;
+  try{
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.font=(fontWeight||400)+' 100px '+fontFamily;
+    const m=ctx.measureText('静夜思李白字国');
+    if(m.actualBoundingBoxAscent&&m.fontBoundingBoxAscent){
+      shift=(50+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2
+        -(100+m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2)/100;
+      shift=Math.max(-0.15,Math.min(0.1,shift));
+    }
+  }catch(_){}
+  emShiftCache.set(key,shift);
+  return shift;
+}
+/* 给 .em-text 容器写入 --em-shift（按其计算字体/字重）；纯拉丁文本
+   不校正（拉丁字形本就坐在基线上，EM 框只是参照）。宿主动态换字体/
+   文字后重调；init 自动处理页面已有 .em-text。 */
+function emAlign(el){
+  if(!el||!el.style||typeof el.style.setProperty!=='function')return;
+  if(!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(el.textContent||'')){
+    el.style.removeProperty('--em-shift');return;
+  }
+  const cs=getComputedStyle(el);
+  el.style.setProperty('--em-shift',emShift(cs.fontFamily,cs.fontWeight).toFixed(4)+'em');
+}
 function fieldHTML(size, type, value, variant){
   size=pick(size,['small','medium','large'],'medium');
   type=pick(type,['plain','icon','plain-unit','unit','slider','firstpage'],'icon');
@@ -1959,6 +1994,7 @@ function initSeeUI(root){
   initFixScrolls(root);
   initWhPairs(root);
   initMarginInputs(root);
+  (root||document).querySelectorAll&&((root||document).querySelectorAll('.em-text')||[]).forEach(emAlign);
 }
 /* 解绑 root 内（或全部）字段：移除全部监听、生成菜单与状态标记，可重新 init。
    返回解绑字段数。宿主移除 DOM 前调用，避免 document/window 监听残留。 */
@@ -1985,7 +2021,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.53', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.60', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());

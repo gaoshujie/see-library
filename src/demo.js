@@ -1,6 +1,6 @@
 /* SEE UI 演示脚本：仅组件库演示页使用，宿主页面不要引入。
    核心已包 IIFE，演示也只经 SeeUI 出口取函数/图标注册表，不吃全局。 */
-const {iconSVG,fieldHTML,selectHTML,labeledHTML,emTextHTML,icons:ICONS,iconWeights:ICON_WEIGHTS,iconGlyphStrokes:ICON_GLYPH_STROKES,setLocked:setFieldLocked}=window.SeeUI;
+const {iconSVG,fieldHTML,selectHTML,labeledHTML,emTextHTML,emAlign,icons:ICONS,iconWeights:ICON_WEIGHTS,iconGlyphStrokes:ICON_GLYPH_STROKES,setLocked:setFieldLocked}=window.SeeUI;
 const ICON_MAP=Object.fromEntries(ICONS.map(i=>[i[0],i]));
 /* 演示区：每种类型只摆一行，尺寸由顶部全局变量统一控制，不再小/中/大各摆一份 */
 function buildMainGrids(){
@@ -72,7 +72,7 @@ let applyGlobalStyleSize=null;
   const cur={env:'white-shadow',size:'large',state:'default'};
   const note=document.getElementById('gt-note');
   const ENV_LAB={grey:'灰底',white:'描边','white-shadow':'白阴影'};
-  const SIZE_LAB={small:'26',medium:'32',large:'40'};
+  const SIZE_LAB={small:'26',medium:'32',large:'42'};
   const STATE_LAB={default:'Default',hover:'Hover',focus:'Focus',disabled:'Disabled',error:'Error'};
   function apply(){
     stage.dataset.state=cur.state;
@@ -768,7 +768,7 @@ document.addEventListener('click', e=>{
 
  /* ---- 图标系统：占位填充 + 用法样板 + 可搜索目录 ---- */
  (function(){
-   document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);});
+   document.querySelectorAll('[data-em-text]').forEach(el=>{el.innerHTML=emTextHTML(el.dataset.emText);emAlign(el);});
    document.querySelectorAll('[data-preview-controls]').forEach(ctl=>{
      const host=ctl.closest('[data-true-demo]')||document;
      const font=ctl.querySelector('[data-preview-font]'),weight=ctl.querySelector('[data-preview-weight]'),text=ctl.querySelector('[data-preview-text]');
@@ -776,7 +776,7 @@ document.addEventListener('click', e=>{
      const sync=()=>{host.querySelectorAll('[data-em-text]').forEach(el=>{
        el.style.setProperty('--preview-font',font.value);
        el.style.setProperty('--preview-weight',weight.value);
-       el.innerHTML=emTextHTML(committed.trim()||'示例');});};
+       el.innerHTML=emTextHTML(committed.trim()||'示例');emAlign(el);});};
      [font,weight].forEach(el=>el.addEventListener('change',sync));
      /* 示例文字不实时生效（v4.15.42）：点「确定」/Enter 才变，点外部/Esc 放弃草稿 */
      const confirmText=()=>{committed=text.value;sync();closePops();
@@ -805,7 +805,7 @@ document.addEventListener('click', e=>{
        if(cap)cap.textContent='封顶 = '+h+' ÷ 2 = '+Math.round(h/2)+'px';
        host.querySelectorAll('[data-true-badge]').forEach(b=>{const px=+b.dataset.trueBadge;
          const over=1.25*px+33>h/2;
-         b.textContent='真实 '+px+'px · 方框边长=真实字号 · '+(over?'超封顶 '+Math.round(h/2)+'px · 格内滚动':'装得下 · 完整展示无滚动条');});};
+         b.textContent='方框边长 = '+(px*25.4/96).toFixed(2)+' mm = '+(px*72/96).toFixed(2)+' pt = 终端CSS '+px+'px'+(over?' · 格内滚动':'');});};
      if(input)input.addEventListener('input',sync);sync();
    });
    document.querySelectorAll('[data-see-icon]').forEach(el=>{
@@ -1278,7 +1278,7 @@ document.addEventListener('click', e=>{
        ['主题','data-theme="dark" / "auto"','浅色','与桌面共用顶部主题切换，令牌整套换暗色']]
       .map(r=>'<tr>'+r.map((c,i)=>'<td'+(i===0?' class="doc-api-name"':'')+'>'+c+'</td>').join('')+'</tr>').join('')
      +'</tbody></table><p class="doc-note">完整参数与边界见 docs/API.md 移动端一节。</p>';
-   const rows=[['data-size','small / medium / large','—','尺寸档位 26 / 32 / 40，圆角 4 / 6 / 8；顶部全局尺寸统一切换'],
+   const rows=[['data-size','small / medium / large','—','尺寸档位 26 / 32 / 42，圆角 4 / 6 / 8；顶部全局尺寸统一切换'],
     ['样式类','（默认灰底）/ .white 描边 / .white-shadow 白阴影','—','一个核心派生三种样式；只改组件本身，页面框架固定'],
     ['disabled','.disabled 或 disabled 属性','false','底色不变、只灰字，移入与点击都无反应'],
     ['aria-*','aria-label / aria-pressed / aria-expanded 等','—','图标按钮与状态组件必须有可读名称与状态']];
