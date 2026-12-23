@@ -82,33 +82,33 @@ function compatCss(){
   let out=tokens+'\n'+css;
   out=out.replace(/color-mix\(in srgb,var\((--see-[a-z0-9-]+)\)\s+([\d.]+)%,transparent\)/g,
     (_,name,pct)=>{const[r,g,b]=hexRgb(resolve(light[name]));return `rgba(${r},${g},${b},${pct/100})`;});
-  out=out.replace(/\.field:has\(>input:hover\) \.stepper/g,'.field>input:hover~.stepper');
-  out=out.replace(/\.field:has\(>input:focus\) \.stepper/g,'.field>input:focus~.stepper');
-  out=out.replace(/\.field\.disabled:has\(>input:hover\) \.stepper/g,'.field.disabled>input:hover~.stepper');
-  out=out.replace(/\.addon:has\(>\.adv-input:hover\) \.stepper/g,'.addon>.adv-input:hover~.stepper');
-  out=out.replace(/\.addon:has\(>\.adv-input:focus\) \.stepper/g,'.addon>.adv-input:focus~.stepper');
-  out=out.replace(/\.addon:has\(>\.adv-input\[readonly\]\) \.stepper,\.addon:has\(>\.adv-input:disabled\) \.stepper/g,'.addon>.adv-input[readonly]~.stepper,.addon>.adv-input:disabled~.stepper');
-  out=out.replace(/\.field:has\(>input\[readonly\]\) \.stepper/g,'.field>input[readonly]~.stepper');
-  out=out.replace(/\.field:has\(>input\[readonly\]\) \.drag(:hover)?/g,'.field.readonly .drag$1');
+  // 单核选择器 :is(.field,.addon) 的 :has 降级（compat 无 :has）
+  out=out.replace(/:is\(\.field,\.addon\):has\(>input:(hover|focus)\) \.stepper/g,':is(.field,.addon)>input:$1~.stepper');
+  out=out.replace(/:is\(\.field,\.addon\):has\(>\.adv-input:(hover|focus)\) \.stepper/g,':is(.field,.addon)>.adv-input:$1~.stepper');
+  out=out.replace(/,:is\(\.field,\.addon\):has\(\.drag\.dragging\)/g,'');
+  out=out.replace(/:is\(\.field,\.addon\)\.disabled:is\(:hover,:focus-within,:has\(\.drag\.dragging\)\)/g,
+    ':is(.field,.addon).disabled:is(:hover,:focus-within)');
+  out=out.replace(/:is\(\.field,\.addon\):has\(>\.adv-input:disabled\) :is\(\.pre,\.post\)/g,
+    ':is(.field,.addon)>.adv-input:disabled');
   out=out.replace(/\.chk:has\(input:disabled\)/g,'.chk input:disabled');
   out=out.replace(/\.seg label:has\(input:focus-visible\)/g,'.seg label input:focus-visible');
-  out=out.replace(/,\.field:has\(\.drag\.dragging\)/g,'');
-  out=out.replace(/\.field\.disabled:has\(\.drag\.dragging\)/g,'.field.disabled.dragging');
-  out=out.replace(/\.field\.white:has\(\.drag\.dragging\)/g,'.field.white.dragging');
-  out=out.replace(/\.field\.white-shadow:has\(\.drag\.dragging\)/g,'.field.white-shadow.dragging');
-  out=out.replace(/\.field\.white-shadow\.disabled:has\(\.drag\.dragging\)/g,'.field.white-shadow.disabled.dragging');
-  // 输入组错误/禁用整组框降级为内层输入红框（无 :has 时的近似）
-  out=out.replace(/\.addon(?:\.white-shadow)?:has\(\.adv-input\.err\)/g,'.addon .adv-input.err');
-  out=out.replace(/\.addon:has\(\.adv-input:disabled\)(?: \.pre,\.addon:has\(\.adv-input:disabled\) \.post)?/g,'.addon .adv-input:disabled');
-  // 前后缀下拉操作区悬停：compat 无 :has，降级为直接 hover（禁用下拉近似仍显灰底）
   out=out.replace(/\.addon-select-wrap:not\(:has\(\.addon-select:disabled\)\)/g,'.addon-select-wrap');
-  // 连体宽高连接块：compat 无 :has，描边/白阴影同面色与带按钮时连接块偏移降级为默认灰底居中
-  out=out.replace(/\.wh-pair\.locked:has\(>\.addon\.white\)::before,\s*\.wh-pair\.locked:has\(>\.addon\.white-shadow\)::before\{[^}]*\}/g,'');
+  out=out.replace(/:is\(\.field,\.addon\):has\(>\.adv-input:is\(\[readonly\],:disabled\)\) \.stepper/g,':is(.field,.addon)>.adv-input[readonly]~.stepper,:is(.field,.addon)>.adv-input:disabled~.stepper');
+  out=out.replace(/:is\(\.field,\.addon\)\.label-drag:has\([^\n]*\{[^}]*\}/g,'');
+  out=out.replace(/:is\(\.field,\.addon\)\.label-drag:has\([^\n]*\n[^\n]*\{[^}]*\}/g,'');
+  out=out.replace(/:is\(\.field,\.addon\):has\(\.adv-input\.err\)/g,':is(.field,.addon) .adv-input.err');
+  out=out.replace(/:is\(\.field,\.addon\):has\(\.adv-input:disabled\)[^{]*\{[^}]*\}/g,'');
+  out=out.replace(/\.addon:has\(\.adv-input:disabled\)[^{]*\{[^}]*\}/g,'');
+  out=out.replace(/,:is\(\.field,\.addon\)\.white:has\(\.drag\.dragging\)/g,',:is(.field,.addon).white.dragging');
+  out=out.replace(/,:is\(\.field,\.addon\)\.white-shadow:has\(\.drag\.dragging\)/g,',:is(.field,.addon).white-shadow.dragging');
+  out=out.replace(/:is\(\.field,\.addon\)\.white-shadow\.disabled:has\(\.drag\.dragging\)/g,':is(.field,.addon).white-shadow.disabled.dragging');
+  out=out.replace(/:is\(\.field,\.addon\):has\(>input\[readonly\]\) \.stepper/g,':is(.field,.addon)>input[readonly]~.stepper');
+  out=out.replace(/:is\(\.field,\.addon\):has\(>input\[readonly\]\) \.drag(:hover)?/g,':is(.field,.addon).readonly .drag$1');
+  out=out.replace(/\.wh-pair\.locked:has\(>:is\(\.field,\.addon\)\.white\)::before,\s*\.wh-pair\.locked:has\(>:is\(\.field,\.addon\)\.white-shadow\)::before\{[^}]*\}/g,'');
   out=out.replace(/\.wh-pair\.locked:has\(>\.wh-lock\)::before\{[^}]*\}/g,'');
-  // 标签拖拽只读/禁用无把手：compat 无 :has，降级保留把手光标（拖动本身仍被 JS 守卫）
-  out=out.replace(/\.addon:has\(>\.adv-input\[readonly\]\) \.drag-label,\.addon:has\(>\.adv-input:disabled\) \.drag-label\{[^}]*\}/g,'');
-  // 标签拖字段聚焦蓝框/只读无状态层：compat 无 :has，降级去掉（白框描边保留）
-  out=out.replace(/\.addon\.label-drag:has\([^)]*\)[^{]*\{[^}]*\}/g,'');
+  // 文字+下拉箭头按钮 :has 降级为显式标记（data-dropdown/preset-btn 同几何）
+  out=out.replace(/\.btn:not\(\.text\):has\(>svg\[data-icon-name="chevron-down-narrow"\]\),\s*\.btn:not\(\.text\):has\(>\[data-see-icon="chevron-down-narrow"\]\)\{[^}]*\}/g,
+    '.btn[data-dropdown]:not(.text),.btn.preset-btn{gap:4px;padding-left:calc(var(--sel-pad) - 1px);padding-right:calc(var(--sel-pad) - var(--icon)/32 - 1px)}');
   // 去 @scope 包裹并前缀化选择器（递归处理 @media/@supports，@keyframes 不动）
   const splitSel=sel=>{const out=[];let d=0,cur='';for(const ch of sel){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&!d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
   const prefixSel=sel=>splitSel(sel).map(s=>{s=s.trim();
@@ -150,7 +150,7 @@ if(compatCode.includes('@scope')||compatCode.includes('color-mix(')||compatCode.
   fail('compat css still needs @scope/color-mix/:has');
 writeFileSync(join(root,'dist/see-ui-compat.css'),compatOut);
 
-const page=(head,script)=>`<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>SEE 组件库 v${pkg.version}</title>\n${head}\n</head>\n<body class="see-ui">\n${body}${script}\n</body>\n</html>\n`;
+const page=(head,script)=>`\uFEFF<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>SEE 组件库 v${pkg.version}</title>\n${head}\n</head>\n<body class="see-ui">\n${body}${script}\n</body>\n</html>\n`;
 writeFileSync(join(root,'demo/index.html'),
   page('<link rel="stylesheet" href="../src/tokens.css">\n<link rel="stylesheet" href="../src/see-ui.css">\n<link rel="stylesheet" href="../src/mobile-tokens.css">\n<link rel="stylesheet" href="../src/see-mobile.css">\n<link rel="stylesheet" href="../src/demo.css">',
        '<script src="../src/see-ui.js"></script>\n<script src="../src/see-mobile.js"></script>\n<script src="../src/demo.js"></script>'));

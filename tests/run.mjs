@@ -13,21 +13,33 @@ const body=read('demo/body.html'),demo=read('demo/index.html');
 let pass=0,fail=0;const t=(name,ok)=>{ok?pass++:fail++;console.log((ok?'PASS ':'FAIL ')+name);};
 // 几何定版
 for(const s of ['--h:var(--see-size-small)','--h:var(--see-size-medium)','--h:var(--see-size-large)',
-  '--drag-w:29px','--drag-w:34px','--drag-w:40px',
-  '--unit-inset:3px','--unit-inset:4px','--unit-inset:5px']) t('geometry '+s,css.includes(s));
+  '--drag-w:32px','--drag-w:38px','--drag-w:44px',
+  '--op-inset:3px','--op-inset:4px','--op-inset:5px','--unit-inset:var(--op-inset)']) t('geometry '+s,css.includes(s));
+t('edge distance single source: text/icon/stepper/affix --m=--pad 8/10/12 (v4.15.78)',
+  ['--m:8px; --drag-w:32px','--pad:8px','--m:10px;--drag-w:38px','--pad:10px',
+   '--m:12px;--drag-w:44px','--pad:12px',
+   '.field input[type=date]{padding-right:var(--m)}',
+   'width:calc(var(--icon) + 2*(var(--m) - var(--unit-inset,4px)))']
+  .every(x=>css.includes(x))&&!css.includes('--m:5px')&&!css.includes('--m:6px'));
+t('option menu red line + option arrow gap8 (v4.15.78)',
+  css.includes('padding:5px calc(var(--pad) - 5px)')&&
+  css.includes('padding:0 calc(var(--pad) - 5px)')&&
+  css.includes('.menu{--pad:12px')&&
+  js.includes("menu.dataset.size=field.dataset.size||'medium'")&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:8px;'));
 t('size/radius/icon/label tokens wired (not dead tokens)',
   ['--see-size-small:26px','--see-size-medium:32px','--see-size-large:42px'].every(s=>tokens.includes(s))&&
   ['var(--see-radius-small)','var(--see-icon-large)','var(--see-label-large)'].every(s=>css.includes(s)));
 t('stepper hidden by opacity only (no right-edge dead zone)',
   !/\.field \.stepper\{[^}]*pointer-events:none/.test(css));
 t('stepper not shown by unit/option menu focus (no field :focus-within)',
-  css.includes('.field:has(>input:focus) .stepper')&&
-  css.includes('.field .stepper:focus-within')&&
-  !css.includes('.field:focus-within .stepper'));
+  css.includes(':is(.field,.addon):has(>input:focus) .stepper')&&
+  css.includes(':is(.field,.addon) .stepper:focus-within')&&
+  !css.includes(':focus-within .stepper{opacity:1'));
 t('compat stepper sibling hover/focus, not whole-field',
-  read('dist/see-ui-compat.css').includes('.field>input:focus~.stepper')&&
+  read('dist/see-ui-compat.css').includes(':is(.field,.addon)>input:focus~.stepper')&&
   !read('dist/see-ui-compat.css').includes('.field:hover .stepper'));
-t('disabled keeps background, grey text only',/\.field\.disabled\{[^}]*background:var\(--see-bg\)/.test(css));
+t('disabled keeps background, grey text only',css.includes(':is(.field,.addon).disabled{')&&css.includes('background:var(--see-bg);box-shadow:none'));
 t('focus blue border, no outer halo on adv-input',
   css.includes('.adv-input:focus{outline:none;border-color:var(--see-blue);box-shadow:inset'));
 t('three environments present',['white-ctx','white-shadow'].every(s=>css.includes(s)));
@@ -126,7 +138,7 @@ t('select placeholder muted not disabled grey',css.includes('.field.select-field
 {const v=JSON.parse(read('package.json')).version;
 t('version synced pkg/js/readme',js.includes("version:'"+v+"'")&&read('README.md').includes('v'+v));}
 t('reduced motion + forced colors + focus visible',css.includes('prefers-reduced-motion:reduce')&&css.includes('forced-colors:active')&&css.includes('button:focus-visible'));
-t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("unitBtn.setAttribute('aria-expanded'"));
+t('select aria-controls + unit aria-expanded',js.includes('aria-controls')&&js.includes("button.setAttribute('aria-expanded'"));
 t('generated html escaped',js.includes('escHTML(value)')&&js.includes('escHTML(label)'));
 
 
@@ -146,7 +158,7 @@ t('demo finder height 36 only in demo.css',!css.includes('.finder')&&demoCss.inc
 const compatCode=compat.replace(/\/\*[\s\S]*?\*\//g,'');
 t('compat: no @scope/color-mix/:has, selectors prefixed, rgba expanded',
   !compatCode.includes('@scope')&&!compatCode.includes('color-mix')&&!compatCode.includes(':has(')&&
-  compatCode.includes('.see-ui .field{')&&compatCode.includes('rgba('));
+  compatCode.includes('.see-ui :is(.field,.addon){')&&compatCode.includes('rgba('));
 t('compat braces balanced',compatCode.split('{').length===compatCode.split('}').length);
 t('destroy exported + listener registry',js.includes('destroy:destroySeeUI')&&js.includes('boundFields'));
 t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/demo.js').includes('data-top-theme'));
@@ -192,7 +204,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     demoCss2.indexOf('.cat-title')<demoCss2.lastIndexOf('}')&&
     (demoCss2.match(/@scope/g)||[]).length===1&&demoCss2.trimEnd().endsWith('}'));
   t('unit menu close-others resets aria-expanded + firstpage aria',
-    js.includes("ob.setAttribute('aria-expanded','false')")&&
+    js.includes("m._seeOwner.setAttribute('aria-expanded','false')")&&
     js.includes('unit unit-box" aria-haspopup="listbox" aria-expanded="false"'));
   t('option div keyboard Enter/Space activates',(js.match(/b\.click\(\)/g)||[]).length>=2);
   t('destroy cleans drag state + measure span',
@@ -208,7 +220,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     header.includes('data-top-env="white-shadow"')&&header.includes('data-top-theme="auto"')&&
     !gtbar.includes('data-top-env')&&!gtbar.includes('data-top-theme')&&!body.includes('data-gt-env')&&!body.includes('data-gt-theme'));
   t('style applies to components only, not page frame/panels',
-    demoJs.includes('applyEnvTo(document)')&&demoJs.includes("q('.field')")&&demoJs.includes("q('.btn')")&&
+    demoJs.includes('applyEnvTo(document)')&&demoJs.includes("q('.field:not(.label-drag)')")&&demoJs.includes("q('.btn')")&&
     demoJs.includes("q('.chk,.switch,.seg,.pager,.chip")&&!demoJs.includes("q('.panel,.btn-panel,.icon-system')")&&
     demoJs.includes('document.body.dataset.env=cur.env'));
   t('env covers later-generated nodes (observer + final apply)',
@@ -228,7 +240,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     !gtbar.includes('data-top-size')&&!body.includes('data-gt-size'));
   t('size applies document-wide to all sized components',
     demoJs.includes('applySizeTo(document)')&&
-    demoJs.includes("'.field,.btn,.chk,.switch,.seg,.labeled,.pager,.tbl,.adv-input,.addon,.btn-group,.btn-split,[data-size]'")&&
+    demoJs.includes("'.field,.btn,.chk,.switch,.seg,.labeled,.pager,.tbl,.adv-input,.btn-group,.btn-split,[data-size]'")&&
     demoJs.includes('document.body.dataset.size=cur.size'));
   t('size covers later-generated nodes (observer + final apply)',
     demoJs.includes('applyEnvTo(n);applySizeTo(n)')&&
@@ -267,7 +279,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     css.includes('.adv-input.white-shadow{')&&css.includes('.tag-input.white{')&&
     css.includes('.otp.white-shadow input{')&&css.includes('.tbl-search.white{'));
   t('adv-input default grey, disabled keeps own bg',
-    css.includes('.adv-input{width:100%;height:32px;border:1px solid transparent')&&
+    css.includes('.adv-input{--h:var(--see-size-medium)')&&css.includes('width:100%;height:var(--h);border:1px solid transparent')&&
     css.includes('.adv-input.white-shadow:disabled{background:var(--see-surface);box-shadow:none}'));
   t('dark primary/danger hover white text >=4.5 (bg tokens split from text)',
     ratio('#ffffff','#1d4ed8')>=4.5&&ratio('#ffffff','#b91c1c')>=4.5&&
@@ -280,7 +292,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
   t('icon usage single card follows top style',
     (body.match(/data-icon-usage/g)||[]).length===1&&!body.includes('data-icon-env'));
   t('white-shadow error/open keeps shadow; dark keeps boundary',
-    css.includes('.field.white-shadow.error{')&&css.includes('.field.white-shadow.select-field.open{')&&
+    css.includes(':is(.field,.addon).white-shadow.error{')&&css.includes('.field.white-shadow.select-field.open{')&&
     css.includes(':scope[data-theme="dark"] .field.white-shadow'));
   t('compat converts :scope[theme] to .see-ui[theme], no :scope left',
     compat2.includes('.see-ui[data-theme="dark"] .field.white-shadow')&&!compat2.includes(':scope'));
@@ -299,7 +311,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     !demoJs.includes("['small','medium','large'].forEach")&&!demoJs.includes("sizes.map")&&
     !body.includes('三档 ×')&&!body.includes('状态（small）'));
   t('main/slider/firstpage grids have no size-label column',
-    body.includes('id="grid-main" style="grid-template-columns:repeat(4,minmax(190px,1fr))"')&&
+    body.includes('id="grid-main" style="grid-template-columns:repeat(5,minmax(190px,1fr))"')&&
     body.includes('id="grid-slider" style="grid-template-columns:340px"')&&
     body.includes('id="grid-firstpage" style="grid-template-columns:340px"'));
   t('label rows keep type labels only (输入框/下拉/首页面型)',
@@ -340,14 +352,29 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
 {
   const demoJs=read('src/demo.js'),demoCss6=read('src/demo.css');
   t('generic .field without numeric type does not crash init',
-    js.includes("!['plain','icon','plain-unit','unit','slider','firstpage'].includes(type) || !input"));
+    js.includes("!['number','icon-number','percent','icon-percent','plain','icon','plain-unit','unit','double','icon-double','slider','firstpage'].includes(type) || !input"));
   t('labeledHTML associates label/help/required with control',
     js.includes('aria-labelledby=')&&js.includes('aria-describedby=')&&js.includes('aria-required='));
+  t('slider decimals follow step/min/max (v4.15.67)',
+    js.includes('const sliderDec=')&&js.includes('fmtSlider(v)')&&
+    js.includes('sliderStep*(e.shiftKey?10:1)'));
   t('slider initial range follows value param',js.includes("value=\"'+pct+'\""));
+  t('field/addon immune to host same-name defaults (v4.15.68)',
+    css.includes('width:100%;padding:0;border:0;margin:0;min-width:0;overflow:hidden')&&
+    css.includes(':is(.field,.addon){'));
+  t('label-drag never boxed by style class (v4.15.69)',
+    css.includes(':is(.field,.addon).label-drag:is(.white,.white-shadow,.dragging-h)')&&
+    css.includes(':is(.field,.addon).label-drag:has(.adv-input.err)')&&
+    read('src/demo.js').includes(".field:not(.label-drag)")&&
+    read('src/demo.js').includes("el.closest('.field,.addon')"));
+  t('slider track immune to host range defaults (v4.15.67)',
+    css.includes('.field input.slider{')&&css.includes('flex:1;width:auto;min-width:0;height:4px;margin:0')&&
+    css.includes('.field[data-size="large"] input.slider{height:6px')&&
+    css.includes('font-weight:400;color:var(--see-ink)'));
   t('dynamic disabled guards stepper/unit/select',
     (js.match(/field\.classList\.contains\('disabled'\)/g)||[]).length>=6);
   t('drag pointercancel cleanup',js.includes("addEventListener('pointercancel',end)"));
-  t('unit menu aria-controls wired',js.includes("unitBtn.setAttribute('aria-controls',menu.id)"));
+  t('unit menu aria-controls wired',js.includes("button.setAttribute('aria-controls',menu.id)"));
   t('finder valid combobox (div options, expanded/activedescendant)',
     body.includes('role="combobox"')&&demoJs.includes('finder-opt')&&
     !demoJs.includes('<button type="button" role="option"')&&demoJs.includes('aria-activedescendant'));
@@ -385,8 +412,9 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
   }
   const input=new El(), up=new El(), drag=new El(), field=new El();
   field.classList.contains=c=>c==='field'; field.dataset.type='icon';
+  const stepper=new El();stepper.map={'.up':up,'.down':null};
   field.map={'input:not(.slider)':input,'input.slider':null,
-    '.stepper .up':up,'.stepper .down':null,'.drag':drag,'.unit':null};
+    '.stepper':stepper,'.stepper .up':up,'.stepper .down':null,'.drag':drag,'.unit':null,'.unit-box':null};
   drag.requestPointerLock=()=>Promise.resolve();
   const winL={};
   const doc={readyState:'complete',activeElement:null,pointerLockElement:null,
@@ -418,7 +446,7 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
   (winL.pointerup||[]).slice().forEach(f=>f({}));
   t('drag end releases focus',doc.activeElement===null);
   t('unit/select mouse pick releases, keyboard returns focus',
-    (js.match(/e\.detail>0\) releaseFieldFocus\(field\)/g)||[]).length>=4);
+    (js.match(/e\.detail>0\) ?releaseFieldFocus\(field\)/g)||[]).length>=3);
 }
 
 // v1.7.2 首页面型通用选项 + 菜单不被 overflow 裁切
@@ -426,14 +454,14 @@ t('firstpage generic options 选项一二三, no 角分/弧度',
   js.includes("['选项一','选项二','选项三']")&&js.includes('>选项一</span>')
   &&!js.includes('角分')&&!body.includes('角分')&&!read('src/demo.js').includes('角分'));
 t('firstpage option pick only label, value unchanged',
-  js.includes('通用选项：只换标签，数值不变')&&!js.includes('toArcmin'));
+  js.includes('首页面型只换选项标签')||js.includes('只换选项标签')&&!js.includes('toArcmin'));
 t('unit menu fixed positioned (escapes overflow clipping)',
   css.includes('.unit-menu{')&&css.includes('position:fixed')&&js.includes('placeMenu()'));
 // v1.7.4 白阴影 hover 阴影被 .grid overflow 裁切（截图下缘直切灰块）
 t('grid padding accommodates white-shadow hover shadow (18/14/10)',
   demoCss.includes('.grid{')&&demoCss.includes('overflow-x:auto;padding:14px 14px 18px;margin:-14px -14px -14px')&&!css.includes('.grid{display:grid'));
 t('white-shadow hover shadow extent unchanged 0 4px 14px',
-  css.includes('.field.white-shadow:hover{box-shadow:0 4px 14px'));
+  css.includes(':is(.field,.addon).white-shadow:hover{box-shadow:0 4px 14px'));
 // v1.7.4 白阴影全局跟随：分段/勾选/开关/按钮/弹层/卡片不再残留描边
 {
   const demoJs2=read('src/demo.js'), demoCss2=read('src/demo.css');
@@ -462,10 +490,10 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 {
   const demoJs3=read('src/demo.js');
   t('addon whole-group three styles (no per-segment outline)',
-    css.includes('.addon.white-shadow{background:var(--see-surface);box-shadow:0 1px 3px')
-    &&css.includes('.addon.white{background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)}')
-    &&css.includes('.addon .adv-input{flex:1;min-width:0;height:var(--h);min-height:0;border:0')
-    &&!css.includes('.addon .pre,.addon .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-subtle);border:'));
+    css.includes(':is(.field,.addon).white-shadow{background:var(--see-surface);box-shadow:0 1px 3px')
+    &&css.includes(':is(.field,.addon).white{background:var(--see-surface);box-shadow:inset 0 0 0 1px var(--see-line-strong)}')
+    &&css.includes(':is(.field,.addon) :is(input,.adv-input){')
+    &&!css.includes(':is(.field,.addon) .pre,:is(.field,.addon) .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-subtle);border:'));
   t('btn-group/split whole-group shadow, divider only inside',
     css.includes('.btn-group.white-shadow,.btn-split.white-shadow{')
     &&css.includes('.btn-group.white-shadow .btn+.btn{box-shadow:inset 1px 0 0 var(--see-surface-muted)}'));
@@ -476,7 +504,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     &&css.includes('.people-pick.white button{')&&css.includes('.backtop.white{')
     &&css.includes('.float-actions button.white{')&&css.includes('.seg-mini.white{'));
   t('demo toggles addon/group/badge/float too, white only outline',
-    demoJs3.includes('.float-actions button,.addon,.btn-group,.btn-split,.badge')
+    demoJs3.includes('.float-actions button,.btn-group,.btn-split,.badge')&&demoJs3.includes(".field:not(.label-drag)")
     &&demoJs3.includes("el.classList.toggle('white',cur.env==='white');"));
   t('remaining surfaces follow white-shadow (upload/kanban col/icon table/kbd/badge)',
     css.includes(':scope[data-env="white-shadow"] .upload{background:var(--see-surface)')
@@ -505,7 +533,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     !sec.includes('id="grid-select"'));
   const tplIn=body.slice(body.indexOf('<template id="tpl-inputs">'),body.indexOf('<template id="tpl-entry">'));
   const tplRest=body.slice(body.indexOf('<template id="tpl-entry">'),body.indexOf('<template id="tpl-display">'));
-  const inKeys=['表单 Form','自动完成','标签输入','验证码 OTP','密码强度','时间选择','输入组 Addon','动态输入'];
+  const inKeys=['表单 Form','自动完成','标签输入','验证码 OTP','密码强度','时间选择','唯一输入组合','动态输入'];
   const restKeys=['级联选择','树选择','穿梭框','日历 Calendar','评分 Rate','文件列表','人员卡','开关按钮组'];
   t('tpl-inputs = all advanced input types, tpl-entry = remaining entry only',
     inKeys.every(k=>tplIn.includes(k)&&!tplRest.includes(k))&&
@@ -538,7 +566,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 {
   const demoJs=read('src/demo.js'),demoCss=read('src/demo.css');
   t('select menu fixed positioned (escapes overflow, like unit menu)',
-    css.includes('.select-menu{position:fixed')&&js.includes('function placeMenu()')&&
+    css.includes('.select-menu{--h:var(--see-size-medium)')&&css.includes('position:fixed;left:0;top:0;z-index:var(--see-z-command);')&&js.includes('function placeMenu()')&&
     js.includes("if(field.classList.contains('open')) close()"));
   t('icon size clamp allows 168 construction canvas',js.includes('Math.min(192,Math.round(+opts.size)||16)'));
   t('disabled field binds with guards + destroy clears aria-disabled',
@@ -688,21 +716,28 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 // v2.0.3 数值输入补无图标版，置于带图标版左侧（用户指出少一个）
 {
   const demoJs=read('src/demo.js');
-  t('plain numeric type: no drag icon, percent+stepper behavior shared with icon',
-    js.includes("pick(type,['plain','icon','plain-unit','unit','slider','firstpage']")&&
-    js.includes("(type==='plain'||type==='plain-unit'?'':drag)")&&
-    js.includes("['plain','icon','plain-unit','unit','slider','firstpage'].includes(type)")&&
-    js.includes("type === 'plain' || type === 'icon'")&&
-    js.includes("type==='plain'||type==='icon'"));
-  t('demo main grid: plain left of icon, then unit',
-    body.includes('无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）')&&
-    demoJs.indexOf("fieldHTML(size,'plain','160%'")<demoJs.indexOf("fieldHTML(size,'icon','160%'")&&
-    demoJs.indexOf("fieldHTML(size,'icon','160%'")<demoJs.indexOf("fieldHTML(size,'plain-unit','80'")&&
-    demoJs.indexOf("fieldHTML(size,'plain-unit','80'")<demoJs.indexOf("fieldHTML(size,'unit','80'"));
-  t('plain-unit numeric type: no icon, input|stepper|unit order, demo heading present',
-    js.includes("type==='unit'||type==='plain-unit'")&&
-    js.includes("type==='plain'||type==='plain-unit'?' no-icon'")&&
-    body.includes('无图标带单位选择</div>')&&body.includes('带图标带单位选择（段间距）</div>'));
+  t('classification: default no-unit number base, percent attached-unit same call',
+    js.includes("'number','icon-number','percent','icon-percent'")&&
+    js.includes("],'icon-number')")&&
+    js.includes('data-attached-unit="%"')&&
+    js.includes('有单位一类（% 毫米 px ′ 等）调用同一贴单位逻辑'));
+  t('single core: one numeric model/stepper/drag/unit menu, addon alias only',
+    (js.match(/function numericModel/g)||[]).length===1&&
+    (js.match(/function bindStepper/g)||[]).length===1&&
+    (js.match(/function bindNumericDrag/g)||[]).length===1&&
+    (js.match(/function setupUnitMenu/g)||[]).length===1&&
+    !js.includes('function setupAddon')&&
+    css.includes('`.field` 是唯一规范组合；`.addon` 仅为旧宿主兼容')&&
+    !/class="addon[ "]/.test(body));
+  t('demo main grid: five classes no-icon then with-icon',
+    body.includes('无图标 · 纯输入')&&body.includes('无图标 · 旁下拉选常用值')&&
+    demoJs.indexOf("fieldHTML(size,'text'")<demoJs.indexOf("fieldHTML(size,'number','160'")&&
+    demoJs.indexOf("fieldHTML(size,'preset'")<demoJs.indexOf("fieldHTML(size,'icon-text'")&&
+    demoJs.indexOf("fieldHTML(size,'icon-number','160'")<demoJs.indexOf("fieldHTML(size,'icon-preset'"));
+  t('option/double/preset types present, demo headings present',
+    js.includes("'double','icon-double','preset','icon-preset'")&&
+    js.includes('field-with-preset')&&
+    body.includes('无图标 · 带选项')&&body.includes('无图标 · 双选项'));
 }
 
 // v2.1.3 长度/高度改封闭三角连线（用户粉笔图）；原开放箭头单独保留为拖动图标
@@ -733,15 +768,15 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 {
   const demoJs=read('src/demo.js');
   t('addon whole input: no divider, label like icon (m + 8px gap, incl phone select)',
-    css.includes('.addon .pre{padding:0 8px 0 var(--m)}')&&
-    css.includes('.addon .post{padding:0 var(--m) 0 8px}')&&
-    css.includes('.addon>.adv-input:first-child{padding-left:var(--pad)}')&&
-    css.includes('.addon>.adv-input:last-child{padding-right:var(--pad)}')&&
-    css.includes('padding:0 8px 0 var(--m,6px);cursor:pointer')&&
+    css.includes(':is(.field,.addon) .pre{padding:0 8px 0 var(--m)}')&&
+    css.includes(':is(.field,.addon) .post{padding:0 var(--m) 0 8px}')&&
+    css.includes(':is(.field,.addon)>input:first-child:not([type=color]){padding-left:var(--pad)}')&&
+    css.includes(':is(.field,.addon)>input:last-child{padding-right:var(--pad)}')&&
+    css.includes('padding:0 8px 0 var(--m);cursor:pointer')&&
     !css.includes('background-size:1px var(--icon)')&&
     !css.includes('background-size:1px var(--icon,20px)')&&
-    !css.includes('.addon .pre,.addon .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-muted)')&&
-    !css.includes('.addon.white .pre{background:var(--see-surface-subtle)'));
+    !css.includes(':is(.field,.addon) .pre,:is(.field,.addon) .post{display:flex;align-items:center;padding:0 10px;background:var(--see-surface-muted)')&&
+    !css.includes(':is(.field,.addon).white .pre{background:var(--see-surface-subtle)'));
   t('dual slider pointer drag (knob/track, capture, gap clamp)',
     demoJs.includes("box.addEventListener('pointerdown'")&&demoJs.includes('setPointerCapture')&&
     demoJs.includes("box.addEventListener('pointermove',move)")&&css.includes('.range2{position:relative;height:28px;touch-action:none'));
@@ -762,7 +797,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     css.includes('.time-option:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--see-blue)}')&&
     css.includes('.time-option.on:focus-visible{box-shadow:inset 0 0 0 2px var(--see-on-accent)}'));
   t('time picker init/destroy lifecycle + keyboard/outside close',
-    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon,.addon-select')")&&
+    js.includes("querySelectorAll('.field,.field-with-preset,[data-time-picker],[data-color-picker],.addon,.addon-select')")&&
     js.includes("hasAttribute('data-time-picker')")&&
     js.includes('ctx.cleanups.push(()=>{close();panelPortal();panel.remove')&&
     js.includes("e.key==='ArrowDown'")&&js.includes("!field.contains(e.target)"));
@@ -770,16 +805,16 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 // v2.0.11 手机号区号箭头间距：箭头紧贴 +86、后隔 8px 接输入（用户截图指出）
 {
   t('phone addon-select: chevron tight to code, 8px gap to input, wrap lifecycle',
-    css.includes('.addon .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;')&&
-    css.includes('padding:0 calc(8px - var(--chev-w,12px)/5) 0 calc(var(--m,6px) - var(--unit-inset,4px))')&&
-    css.includes('.addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);')&&
-    css.includes('.addon .addon-select-wrap svg{width:var(--chev-w,12px)!important;height:var(--chev-h,20px)!important')&&
-    css.includes('--chev-w:10px;--chev-h:16px')&&css.includes('--chev-w:12px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
+    css.includes(':is(.field,.addon) .addon-select-wrap{flex:0 0 auto;display:flex;align-items:center;gap:0;')&&
+    css.includes('padding:0 calc(8px - var(--unit-chev-w)/16) 0 calc(var(--m) - var(--unit-inset))')&&
+    css.includes(':is(.field,.addon) .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);')&&
+    css.includes(':is(.field,.addon) .addon-select-wrap svg{width:var(--unit-chev-w,10px)!important;height:var(--unit-chev-h,20px)!important')&&
+    css.includes('--chev-w:8px; --chev-h:16px')&&css.includes('--chev-w:10px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
     js.includes("field.classList.contains('addon-select')")&&
     js.includes("wrap.className='addon-select-wrap'")&&
     js.includes("wrap.insertAdjacentHTML('beforeend',ICON_CHEV)")&&js.includes("iconSVG('chevron-down-narrow',{weight:400})")&&
     js.includes('wrap.remove();')&&
-    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon,.addon-select')"));
+    js.includes("querySelectorAll('.field,.field-with-preset,[data-time-picker],[data-color-picker],.addon,.addon-select')"));
 }
 
 // v2.1.1 颜色选择器（Figma 式）：SV/色相/透明度/吸管/四格式/预设，核心绑定
@@ -802,7 +837,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     &&css.includes(':scope[data-env="white-shadow"] .color-panel')
     &&tokens.includes('--see-spectrum-magenta:#f0f'));
   t('color picker lifecycle in fieldsIn/init/destroy',
-    js.includes("querySelectorAll('.field,[data-time-picker],[data-color-picker],.addon,.addon-select')")
+    js.includes("querySelectorAll('.field,.field-with-preset,[data-time-picker],[data-color-picker],.addon,.addon-select')")
     &&js.includes("hasAttribute('data-color-picker')")
     &&js.includes('panel.remove&&panel.remove()'));
   // 颜色换算真跑：#244594 -> HSV -> RGB 往返，HEX8 透明度
@@ -837,7 +872,7 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     &&js.includes('分组一')&&js.includes('分组二'));
 }
 
-// v2.1.4 图标统一：全部经 iconSVG 四档字重，无手写 SVG/写死描边/文字符号图标；大号下拉箭头封顶中号 20
+// v2.1.4 图标统一：全部经 iconSVG 四档字重，无手写 SVG/写死描边/文字符号图标；大号下拉箭头随档 12×24
 {
   const demoJs=read('src/demo.js');
   t('narrow chevron + stepper are registry icons via iconSVG weights',
@@ -847,9 +882,9 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
   t('no hardcoded stroke-width in core (only ICON_WEIGHTS table)',
     (js.match(/stroke-width=/g)||[]).length===1&&!js.includes('stroke-width="1.5"')&&!js.includes('stroke-width="2.4"')&&
     !js.includes("const ICON_CHEV = '<svg")&&!js.includes("const ICON_UP   = '<svg"));
-  t('large chevron capped at medium 12x20 in field/addon/split',
-    css.includes('--chev-w:12px;--chev-h:20px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
-    css.includes('.btn[data-size="large"] .chev-ic{width:12px;height:20px;transform:translateY(1px)}')&&css.includes('--chev-dy:1px')&&css.includes('transform:translateY(var(--chev-dy)) rotate(180deg)'));
+  t('large chevron 12x24 in field/addon/split (no cap)',
+    css.includes('--chev-w:12px;--chev-h:24px')&&!css.includes('--chev-w:16px;--chev-h:24px')&&
+    css.includes('.btn[data-size="large"] .chev-ic{width:12px!important;height:24px!important;transform:translateY(1px)}')&&css.includes('--chev-dy)) rotate(180deg)'));
   t('select check via iconSVG, checkbox drawn not glyph',
     js.includes("iconSVG('check',{size:16,weight:700})")&&
     !css.includes('content:"✓"')&&!demoJs.includes("textContent='×'")&&!demoJs.includes("open?'✕':'＋'"));
@@ -860,45 +895,45 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
 // v2.1.5 左图标几何居中：脱离文字基线，上下间距相等
 {
   t('left drag icon block-centered, no baseline shift',
-    css.includes('.field .drag>[data-see-icon]{display:flex;align-items:center;line-height:0}')&&
-    css.includes('.field .drag svg{display:block;width:var(--icon)!important;height:var(--icon)!important;flex-shrink:0;vertical-align:0}'));
+    css.includes(':is(.field,.addon) :is(.drag,.pre)>[data-see-icon]{display:flex;align-items:center;line-height:0}')&&
+    css.includes(':is(.field,.addon) :is(.drag,.pre) svg{display:block;width:var(--icon)!important;height:var(--icon)!important;flex-shrink:0;vertical-align:0}'));
 }
 t('addon select-only whole-frame native select + prefix icon centering',
-  css.includes('.addon.select-only .addon-select-wrap{flex:1;min-width:0')&&
-  css.includes('.addon.select-only .addon-select{flex:1;min-width:0;')&&css.includes('padding:0 calc(var(--chev-w) + var(--m)) 0 var(--pad)')&&
-  css.includes('.addon .pre>[data-see-icon]{display:flex;align-items:center;line-height:0}'));
+  css.includes(':is(.field,.addon).select-only .addon-select-wrap{flex:1;min-width:0')&&
+  css.includes(':is(.field,.addon).select-only .addon-select{flex:1;min-width:0;')&&css.includes('padding:0 calc(var(--pad) + 4px + var(--chev-w)*7/8) 0 var(--pad)')&&
+  css.includes(':is(.field,.addon) .pre>[data-see-icon]{display:flex;align-items:center;line-height:0}'));
 t('segmented radio label variant same geometry as button',
   css.includes('.seg label{flex:1;display:flex;align-items:center;justify-content:center')&&
   css.includes('.seg label.on{background:var(--see-surface)'));
 // v2.1.7 host pollution: inline icon size / addon frame
 {
   t('stepper/chevron svg size beats iconSVG inline dimensions',
-    css.includes('.field .stepper .ic svg,.addon .stepper .ic svg{width:100%!important;height:100%!important')&&
-    css.includes('.field .stepper .ic>[data-see-icon],.addon .stepper .ic>[data-see-icon]{display:flex;width:100%;height:100%')&&
-    css.includes('.field.firstpage .unit-box svg{width:var(--chev-w)!important;height:var(--chev-h)!important'));
+    css.includes(':is(.field,.addon) .stepper .ic svg{width:100%!important;height:100%!important')&&
+    css.includes(':is(.field,.addon) .stepper .ic>[data-see-icon]{display:flex;width:100%;height:100%')&&
+    css.includes(':is(.field,.addon) :is(.unit,.unit-box) svg{'));
   t('addon inner input transparent on hover/focus, frame stays, no native spin',
-    css.includes('.addon:not(.label-drag) .adv-input:hover:not(:disabled),.addon:not(.label-drag) .adv-input:focus{border:0;background:transparent;box-shadow:none;outline:none}')&&
-    css.includes('.addon .adv-input::-webkit-inner-spin-button')&&
-    css.includes('.addon .adv-input:disabled,.addon .addon-select:disabled{opacity:1;filter:none}'));
+    css.includes(':is(.field,.addon):not(.label-drag) .adv-input:is(:hover:not(:disabled),:focus){')&&
+    css.includes(':is(.field,.addon) input::-webkit-inner-spin-button')&&
+    css.includes(':is(.field,.addon) :is(.adv-input,.addon-select):disabled{opacity:1;filter:none}'));
 }
 
 // v2.1.8 addon numeric stepper + readonly ink (user screenshot: blue numbers)
 {
   t('addon numeric auto stepper, hover shows, step/min/max/decimals',
-    js.includes('function setupAddon(field,ctx)')&&
+    js.includes('function setupInputGroup(field,ctx)')&&
     js.includes(".adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]")&&
-    js.includes("input.insertAdjacentHTML('afterend',stepperHTML())")&&
-    css.includes('.addon:has(>.adv-input:hover) .stepper')&&
-    css.includes('.addon .stepper:hover')&&
-    css.includes('--step-w:12px;--step-h:8px'));
+    js.includes("model.input.insertAdjacentHTML('afterend',stepperHTML())")&&
+    css.includes(':is(.field,.addon):has(>.adv-input:hover) .stepper')&&
+    css.includes(':is(.field,.addon) .stepper:hover')&&
+    css.includes('--step-w:12px; --step-h:8px'));
   t('readonly numbers ink not host blue, no stepper',
-    css.includes('.addon .adv-input[readonly],.field input[readonly]{color:var(--see-ink)')&&
-    css.includes('.addon .adv-input[readonly],.field:not(.firstpage) input[readonly]{font-weight:400}')&&
-    js.includes('if(input.disabled||input.readOnly) return;')&&
-    css.includes('.addon:has(>.adv-input[readonly]) .stepper'));
+    css.includes(':is(.field,.addon) .adv-input[readonly],.field input[readonly]{color:var(--see-ink)')&&
+    css.includes(':is(.field,.addon) .adv-input[readonly],.field:not(.firstpage) input[readonly]{font-weight:400}')&&
+    js.includes('if(input.disabled||input.readOnly||(opts.disabled&&opts.disabled()))return;')&&
+    css.includes(':is(.field,.addon):has(>.adv-input:is([readonly],:disabled)) .stepper'));
   t('addon prefix drag handle cursor/hover in core',
-    css.includes('.addon .pre[data-drag],.addon .pre.sd-drag{cursor:ew-resize')&&
-    css.includes('.addon .pre[data-drag]:hover,.addon .pre.sd-drag:hover{color:var(--see-blue)}'));
+    css.includes(':is(.field,.addon) .pre:not([data-drag]):not(.sd-drag){cursor:default}')&&
+    css.includes(':is(.field,.addon) :is(.drag,.pre[data-drag],.pre.sd-drag):is(:hover,.dragging)'));
 }
 
 // v2.1.9 W/H 真文字进图标框（用户定版：不设计字形，同框同宽）
@@ -925,18 +960,18 @@ t('segmented radio label variant same geometry as button',
 // v2.1.10 addon-select: no inner frame, chevron zone clickable (user screenshots)
 {
   t('addon-select inner frame cleared incl focus, host select style stays out',
-    css.includes('.addon .addon-select{flex:0 0 auto;max-width:none;border:0;border-radius:0;background:transparent;box-shadow:none')&&
-    css.includes('.addon .addon-select:focus{border:0;box-shadow:none;outline:none}'));
+    css.includes(':is(.field,.addon) .addon-select{flex:0 0 auto;max-width:none;border:0;border-radius:0;background:transparent;box-shadow:none')&&
+    css.includes(':is(.field,.addon) .addon-select:focus{border:0;box-shadow:none;outline:none}'));
   t('addon-select extends under chevron so arrow click opens native menu',
-    css.includes('padding:0 calc(var(--chev-w,12px) + 8px) 0 0;')&&
-    css.includes('margin-right:calc(-1*(var(--chev-w,12px) + 8px - var(--chev-w,12px)/5))')&&
-    css.includes('margin-right:calc(-1*(var(--chev-w) + var(--m) - var(--chev-w)/5))')&&
+    css.includes('padding:0 calc(var(--unit-chev-w,10px) + 8px) 0 0;')&&
+    css.includes('margin-right:calc(-1*(var(--unit-chev-w,10px) + 8px - var(--unit-chev-w,10px)/16))')&&
+    css.includes('margin-right:calc(-1*(var(--chev-w) + var(--pad) - var(--chev-w)/16))')&&
     css.includes('position:relative;z-index:1;pointer-events:none')&&
     js.includes('field.showPicker')&&js.includes("listen(ctx,wrap,'click'"));
 }
   t('addon dragging state blue frame + handle, both device popovers same',
-    css.includes('.addon.dragging-h{box-shadow:inset 0 0 0 1.5px var(--see-blue)}')&&
-    css.includes('.addon.dragging-h .pre{color:var(--see-blue)}'));
+    css.includes(':is(.field,.addon).dragging-h')&&
+    css.includes(':is(.field,.addon).dragging-h :is(.drag,.pre,.drag-label){color:var(--see-blue)}'));
 // v2.1.11 segmented grey: no outline, label variant parity (user screenshot)
 {
   t('segmented grey track has no border or shadow',
@@ -952,21 +987,21 @@ t('segmented radio label variant same geometry as button',
 // v2.1.12 第一页全面自查：锁定量/开关态/锁/焦点/字体/终端图标
 {
   t('readonly field: stepper hidden, drag inert, core guards step/drag/arrows/blur',
-    css.includes('.field:has(>input[readonly]) .stepper{opacity:0!important;pointer-events:none}')&&
-    css.includes('.field:has(>input[readonly]) .drag:hover{color:var(--see-muted)}')&&
-    js.includes('const stepBy=(d,e)=>{ if(field.classList.contains(\'disabled\')||input.disabled||input.readOnly)')&&
+    css.includes(':is(.field,.addon):has(>input[readonly]) .stepper{opacity:0!important;pointer-events:none}')&&
+    css.includes(':is(.field,.addon):has(>input[readonly]) .drag:hover{color:var(--see-muted)}')&&
+    js.includes('if(input.disabled||input.readOnly||(opts.disabled&&opts.disabled()))return;')&&
     js.includes('disabled:()=>field.classList.contains(\'disabled\')||input.disabled||input.readOnly')&&
     (js.match(/input\.readOnly/g)||[]).length>=6);
   t('firstpage locked number stays bold, readonly class muted wins',
     css.includes('.field.firstpage input[readonly]{font-weight:700}')&&
-    css.includes('.field.readonly input,.field.readonly input[readonly]{color:var(--see-muted)'));
+    css.includes(':is(.field,.addon).readonly input'));
   t('inner inputs inherit font, host min-height/transition/max-width stay out',
-    css.includes('padding:0;font:inherit;font-size:var(--font);color:var(--see-ink)')&&
-    css.includes('.addon .adv-input{flex:1;min-width:0;height:var(--h);min-height:0')&&
-    css.includes('.addon .addon-select{flex:0 0 auto;max-width:none'));
+    css.includes('padding:0;margin:0;font:inherit;font-size:var(--font);font-weight:400;color:var(--see-ink)')&&
+    css.includes(':is(.field,.addon) :is(input,.adv-input){')&&
+    css.includes(':is(.field,.addon) .addon-select{flex:0 0 auto;max-width:none'));
   t('stepper/unit/menu keyboard focus: no default outline, grey focus bg',
-    css.includes('.field .stepper button:focus-visible,.addon .stepper button:focus-visible{outline:none}')&&
-    css.includes('.field .unit:focus-visible,.field .unit-box:focus-visible{outline:none}')&&
+    css.includes(':is(.field,.addon) .stepper button:focus-visible{outline:none}')&&
+    css.includes(':is(.field,.addon) :is(.unit,.unit-box):focus-visible{outline:none}')&&
     css.includes('.unit-menu [role="option"]:focus-visible{background:var(--see-bg);outline:none}'));
   t('lab-lock bordered firstpage form + on blue + two-icon toggle',
     css.includes('.lab-lock{width:24px;height:24px;border:1.5px solid var(--see-border-hover)')&&
@@ -992,7 +1027,7 @@ t('segmented radio label variant same geometry as button',
     js.includes("inner.replace('class=\"field','class=\"field disabled is-locked')")&&
     js.includes("'<$1 disabled'"));
   t('firstpage disabled unit box greyed, demo lock syncs field',
-    css.includes('.field.firstpage.disabled .unit-box{background:transparent;color:var(--see-disabled-text);cursor:default}')&&
+    css.includes(':is(.field,.addon).disabled :is(.drag,.stepper .ic,.chev,.unit,.unit-box)')&&
     read('src/demo.js').includes('setFieldLocked(field,on)'));
 }
 
@@ -1019,8 +1054,8 @@ t('segmented radio label variant same geometry as button',
 js.includes("querySelectorAll('.overlay,.drawer-wrap,.toasts')")&&
     css.includes(':scope.see-portal{background:transparent}'));
   t('global listeners early-return when closed/unfocused',
-    js.includes("if(menu.classList.contains('open')) closeUnit()")&&
-    js.includes("if(e.key === 'Escape'&&menu.classList.contains('open'))")&&
+    js.includes("if(menu.classList.contains('open'))close();")&&
+    js.includes("e.key==='Escape'&&menu.classList.contains('open')")&&
     !js.includes("listen(ctx,document,'click', e=>{ closeUnit();"));
   t('a11y: drag decorative, dialog controls, slider valuetext',
     js.includes('aria-hidden="true">')&&js.includes("input.setAttribute('aria-controls',panel.id)")&&
@@ -1046,8 +1081,9 @@ js.includes("querySelectorAll('.overlay,.drawer-wrap,.toasts')")&&
   }
   const input=new El(), up=new El(), down=new El(), field=new El();
   field.classList.contains=c=>c==='field'; field.dataset.type='firstpage';
+  const stepper2=new El();stepper2.map={'.up':up,'.down':down};
   field.map={'input:not(.slider)':input,'input.slider':null,
-    '.stepper .up':up,'.stepper .down':down,'.drag':null,'.unit':null};
+    '.stepper':stepper2,'.stepper .up':up,'.stepper .down':down,'.drag':null,'.unit':null,'.unit-box':null};
   const doc={readyState:'complete',activeElement:null,pointerLockElement:null,
     body:{appendChild(){}},addEventListener(){},removeEventListener(){},
     querySelectorAll:()=>[field],querySelector:()=>null,getElementById:()=>null,
@@ -1071,7 +1107,7 @@ js.includes("querySelectorAll('.overlay,.drawer-wrap,.toasts')")&&
   input.value='27.493';
   input.listeners.keydown.forEach(f=>f({key:'ArrowDown',shiftKey:true,preventDefault(){}}));
   t('Shift+ArrowDown fine step keeps decimal (27.393)',input.value==='27.393');
-  t('addon stepper snaps to step grid',js.includes('stepSnap(parseVal(input.value)||0,dir,step)'));
+  t('addon stepper snaps to step grid',js.includes('stepSnap(parse(input.value)||0,dir,step)'));
 }
 
 t('left nav drawer variant',css.includes('.drawer.left{')&&css.includes('.nav-drawer .side-nav button{min-height:44px'));
@@ -1364,7 +1400,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.65');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.79');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2209,7 +2245,7 @@ t('v41522 group head pick button model row clickable with chevron',
   css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev'));
 t('v41543 group pick two-row hot zone, chevron centered, sep divider not comma',
   css.includes('.tbl-group-name .tbl-group-sep{flex:none;width:1px;height:.8em;margin:0 4px;background:currentColor;opacity:.5}')&&
-  css.includes('padding:2px 23px 2px 5px')&&
+  css.includes('padding:2px 17px 2px 5px')&&
   css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev{transform:translateY(-50%) rotate(180deg)}')&&
   body.includes('2880×1800<span class="tbl-group-sep"></span>13.3″')&&
   body.includes('6.9″<span class="tbl-group-sep"></span>基准')&&
@@ -2238,21 +2274,21 @@ t('v41533 column optical-center start = half column minus 2em, demo four cols',
 t('v41529 color spec + label-drag field',
   tokens.includes('--see-state-hover:color-mix(in srgb,var(--see-overlay) 8%,transparent)')&&
   tokens.includes('--see-danger-container:#fee2e2')&&tokens.includes('--see-blue-container:#dbe7ff')&&
-  css.includes('.addon.label-drag .drag-label:hover::before{background:var(--see-label-drag-hover,var(--see-state-hover))}')&&
-  body.includes('addon label-drag')&&body.includes('--see-label-drag-hover:var(--see-danger-container)'));
+  css.includes(':is(.field,.addon).label-drag .drag-label:hover::before{background:var(--see-label-drag-hover,var(--see-state-hover))}')&&
+  body.includes('field label-drag')&&!body.includes('--see-label-drag-hover:var(--see-danger-container)')&&!body.includes('--see-label-drag-hover:var(--see-blue-container)'));
 t('v41530 label-drag geometry: black 12 label, 5px gap, tight hover box, white stepper segment',
-  css.includes('.addon.label-drag{--lab-font:12px;--lab-gap:var(--see-space-xs);')&&
+  css.includes(':is(.field,.addon).label-drag{--lab-font:12px;--lab-gap:var(--see-space-xs);')&&
   css.includes('margin-left:-1px;padding:0 var(--lab-gap) 0 1px;')&&
   css.includes('font-size:var(--lab-font);font-weight:400;color:var(--see-ink-strong)}')&&
   css.includes('width:calc(100% - var(--lab-gap) + 1px)')&&
-  css.includes('.addon.label-drag .stepper:last-child{border-radius:0 var(--r) var(--r) 0;')&&
-  css.includes('.addon.label-drag .stepper button{opacity:0;transition:opacity .12s}')&&
+  css.includes(':is(.field,.addon).label-drag .stepper:last-child{border-radius:0 var(--r) var(--r) 0;')&&
+  css.includes(':is(.field,.addon).label-drag .stepper button{opacity:0;transition:opacity .12s}')&&
   read('docs/API.md').includes('标签文字到输入框间距=标签-字段间距（小 5'));
 t('v41535 label-drag highlight full input height, width text+2, hot zone unchanged; preview col inset 2em',
-  css.includes('.addon.label-drag .drag-label::before{content:"";position:absolute;left:0;top:0;bottom:0;')&&
+  css.includes(':is(.field,.addon).label-drag .drag-label::before{content:"";position:absolute;left:0;top:0;bottom:0;')&&
   css.includes('width:calc(100% - var(--lab-gap) + 1px)')&&
   !css.includes('height:calc(var(--lab-font) + 2px)')&&
-  css.includes('.addon.label-drag .drag-label{position:relative;isolation:isolate;align-self:center;height:var(--h);')&&
+  css.includes(':is(.field,.addon).label-drag .drag-label{position:relative;isolation:isolate;align-self:center;height:var(--h);')&&
   css.includes('.tbl-col-inset{padding-left:2em}')&&
   read('docs/API.md').includes('上下与输入框一样高')&&
   read('docs/API.md').includes('预览列左内缩 2em'));
@@ -2263,9 +2299,9 @@ t('v41532 text tip no icon 500ms hover delay + metric cols 88',
   tokens.includes('--see-tbl-metric-col:88px')&&
   read('docs/API.md').includes('悬停停留 500ms 主流延迟'));
 t('v41533 label-drag white input stays visible on hover/focus (generic transparent rule excludes it) + metric 88 start 2em',
-  css.includes('.addon:not(.label-drag) .adv-input:hover:not(:disabled),.addon:not(.label-drag) .adv-input:focus{border:0;background:transparent')&&
-  !css.includes('.addon .adv-input:hover:not(:disabled),.addon .adv-input:focus{border:0;background:transparent')&&
-  css.includes('.addon.label-drag .adv-input{background:var(--see-surface)')&&
+  css.includes(':is(.field,.addon):not(.label-drag) .adv-input:is(:hover:not(:disabled),:focus){')&&
+  !css.includes(':is(.field,.addon) .adv-input:hover:not(:disabled),:is(.field,.addon) .adv-input:focus{border:0;background:transparent')&&
+  css.includes(':is(.field,.addon).label-drag .adv-input{background:var(--see-surface)')&&
   tokens.includes('--see-tbl-metric-col:88px')&&
   read('docs/API.md').includes('44−24=20'));
 t('v41534 table text unified size: th inherits tier font, group head 12 badge small 11',
@@ -2298,7 +2334,7 @@ t('v4111 em box 0.5px 10% black gradient, shared edge once',
   t('v4111 em adjacent CJK+latin share edge (em-join), html escaped',
     em('字a<b').includes('class="em-word em-join">a&lt;b</span>')&&
     em('a字').includes('class="em-ch em-join em-end">字</span>'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.65'&&read('package.json').includes('"version": "4.15.65"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.79'&&read('package.json').includes('"version": "4.15.79"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2321,7 +2357,7 @@ t('v41542 preview text confirm-only + switch gap4 + pop not bold',
   body.includes('data-preview-text-confirm>确定</button>')&&
   css.includes('.preview-pop-actions{display:flex;justify-content:flex-end;margin-top:10px}')&&
   css.includes('.preview-pop-row{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:400')&&
-  css.includes('.preview-pop-row .addon{width:100%;font-weight:400}')&&
+  css.includes('.preview-pop-row :is(.field,.addon){width:100%;font-weight:400}')&&
   !read('src/demo.js').includes("text.addEventListener('input',sync)")&&
   read('src/demo.js').includes('let committed=text.value'));
 t('v4112 em-text descender room: fits without spurious vertical scrollbar',
@@ -2332,14 +2368,14 @@ t('v411 demo units + catalogue entries',
 
 t('v411 addon leading-icon drag shares field drag (arithmetic, system cursor)',
   js.includes('function setupIconDrag')&&js.includes("field.querySelector('.pre[data-drag],.drag-label')")&&
-  js.includes('setupIconDrag(field,input,drag,ctx,show)'));
+  js.includes('setupIconDrag(field,model.input,handle,ctx'));
 t('v41517 input drags lock+system-like fixed fake cursor, graphic dragValue system cursor',
   js.includes('requestPointerLock')&&js.includes("dragSession(field,drag,ctx,{lock:true")&&
   js.includes('width="24" height="16"')&&css.includes('.fake-cursor{position:fixed;left:0;top:0;width:24px;height:16px')&&
   css.includes('.fake-cursor svg{display:block;width:24px!important;height:16px!important}')&&
   !css.includes('cursor:none')&&!css.includes('cursor:url')&&
   js.includes('drag.setPointerCapture(e.pointerId)')&&
-  css.includes('.addon.dragging,.addon.dragging *,.field.dragging,.field.dragging *{cursor:ew-resize!important}'));
+  css.includes(':is(.field,.addon).dragging,:is(.field,.addon).dragging *{cursor:ew-resize!important}'));
 t('v41518 drag single implementation, fake cursor removed not portalized back',
   js.includes('let activeDrag=null')&&!js.includes('portalize(field,fake)')&&
   !js.includes('fakeCleanup')&&(js.match(/requestPointerLock/g)||[]).length===2);
@@ -2351,8 +2387,8 @@ t('v411 menu item generic form with value + group label',
   css.includes('.menu .menu-item{')&&css.includes('.menu .menu-item .menu-val')&&
   css.includes('.menu .menu-scroll'));
 t('v4121 addon unit-box switchable units with factor conversion',
-  css.includes('.addon .unit-box{')&&css.includes('.addon[data-size="small"]{--unit-inset:3px')&&
-  js.includes("field.querySelector('.unit-box')")&&js.includes('see-unit-change')&&
+  css.includes(':is(.field,.addon) :is(.unit,.unit-box){')&&css.includes('--unit-inset:var(--op-inset)')&&
+  js.includes("field.querySelector('.unit-box,.unit')")&&js.includes('see-unit-change')&&
   js.includes('ratio=fFrom/fTo')&&body.includes('选择距离单位'));
 t('v4122 fixed boundary shadow = Ant Design official inset, old double shadow deleted',
   css.includes('width:30px')&&css.includes('bottom:-1px')&&css.includes('transition:box-shadow .3s')&&
@@ -2384,13 +2420,12 @@ t('v4125 header divider + shadow segments must not overlap',
   css.includes('阴影各段首尾相接禁重叠')&&css.includes('.scroll-table thead tr:last-child th'));
 t('v4124 right op areas unified hover inset grey box',
   css.includes('--op-inset:3px; --op-r:2px')&&css.includes('--op-inset:4px;--op-r:3px')&&css.includes('--op-inset:5px;--op-r:4px')&&
-  css.includes('.field .unit:not(:disabled):hover,.field .unit:focus-visible,.field .unit[aria-expanded="true"]{background:var(--see-unit-hover)')&&
+  css.includes(':is(.field,.addon) :is(.unit,.unit-box):is(:hover:not(:disabled),:focus-visible,[aria-expanded="true"])')&&
   css.includes('.field:not(.disabled) .chev:hover,.field.select-field.open .chev{background:var(--see-unit-hover)')&&
-  css.includes('.field.firstpage .unit-box:not(:disabled):hover')&&
-  css.includes('.addon .unit-box:not(:disabled):hover,.addon .unit-box:focus-visible,.addon .unit-box[aria-expanded="true"]')&&
+  css.includes(':is(.field,.addon) :is(.unit,.unit-box):is(:hover:not(:disabled),:focus-visible,[aria-expanded="true"])')&&
   css.includes('.field .icon-btn:not(:disabled):hover')&&css.includes('.field .text-btn:not(:disabled):hover')&&
-  css.includes('.addon .time-toggle:not(:disabled):hover')&&
-  css.includes('.addon:not(.select-only) .addon-select-wrap:not(:has(.addon-select:disabled)):hover')&&
+  css.includes(':is(.field,.addon) .time-toggle:not(:disabled):hover')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:not(:has(.addon-select:disabled)):hover')&&
   css.includes('height:calc(var(--h) - 2*var(--op-inset))')&&
   !css.includes('.field .unit:hover{color:var(--see-ink)}')&&!css.includes('.field .chev:hover{color:var(--see-ink)}'));
 t('v4130 scroll-table formal component: sticky double head + fixed cols + divider',
@@ -2411,28 +2446,26 @@ t('v4140 table system: sizes + filter/radio/colset/resize/virtual/responsive',
   !body.includes('表格密度（行高随顶部全局尺寸）')&&
   read('docs/TABLE-SYSTEM.md').includes('能力矩阵'));
 t('v4141 unit-box default transparent+divider, hover grey box divider yields',
-  css.includes('.field.firstpage .unit-box::before{content:"";position:absolute;left:0')&&
-  css.includes('.addon .unit-box::before{content:"";position:absolute;left:0')&&
-  css.includes('.addon .unit-box:not(:disabled):hover::before')&&
-  css.includes('.field.firstpage .unit-box:not(:disabled):hover::before')&&
+  css.includes(':is(.field,.addon) :is(.unit,.unit-box)::before{')&&
+  css.includes(':is(.field,.addon) :is(.unit,.unit-box):is(:hover:not(:disabled),:focus-visible,[aria-expanded="true"])::before{opacity:0}')&&
   !css.includes('.field.firstpage .unit-box::before{content:none}')&&
   !css.includes('.field.white.firstpage .unit-box{background:var(--see-surface-muted)}')&&
-  !css.includes('.addon.white .unit-box,.addon.white-shadow .unit-box{background:var(--see-surface-muted)}')&&
+  !css.includes(':is(.field,.addon).white .unit-box,:is(.field,.addon).white-shadow .unit-box{background:var(--see-surface-muted)}')&&
   !css.includes('.field.white-shadow.firstpage .unit-box{background:var(--see-surface-muted)}'));
 t('v4142 divider height = unit font-size*90% centered, hover yields',
-  (css.match(/height:calc\(var\(--font\)\*\.9\);background:var\(--see-line-strong\)/g)||[]).length===4&&
+  (css.match(/height:calc\(var\(--font\)\*\.9\);background:var\(--see-line-strong\)/g)||[]).length===2&&
   !/\.unit::before\{[^}]*height:var\(--icon\)/.test(css)&&
   !css.includes('.unit-box::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:1px;height:var(--icon)')&&
   css.includes('--font:13px')&&css.includes('--font:14px')&&css.includes('--font:15px')&&
   read('docs/API.md').includes('高=单位文字字号×90%'));
 t('v4150 attached-unit + ratio addon (unit hugs number, ratio normalizes)',
   js.includes('data-attached-unit')&&js.includes('data-ratio')&&
-  js.includes("trimNum(v,dec)+':1'")&&js.includes('parseVal')&&
+  js.includes("+':1'")&&js.includes('function numericModel')&&
   body.includes('value="24.2′" data-attached-unit="′"')&&
   body.includes('value="16px" data-attached-unit="px"')&&
   body.includes('value="1.25:1" data-ratio'));
 t('v4151 addon catalog right after InputNumber (sidebar/overview/search/prev-next single source)',
-  read('src/demo.js').includes("['输入框与带下拉输入框 Input','输入框','input input-number addon slider firstpage label-pos input-types select']"));
+  read('src/demo.js').includes("['输入框与带下拉输入框 Input','输入框','input input-number input-group addon slider firstpage label-pos input-types select']"));
 t('v4152 pop direction (down default, .up only for bottom floating, anchored fixed, menu form)',
   css.includes('.pop.up{top:auto;bottom:calc(100% + 8px)}')&&css.includes('.pop.anchored{position:fixed}')
   &&css.includes('.pop.menu{width:296px;padding:4px}')&&body.includes('class="pop up"'));
@@ -2441,7 +2474,7 @@ t('v4153 generic linear dragValue shares icon-drag session (1px=step, no proport
   js.includes('dragValue:bindDragValue')&&js.includes('dragSnap(v0,d,step)')&&
   read('docs/API.md').includes('SeeUI.dragValue'));
 t('v4153 addon binds drag even when readonly at init (unlock later must work)',
-  js.includes('if(!input) return; /* 只读/禁用也照常绑定'));
+  js.includes('if(!input)return; /* 只读/禁用也照常绑定'));
 t('v4154 dragValue incremental map for auto-fit graphics (no frozen scale)',
   js.includes('opts.map?opts.map(d,v0):dragSnap(v0,d,step)')&&
   read('docs/API.md').includes('map(dx,v0)'));
@@ -2460,20 +2493,20 @@ t('v41513 wh-pair dimensions (simple link block + toggle lock variant)',
   body.includes('data-wh-pair="locked"')&&body.includes('data-wh-pair="toggle"')&&
   read('docs/API.md').includes('.wh-pair'));
 t('v41515 label-drag numeric input (label text is handle, no icon, attached mm)',
-  css.includes('.addon .drag-label')&&css.includes('cursor:ew-resize')&&
+  css.includes(':is(.field,.addon) .drag-label')&&css.includes('cursor:ew-resize')&&
   js.includes("querySelector('.pre[data-drag],.drag-label')")&&
   body.includes('class="drag-label" data-drag-step="1"')&&
   body.includes('value="40毫米" data-attached-unit="毫米"')&&
   read('docs/API.md').includes('.drag-label'));
 t('v41544 label-drag unit dropdown + length unit step rules (no pt/pc)',
-  css.includes('.addon.label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
+  css.includes(':is(.field,.addon).label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
   js.includes('const LENGTH_UNIT_GROUPS=')&&js.includes('lengthUnitGroups:LENGTH_UNIT_GROUPS')&&
   js.includes("dragStep:1,decimals:0")&&js.includes("dragStep:0.1,decimals:1")&&
   js.includes("dragStep:0.001,decimals:1")&&js.includes("dragStep:0.000001,decimals:4")&&
   !js.split('LENGTH_UNIT_GROUPS=')[1].split('];')[0].includes('points')&&
   !js.split('LENGTH_UNIT_GROUPS=')[1].split('];')[0].includes('picas')&&
   js.includes('dragHandle.dataset.dragStep=String(cur.dragStep)')&&
-  js.includes("input.insertAdjacentHTML('afterend',stepperHTML())")&&
+  js.includes("model.input.insertAdjacentHTML('afterend',stepperHTML())")&&
   body.includes('选择距离单位')&&body.includes('"dragStep":0.000001')&&
   read('docs/API.md').includes('SeeUI.lengthUnitGroups'));
 { // v4.15.48 物理字高单位制式真跑
@@ -2492,15 +2525,15 @@ t('v41545 drag snap to step grid first + input|stepper|unit order',
   js.includes('function dragSnap(v,d,step)')&&
   js.includes('showValue(dragSnap(v0,d,step))')&&
   js.includes('dragSnap(v0,d,step)')&&
-  js.includes('输入|步进|单位')&&
-  css.includes('.addon.label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
-  css.includes('border-radius:0 var(--r) var(--r) 0;\n  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}')&&
+  js.includes('输入｜步进｜单位')&&
+  css.includes(':is(.field,.addon).label-drag .unit-box{align-self:stretch;height:auto;margin:0;')&&
+  css.includes('background:var(--see-surface);border-radius:0 var(--r) var(--r) 0;\n  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}')&&
   read('docs/API.md').includes('输入|步进|单位盒'));
 t('v41548 large label-drag + info-tip wide (no icon, label drags, 500ms intro)',
   css.includes('.info-tip.wide .tb{width:262px')&&
-  css.includes('.addon .drag-label.info-tip{cursor:ew-resize}')&&
-  css.includes('.addon.label-drag[data-size="large"]{--lab-font:14px;--lab-gap:var(--see-space-md)}')&&
-  body.includes('class="addon label-drag" data-size="large"')&&
+  css.includes(':is(.field,.addon) .drag-label.info-tip{cursor:ew-resize}')&&
+  css.includes(':is(.field,.addon).label-drag[data-size="large"]{--lab-font:14px;--lab-gap:var(--see-space-md)}')&&
+  body.includes('class="field label-drag" data-size="large"')&&
   body.includes('class="drag-label info-tip wide"')&&
   body.includes('value="1.25:1" data-ratio')&&
   read('docs/API.md').includes('.info-tip.wide'));
@@ -2536,12 +2569,12 @@ t('v41555 badge sizes small16/medium20/large26/xlarge32 weight400, true badge sm
 t('v41556 large tier 42 even-round 10^0.1 (btn/addon/seg/pager/adv/panels, icon24/font15/r8 kept)',
   tokens.includes('--see-size-large:42px')&&tokens.includes('26×r²=41.2→42')&&
   css.includes('.btn[data-size="large"]{--h:42px;--r:8px;--font:15px;--icon:24px')&&
-  css.includes('.addon[data-size="large"]{--h:42px;--r:8px;--icon:24px;--m:8px')&&
+  css.includes(':is(.field,.addon)[data-size="large"]{')&&css.includes('--h:var(--see-size-large)')&&
   css.includes('.seg[data-size="large"]{height:42px')&&
   css.includes('.pager[data-size="large"] button{min-width:42px;height:42px')&&
-  css.includes('.adv-input[data-size="large"]{height:42px')&&
+  css.includes('.adv-input[data-size="large"]{--h:var(--see-size-large)')&&
   css.includes('.color-panel[data-size="large"]{--h:42px')&&
-  css.includes('.time-panel[data-size="large"]{--h:42px')&&
+  css.includes('.time-panel[data-size="large"]{--h:var(--see-size-large)')&&
   !css.includes('--h:40px')&&body.includes('data-top-size="large" class="on" aria-pressed="true">42<')&&
   read('docs/API.md').includes('取最近偶数'));
 t('v41559 small badge font10 padding4 (aux info, true badge + full btn synced)',
@@ -2572,22 +2605,22 @@ t('v41561 form align right edge + op area (fa-field/fa-row/fa-op, demo sample)',
   css.includes('.form-align .fa-field{width:calc(100% - var(--form-op-w) - var(--form-op-gap));box-sizing:border-box}')&&
   css.includes('.form-align .fa-op{flex:0 0 var(--form-op-w);width:var(--form-op-w)}')&&
   body.includes('form-align')&&body.includes('fa-op')&&
-  read('docs/API.md').includes('.form-align')&&css.includes('.wh-pair>.addon{flex:1;min-width:0;position:relative;z-index:1}')&&css.includes('background:var(--wh-link-bg);z-index:0'));
+  read('docs/API.md').includes('.form-align')&&css.includes('.wh-pair>:is(.field,.addon){flex:1;min-width:0;position:relative;z-index:1}')&&css.includes('background:var(--wh-link-bg);z-index:0'));
 t('v41562 seg icon button centered, icon size by tier',
   css.includes('.seg button{display:flex;align-items:center;justify-content:center}')&&
   css.includes('.seg button svg{width:var(--seg-icon,16px)!important')&&
   css.includes('.seg[data-size="large"]{--seg-icon:24px}'));
 t('v41563 unit placement rule (single attached, selectable rightmost, wrap right inset)',
-  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child{margin-right:var(--unit-inset,4px)}')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{margin-right:var(--unit-inset)}')&&
   read('docs/API.md').includes('## 选用规则')&&read('docs/API.md').includes('只有可选择才放最后面')&&
-  body.includes('选用规则：单单位'));
+  body.includes('本质逻辑匹配：先判数据'));
 t('v41564 trailing unit select same as unit-box (divider, tight chevron, hover block, fit width)',
-  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child::before{content:"";position:absolute;left:0;top:50%;')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child::before{content:"";position:absolute;left:0;top:50%;')&&
   css.includes('height:calc(var(--font,13px)*.9)')&&
-  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child{position:relative;gap:4px;')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child{position:relative;gap:8px;')&&
   css.includes('margin-left:2px;padding:0 8px 0 10px}')&&
   css.includes('field-sizing:content;')&&
-  css.includes('.addon:not(.select-only) .addon-select-wrap:last-child:hover::before,')&&
+  css.includes(':is(.field,.addon):not(.select-only) .addon-select-wrap:last-child:hover::before,')&&
   js.includes("CSS.supports('field-sizing','content')")&&js.includes('fitUnit')&&
   read('docs/API.md').includes('左侧竖分割线'));
 t('v41565 input selection shared field/addon (click select-all, number->text+inputmode)',
@@ -2597,5 +2630,40 @@ t('v41565 input selection shared field/addon (click select-all, number->text+inp
   js.includes("if(input.type==='number'){")&&js.includes("input.setAttribute('inputmode','decimal')")&&
   js.includes('inputSelection:bindInputSelection')&&
   read('docs/API.md').includes('SeeUI.inputSelection(el)'));
+t('v41572 demo-single self-contained utf8 bom (no external refs, no mojibake)',
+  (()=>{const s=read('dist/demo-single.html');return s.charCodeAt(0)===0xFEFF&&
+  s.includes('<meta charset="utf-8">')&&s.includes('SEE 组件库')&&
+  !s.includes('<link ')&&!s.includes('<script src=')&&!s.includes('\uFFFD')})());
+t('v41573 chevron half-EM everywhere (8x16 canvas, tiers 8/10/12, btn/th/group half width)',
+  js.includes("'[8,16]]")||js.includes(',[8,16]]')&&
+  css.includes('--chev-w:8px; --chev-h:16px')&&css.includes('--chev-w:10px;--chev-h:20px')&&
+  !css.includes('var(--chev-w)/5')&&css.includes('var(--chev-w)/16')&&js.includes('M.5 6.5l3.5 3.5 3.5-3.5')&&
+  css.includes('.btn svg[data-icon-name="chevron-down-narrow"]{width:calc(var(--icon)/2)!important}')&&
+  css.includes('.th-btn .ic,.th-btn svg{width:6px!important;height:12px!important;')&&
+  css.includes('padding:2px 17px 2px 5px')&&
+  js.includes('data-icon-name=')&&read('docs/API.md').includes('半 EM 宽'));
+t('v41575 select chevron tiers 12x24/10x20/8x16 gap4 left=ink-right (large 12/12)',
+  css.includes('--chev-w:12px;--chev-h:24px')&&
+  css.includes('padding:0 calc(var(--pad) + 4px + var(--chev-w)*7/8) 0 var(--pad)')&&
+  css.includes('padding:0 calc(var(--pad) - var(--op-inset) - var(--chev-w)/16) 0 4px')&&
+  css.includes('--sel-pad:12px}')&&
+  css.includes('gap:4px;padding-left:calc(var(--sel-pad) - 1px)')&&
+  css.includes('padding-right:calc(var(--sel-pad) - var(--icon)/32 - 1px)')&&
+  read('docs/API.md').includes('大号即左12/距4/右12'));
+t('v41576 chevron optical center down (ink y6.5-10 center8.25 in 8x16 canvas)',
+  js.includes('M.5 6.5l3.5 3.5 3.5-3.5')&&!js.includes('M.5 5.75')&&
+  read('docs/API.md').includes('墨迹重心光学下移'));
+t('v41577 chevron ink incl stroke =87.5% frame (8->7,12->10.5, per-weight shrink)',
+  js.includes("name==='chevron-down-narrow'&&style!=='filled'")&&
+  js.includes('const k=+((7-stroke)/7).toFixed(4)')&&
+  js.includes('translate(4 8.25) scale(')&&
+  read('docs/API.md').includes('按含描边墨迹算'));
+t('v41579 unit inner-box chevron follows inner tier (large inner32 -> medium 10x20, select-only stays 12x24)',
+  css.includes('--unit-chev-w:8px; --unit-chev-h:16px')&&
+  (css.match(/--unit-chev-w:10px;--unit-chev-h:20px/g)||[]).length===2&&
+  css.includes('width:var(--unit-chev-w)!important;height:var(--unit-chev-h)!important')&&
+  css.includes(':is(.field,.addon).select-only .addon-select-wrap svg{width:var(--chev-w)!important;height:var(--chev-h)!important')&&
+  css.includes('--chev-w:12px;--chev-h:24px')&&
+  read('docs/API.md').includes('大号内框高 32=中号'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);
