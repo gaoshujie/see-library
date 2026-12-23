@@ -202,6 +202,7 @@
 
 <nav class="sub-toc" aria-label="输入框子类目录"><a href="#input-number">数值</a><a href="#slider">滑杆</a><a href="#firstpage">首页面型</a><a href="#states">状态</a><a href="#label-pos">标签</a><a href="#common">常用类型</a><a href="#advanced">表单与进阶</a></nav>
 <h3 id="input-number">数值输入（无图标 / 带图标 / 无图标带单位选择 / 带图标带单位选择 · 带图标可拖、可点上下箭头、可输入）</h3>
+<p class="input-section-note">选用规则：单单位（% ′ px 毫米）不可选时紧贴数字（160%）；单位放最后面只有一种情况——单位可选择（输入｜步进｜单位，单位最右）。档位：弹框小 26、常规中 32、主字段大 42。详见 API「选用规则」。</p>
 <div class="grid" id="grid-main" style="grid-template-columns:repeat(4,minmax(190px,1fr))">
   <div class="hd" data-demo-unit="input-number">无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">无图标带单位选择</div><div class="hd" data-demo-unit="input-number">带图标带单位选择（段间距）</div>
 </div>
@@ -391,7 +392,7 @@
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="false" title="点击调整层级比例">比例<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="true" title="点击调整距离">距离 <span class="th-val">72 cm</span><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="false">等尺寸预览<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
-  <span class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="40" min="5" step="1" aria-label="距离厘米"><span class="post">cm</span></span>
+  <span class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="40cm" data-attached-unit="cm" min="5" step="1" aria-label="距离厘米"></span>
   <button type="button" class="th-btn" disabled>禁用<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
  </div></div>
 
@@ -411,7 +412,7 @@
    </span></span>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-  <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="900" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"><span class="post">px 设备高</span></span>
+  <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="900px" data-attached-unit="px" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"></span>
   <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 2 = 450px</b>
  </div>
  <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例"></span></span></span></div>
@@ -879,6 +880,13 @@
   <div class="form-row"><label for="form-note">备注</label><div><input id="form-note" class="adv-input warn" value="接近上限" aria-describedby="form-note-msg"><div class="form-msg warn" id="form-note-msg">内容较长，请确认</div></div></div>
   <div class="form-row"><label for="form-disabled">禁用</label><div><input id="form-disabled" class="adv-input" value="不可编辑" disabled><div class="form-help">帮助文字：说明填写规则。</div></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" data-size="medium">取消</button><button type="button" class="btn primary" data-size="medium" data-adv-toast="已提交（演示）">提交</button></div>
+ </div></div>
+<div class="lib-item wide"><p class="lib-lab">表单对齐 FormAlign（字段右边缘统一，线外操作区）</p>
+ <div class="adv-card form-align" style="max-width:340px">
+  <div class="addon select-only fa-field" data-size="medium"><select class="addon-select" aria-label="选项一"><option>选项一</option><option>选项二</option></select></div>
+  <div class="wh-pair fa-field" style="margin-top:8px"><div class="addon" data-size="small"><span class="pre" data-see-icon="w" data-icon-size="16" aria-hidden="true"></span><input class="adv-input" type="number" value="2560" aria-label="宽"></div><div class="addon" data-size="small"><span class="pre" data-see-icon="h" data-icon-size="16" aria-hidden="true"></span><input class="adv-input" type="number" value="1600" aria-label="高"></div></div>
+  <div class="fa-row" style="margin-top:8px"><div class="addon fa-field" data-size="small"><input class="adv-input" type="number" value="13.3" aria-label="尺寸"></div><button type="button" class="btn secondary icon-only fa-op" data-size="small" aria-label="展开"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span></button></div>
+  <div class="addon select-only fa-field" data-size="small" style="margin-top:8px"><select class="addon-select" aria-label="倍率"><option>2x</option><option>1x</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">自动完成 / 提及 Autocomplete · Mention</p>
  <div class="lib-col" data-demo-unit="autocomplete mention"><input class="adv-input" data-ac placeholder="输入关键词，如：表" aria-label="自动完成">

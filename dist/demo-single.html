@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.60</title>
+<title>SEE 组件库 v4.15.65</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -528,9 +528,9 @@
    （.wh-pair.locked 且无 .wh-lock，比例锁死不可解锁）。
    锁定中改一值另一按比例联动（core setupWhPair）。 */
 .wh-pair{--wh-link-bg:var(--see-bg);display:flex;align-items:stretch;gap:8px;position:relative}
-.wh-pair>.addon{flex:1;min-width:0}
+.wh-pair>.addon{flex:1;min-width:0;position:relative;z-index:1}
 .wh-pair.locked::before{content:"";position:absolute;left:50%;top:50%;
-  width:12px;height:8px;background:var(--wh-link-bg);
+  width:12px;height:8px;background:var(--wh-link-bg);z-index:0;
   transform:translate(-50%,-50%);pointer-events:none}
 .wh-pair.locked:has(>.addon.white)::before,
 .wh-pair.locked:has(>.addon.white-shadow)::before{background:var(--see-surface)}
@@ -585,6 +585,29 @@
 .addon:not(.select-only) .addon-select-wrap:not(:has(.addon-select:disabled)):hover,
 .addon:not(.select-only) .addon-select-wrap:focus-within{background:var(--see-unit-hover);color:var(--see-ink)}
 .addon.select-only .addon-select-wrap{height:var(--h,32px);margin-left:0;border-radius:0}
+/* 单位选用规则（v4.15.63 用户定版）：单位放最后面只有一种情况——单位可选择
+   （unit-box/addon-select 单位下拉，输入|步进|单位，单位最右，hover 盒
+   上/下/右等距内缩 3/4/5 不压框边）；单单位（% ′ px 毫米等不可选）
+   一律 data-attached-unit 紧贴数字（100% 24.2′），禁止 .post 靠右放单单位。 */
+.addon:not(.select-only) .addon-select-wrap:last-child{margin-right:var(--unit-inset,4px)}
+/* 尾部单位下拉与单位盒同形（v4.15.64 用户截图：段间距 % 远离箭头、无
+   分割线，与库单位盒不一致）：默认透明底+左侧竖分割线（1px、高=单位
+   字号×90%、垂直居中），单位文字紧挨窄箭头（间隙 4，同 .unit-box），
+   左内距 10/右内距 8（大号 12/10，同 .unit-box），移入/聚焦整块灰底
+   圆角且分割线消失。原生 select 宽度由核心按当前选中文字实测收紧
+   （见 see-ui.js），不按最长选项留空。 */
+.addon:not(.select-only) .addon-select-wrap:last-child{position:relative;gap:4px;
+  margin-left:2px;padding:0 8px 0 10px}
+.addon[data-size="large"]:not(.select-only) .addon-select-wrap:last-child{padding:0 10px 0 12px}
+.addon:not(.select-only) .addon-select-wrap:last-child::before{content:"";position:absolute;left:0;top:50%;
+  transform:translateY(-50%);width:1px;height:calc(var(--font,13px)*.9);
+  background:var(--see-line-strong);transition:opacity .12s}
+.addon:not(.select-only) .addon-select-wrap:last-child:hover::before,
+.addon:not(.select-only) .addon-select-wrap:last-child:focus-within::before{opacity:0}
+.addon:not(.select-only) .addon-select-wrap:last-child .addon-select{color:inherit;
+  field-sizing:content;
+  padding:0 calc(var(--chev-w,12px) + 4px) 0 0;
+  margin-right:calc(-1*(var(--chev-w,12px) + 4px))}
 .addon .addon-select-wrap .addon-select{appearance:none;-webkit-appearance:none;height:var(--h,32px);
   padding:0 calc(var(--chev-w,12px) + 8px) 0 0;
   margin-right:calc(-1*(var(--chev-w,12px) + 8px - var(--chev-w,12px)/5))}
@@ -668,6 +691,11 @@
 .seg:not(.disabled) button:active:not(:disabled):not(.on){background:var(--see-line-hover);color:var(--see-ink)}
 .seg button:focus-visible{outline:2px solid var(--see-blue);outline-offset:1px}
 .seg button.on{background:var(--see-surface);color:var(--see-ink);box-shadow:0 1px 3px color-mix(in srgb,var(--see-black) 12%,transparent);font-weight:600}
+/* 分段图标钮：图标几何居中，尺寸随档位（小16/中20/大24） */
+.seg button{display:flex;align-items:center;justify-content:center}
+.seg button>[data-see-icon]{display:flex;align-items:center;line-height:0}
+.seg[data-size="medium"]{--seg-icon:20px}.seg[data-size="large"]{--seg-icon:24px}
+.seg button svg{width:var(--seg-icon,16px)!important;height:var(--seg-icon,16px)!important;display:block}
 /* 分段单选（label+radio 语义版，如电子/印刷媒介）：同 button 几何，radio 隐藏但可聚焦 */
 .seg label{flex:1;display:flex;align-items:center;justify-content:center;border-radius:3px;cursor:pointer;
   font-size:13px;color:var(--see-muted);position:relative;user-select:none}
@@ -1583,6 +1611,17 @@ a.btn{text-decoration:none}
 .type-scale div{border-bottom:1px solid var(--see-surface-muted);padding:5px 0;display:flex;gap:14px;align-items:baseline}
 .type-scale span{color:var(--see-muted);font-size:12px;width:118px;flex:0 0 auto}
 .form-row{display:grid;grid-template-columns:88px 1fr;gap:8px 12px;align-items:start;margin-bottom:12px;font-size:13px}
+/* 表单对齐（弹框字段右边缘统一，2026-12-23 用户红线）：字段区右边缘
+   卡同一条线——单列框、两列框的第二列右边缘、带单位框都到此线；
+   线外右侧为操作区（小号图标钮 26 + 间隔 8），无操作钮的行也留空
+   操作区，不把字段拉满。容器 .form-align，字段外层 .fa-field，
+   字段+操作钮一行 .fa-row（钮 .fa-op）。 */
+.form-align,:scope.form-align{--form-op-w:26px;--form-op-gap:8px}
+.form-align .fa-field{width:calc(100% - var(--form-op-w) - var(--form-op-gap));box-sizing:border-box}
+.form-align .fa-row{display:flex;align-items:center;gap:var(--form-op-gap)}
+.form-align .fa-row>.fa-field{flex:0 0 auto;min-width:0}
+.form-align .fa-op{flex:0 0 var(--form-op-w);width:var(--form-op-w)}
+.form-align select.fa-field{display:block;max-width:none}
 .form-row label{padding-top:7px;color:var(--see-ink)}
 .form-row label .req{color:var(--see-danger);margin-right:3px}
 .form-help{font-size:12px;color:var(--see-muted);margin-top:4px}
@@ -4662,6 +4701,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
 
 <nav class="sub-toc" aria-label="输入框子类目录"><a href="#input-number">数值</a><a href="#slider">滑杆</a><a href="#firstpage">首页面型</a><a href="#states">状态</a><a href="#label-pos">标签</a><a href="#common">常用类型</a><a href="#advanced">表单与进阶</a></nav>
 <h3 id="input-number">数值输入（无图标 / 带图标 / 无图标带单位选择 / 带图标带单位选择 · 带图标可拖、可点上下箭头、可输入）</h3>
+<p class="input-section-note">选用规则：单单位（% ′ px 毫米）不可选时紧贴数字（160%）；单位放最后面只有一种情况——单位可选择（输入｜步进｜单位，单位最右）。档位：弹框小 26、常规中 32、主字段大 42。详见 API「选用规则」。</p>
 <div class="grid" id="grid-main" style="grid-template-columns:repeat(4,minmax(190px,1fr))">
   <div class="hd" data-demo-unit="input-number">无图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">带图标（百分比紧贴数字）</div><div class="hd" data-demo-unit="input-number">无图标带单位选择</div><div class="hd" data-demo-unit="input-number">带图标带单位选择（段间距）</div>
 </div>
@@ -4851,7 +4891,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="false" title="点击调整层级比例">比例<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="true" title="点击调整距离">距离 <span class="th-val">72 cm</span><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
   <button type="button" class="th-btn" aria-haspopup="true" aria-expanded="false">等尺寸预览<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
-  <span class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="40" min="5" step="1" aria-label="距离厘米"><span class="post">cm</span></span>
+  <span class="addon" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="length" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="40cm" data-attached-unit="cm" min="5" step="1" aria-label="距离厘米"></span>
   <button type="button" class="th-btn" disabled>禁用<span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></button>
  </div></div>
 
@@ -4871,7 +4911,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
    </span></span>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-  <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="900" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"><span class="post">px 设备高</span></span>
+  <span class="addon" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="900px" data-attached-unit="px" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"></span>
   <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 2 = 450px</b>
  </div>
  <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例"></span></span></span></div>
@@ -5339,6 +5379,13 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="form-row"><label for="form-note">备注</label><div><input id="form-note" class="adv-input warn" value="接近上限" aria-describedby="form-note-msg"><div class="form-msg warn" id="form-note-msg">内容较长，请确认</div></div></div>
   <div class="form-row"><label for="form-disabled">禁用</label><div><input id="form-disabled" class="adv-input" value="不可编辑" disabled><div class="form-help">帮助文字：说明填写规则。</div></div></div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn secondary" data-size="medium">取消</button><button type="button" class="btn primary" data-size="medium" data-adv-toast="已提交（演示）">提交</button></div>
+ </div></div>
+<div class="lib-item wide"><p class="lib-lab">表单对齐 FormAlign（字段右边缘统一，线外操作区）</p>
+ <div class="adv-card form-align" style="max-width:340px">
+  <div class="addon select-only fa-field" data-size="medium"><select class="addon-select" aria-label="选项一"><option>选项一</option><option>选项二</option></select></div>
+  <div class="wh-pair fa-field" style="margin-top:8px"><div class="addon" data-size="small"><span class="pre" data-see-icon="w" data-icon-size="16" aria-hidden="true"></span><input class="adv-input" type="number" value="2560" aria-label="宽"></div><div class="addon" data-size="small"><span class="pre" data-see-icon="h" data-icon-size="16" aria-hidden="true"></span><input class="adv-input" type="number" value="1600" aria-label="高"></div></div>
+  <div class="fa-row" style="margin-top:8px"><div class="addon fa-field" data-size="small"><input class="adv-input" type="number" value="13.3" aria-label="尺寸"></div><button type="button" class="btn secondary icon-only fa-op" data-size="small" aria-label="展开"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span></button></div>
+  <div class="addon select-only fa-field" data-size="small" style="margin-top:8px"><select class="addon-select" aria-label="倍率"><option>2x</option><option>1x</option></select></div>
  </div></div>
 <div class="lib-item"><p class="lib-lab">自动完成 / 提及 Autocomplete · Mention</p>
  <div class="lib-col" data-demo-unit="autocomplete mention"><input class="adv-input" data-ac placeholder="输入关键词，如：表" aria-label="自动完成">
@@ -6830,9 +6877,133 @@ const physHeightUnit=value=>['inches','feet','yards','miles'].includes(value)
    上下步进（同 .field 几何，移入数字区/步进区才显示）；步长取 step 属性
    （缺省 1），守 min/max，小数位随步长，派发 input/change 让宿主联动照常。
    前置图标 .pre[data-drag] 走核心等差拖动（同 .field）；宿主旧把手 .sd-drag 仍由宿主承接。 */
+/* 文字选择（全输入类共用一套，.field 与 .addon 不得各写各的）：
+   第一次点进全选；再点光标落到点的位置，之后再点还是光标（不交替）；
+   拖选局部高亮那一块；拖动没选中任何东西松开全选；键盘 Tab 进入全选；
+   按下瞬间只出光标、松开按规则定选区。状态以显式记账为准，不看按下前
+   实际选区，双击原生选词恢复回记账选区。位移 ≤4px 算点击、>4px 算拖动。
+   type=number 不支持选区（selectionStart 为 null、setSelectionRange 抛错），
+   数字输入一律 text+inputmode=decimal（同首页面型/贴单位形式），
+   min/max/step 属性保留供步进/拖动逻辑读取。 */
+function setupInputSelection(input,ctx,opts){
+  opts=opts||{};
+  if(!input||input.dataset.seeSelection) return null;
+  input.dataset.seeSelection='1';
+  ctx.cleanups.push(()=>{delete input.dataset.seeSelection;});
+  if(input.type==='number'){
+    input.type='text';
+    if(!input.getAttribute('inputmode'))input.setAttribute('inputmode','decimal');
+    input.setAttribute('autocomplete','off');input.setAttribute('spellcheck','false');
+  }
+  const disabled=()=>input.disabled||(opts.disabled&&opts.disabled());
+  let suppressFocusSelect=false,selectionMode=null,lastSelectionRange=null;
+  const remember=(mode,start,end)=>{selectionMode=mode;lastSelectionRange=[start,end];};
+  const sync=()=>{
+    if(document.activeElement!==input){selectionMode=null;lastSelectionRange=null;return;}
+    const a=input.selectionStart,b=input.selectionEnd;
+    if(a===null||b===null){selectionMode=null;lastSelectionRange=null;return;}
+    remember(a===b?'caret':(a===0&&b===input.value.length?'all':'partial'),a,b);
+  };
+  let downX=null,downY=null,anchor=null,bounds=null,wasFocused=false,modeBefore=null;
+  /* 字符位置实测：镜像 span 复制全部字体样式（含等宽数字），Range 量每个
+     字符边界的真实渲染宽度；按下时量一次缓存，拖动全程同一组边界。 */
+  const measureBounds=()=>{
+    const cs=getComputedStyle(input);
+    let span=measureBounds.span;
+    if(!span){
+      span=measureBounds.span=document.createElement('span');
+      span.setAttribute('aria-hidden','true');span.dataset.seeMeasure='1';
+      span.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
+      document.body.appendChild(span);
+    }
+    span.style.fontFamily=cs.fontFamily;span.style.fontSize=cs.fontSize;
+    span.style.fontWeight=cs.fontWeight;span.style.fontStyle=cs.fontStyle;
+    span.style.fontVariantNumeric=cs.fontVariantNumeric;
+    span.style.letterSpacing=cs.letterSpacing;span.style.textTransform=cs.textTransform;
+    span.textContent=input.value;
+    const out=[0],node=span.firstChild;
+    if(node){
+      const range=document.createRange();
+      for(let i=1;i<=input.value.length;i++){
+        range.setStart(node,0);range.setEnd(node,i);
+        out.push(range.getBoundingClientRect().width);
+      }
+    }
+    return out;
+  };
+  const caretIndex=clientX=>{
+    const rect=input.getBoundingClientRect(),cs=getComputedStyle(input);
+    const x=clientX-rect.left-parseFloat(cs.borderLeftWidth||0)
+      -parseFloat(cs.paddingLeft||0)+(input.scrollLeft||0);
+    let best=0,bestDist=Infinity;
+    for(let i=0;i<bounds.length;i++){
+      const d=Math.abs(bounds[i]-x);
+      if(d<bestDist){bestDist=d;best=i;}
+    }
+    return best;
+  };
+  listen(ctx,input,'pointerdown',e=>{
+    if(disabled()||(e.button!==undefined&&e.button!==0))return;
+    suppressFocusSelect=true; /* 鼠标进入：focus 不全选，松开再按规则定 */
+    wasFocused=document.activeElement===input;
+    modeBefore=wasFocused?selectionMode:null;
+    downX=e.clientX;downY=e.clientY;
+    e.preventDefault(); /* 阻止原生拖选与自定义选区打架；按下瞬间只出光标 */
+    if(!wasFocused)input.focus({preventScroll:true});
+    bounds=measureBounds();anchor=caretIndex(e.clientX);
+    input.setSelectionRange(anchor,anchor);
+    try{input.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  listen(ctx,input,'pointermove',e=>{
+    if(downX===null||Math.hypot(e.clientX-downX,e.clientY-downY)<=4)return;
+    const cur=caretIndex(e.clientX);
+    input.setSelectionRange(Math.min(anchor,cur),Math.max(anchor,cur),
+      cur<anchor?'backward':'forward');
+  });
+  const reset=()=>{downX=downY=anchor=bounds=null;wasFocused=false;modeBefore=null;
+    setTimeout(()=>{suppressFocusSelect=false;},0);};
+  listen(ctx,input,'pointerup',e=>{
+    if(downX===null)return;
+    const moved=Math.hypot(e.clientX-downX,e.clientY-downY),cur=caretIndex(e.clientX);
+    const action=moved>4?(anchor===cur?'all':'partial'):(modeBefore===null?'all':'caret');
+    if(action==='all'){input.select();remember('all',0,input.value.length);}
+    else if(action==='caret'){input.setSelectionRange(anchor,anchor);remember('caret',anchor,anchor);}
+    else{const a=Math.min(anchor,cur),b=Math.max(anchor,cur);
+      input.setSelectionRange(a,b,cur<anchor?'backward':'forward');remember('partial',a,b);}
+    reset();
+  });
+  listen(ctx,input,'pointercancel',()=>{reset();sync();});
+  const restoreRecorded=e=>{
+    if(selectionMode===null||!lastSelectionRange)return;
+    e.preventDefault();
+    const len=input.value.length;
+    input.setSelectionRange(Math.min(lastSelectionRange[0],len),
+      Math.min(lastSelectionRange[1],len));
+  };
+  listen(ctx,input,'dblclick',restoreRecorded);
+  listen(ctx,input,'click',e=>{if(e.detail>1)restoreRecorded(e);});
+  listen(ctx,input,'focus',()=>{
+    if(disabled()){input.blur();return;}
+    if(opts.onFocus)opts.onFocus();
+    if(!suppressFocusSelect){input.select();remember('all',0,input.value.length);}
+  });
+  listen(ctx,input,'blur',()=>{selectionMode=null;lastSelectionRange=null;});
+  listen(ctx,input,'keyup',e=>{
+    if(e.shiftKey||e.key==='Home'||e.key==='End'
+      ||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'))sync();
+  });
+  return {remember,sync,
+    reset:()=>{selectionMode=null;lastSelectionRange=null;}};
+}
+/* 宿主旧式数字框（非 .field/.addon）调用同一套选择：SeeUI.inputSelection(el) */
+function bindInputSelection(input){
+  if(!input)return null;
+  return setupInputSelection(input,{listeners:[],cleanups:[]});
+}
 function setupAddon(field,ctx){
   const input=field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]');
   if(!input) return; /* 只读/禁用也照常绑定、各入口守卫：初始化时锁定、之后解锁的框拖动/步进不能缺席 */
+  setupInputSelection(input,ctx,{disabled:()=>field.classList.contains('disabled')});
   /* 单单位贴数字（data-attached-unit="′"：24.2′，单位紧贴数字不靠右）
      与比例合一（data-ratio：1.25:1，拖拽/步进只调前数；输入 1.2 完成
      自动 1.2:1，改后数如 1.25:0.9 完成自动归一 X:1）。同百分比形式：
@@ -7033,6 +7204,27 @@ function initField(field){
         ctx.cleanups.push(()=>mo.disconnect());
       }
     }
+    /* 尾部单位下拉（非整框、wrap 在尾段）与单位盒同形：CSS
+       field-sizing:content 按当前选中文字收宽，单位紧挨箭头；
+       不支持的浏览器在此实测选中文字宽兜底，change 时重测。 */
+    const host=wrap&&wrap.parentElement;
+    if(wrap&&host&&host.classList.contains('addon')&&!host.classList.contains('select-only')
+      &&wrap===host.lastElementChild
+      &&!(typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('field-sizing','content'))){
+      const fitUnit=()=>{
+        const opt=field.selectedOptions&&field.selectedOptions[0];
+        if(!opt||typeof document==='undefined')return;
+        const cs=getComputedStyle(field);
+        const cv=document.createElement('canvas').getContext('2d');
+        if(!cv)return;
+        cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+        field.style.width=(cv.measureText(opt.textContent.trim()).width
+          +parseFloat(cs.paddingRight)+0.5)+'px';
+      };
+      fitUnit();
+      listen(ctx,field,'change',fitUnit);
+      ctx.cleanups.push(()=>{field.style.width='';});
+    }
     /* 箭头区已由 CSS 让 select 伸到箭头底下承接点击；wrap 内边距区
        （箭头右/文字左的小条）点击同样打开，不留死区 */
     if(wrap) listen(ctx,wrap,'click',e=>{
@@ -7105,28 +7297,9 @@ function initField(field){
     if(sliderBubble){sliderBubble.textContent=Math.round(v)+'%';
       sliderBubble.style.setProperty('--pct',String(Math.min(100,Math.max(0,v))/100));}
   }
-  /* 选择状态记账（显式记录，不靠按下前实际选区推断）：
-     null 未进入 / 'all' 全选 / 'caret' 只有光标 / 'partial' 局部高亮。
-     不交替：未进入时点一下全选；已进入后点一下变光标，
-     之后再点还是光标（落到点的位置），不会又变全选。
-     显式状态不受快速连点时浏览器双击选词的影响，
-     双击的原生选词也在 dblclick 时恢复回记账的选区。 */
-  let suppressFocusSelect = false;
-  let selectionMode = null;
-  let lastSelectionRange = null;
-  const rememberSelection = (mode, start, end)=>{
-    selectionMode = mode;
-    lastSelectionRange = [start, end];
-  };
-  const syncSelectionMode = ()=>{
-    if(document.activeElement !== input){
-      selectionMode = null; lastSelectionRange = null; return;
-    }
-    const a = input.selectionStart, b = input.selectionEnd;
-    if(a === null || b === null){ selectionMode = null; lastSelectionRange = null; return; }
-    rememberSelection(a === b ? 'caret'
-      : (a === 0 && b === input.value.length ? 'all' : 'partial'), a, b);
-  };
+  const sel=setupInputSelection(input,ctx,{
+    disabled:()=>field.classList.contains('disabled'),
+    onFocus:()=>{if(isPercent)show(parseNum(input.value));}});
   function show(v){
     v = clamp(type === 'firstpage' ? Math.round(v*1000)/1000 : Math.round(v));
     input.value = isPercent ? v+'%' : String(v);
@@ -7135,8 +7308,8 @@ function initField(field){
        已进入时下一次点击仍是光标，不交替回全选；
        需要保留选区的调用方随后自行恢复并 sync */
     if(document.activeElement === input)
-      rememberSelection('caret', input.value.length, input.value.length);
-    else { selectionMode = null; lastSelectionRange = null; }
+      sel.remember('caret', input.value.length, input.value.length);
+    else sel.reset();
     return v;
   }
   if(sliderEl){
@@ -7148,149 +7321,9 @@ function initField(field){
     listen(ctx,sliderEl,'pointercancel', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointerup', ()=>{sliderBubble.classList.remove('on');releaseFieldFocus(field);}); /* 拖完松手气泡消失、退回 hover/default，键盘调保留焦点 */
   }
-  /* 百分比与文字选择（现行规则）：
-     · % 一直显示（上下键/步进/拖动都保留）；局部改一位 % 不消失
-       （34% 选 4 改 5 立刻 35%）；只有全选重输时输入中是纯数字，
-       完成（回车/失焦）自动补回 %；
-     · 第一次点进输入区全选；再点光标落到点的位置；之后再点还是
-       光标，不交替回全选；拖选到东西高亮那一块（如只选 160% 的 0），
-       之后点一下变光标；拖动没选中任何东西，松开全选；
-     · 按下瞬间只出光标，松开按规则定选区；键盘 Tab 进入全选；
-       上下键/回车改值保留原选区。位移 ≤4px 算点击，>4px 算拖动；
-     · 状态以显式 selectionMode 记账，不看按下前实际选区，
-       双击原生选词会被恢复回记账选区。 */
-  {
-    let downX=null, downY=null, anchor=null, bounds=null;
-    let wasFocused=false, modeBefore=null;
-    /* 字符位置实测：镜像 span 复制输入框全部字体样式（含等宽数字
-       tabular-nums/字距），用 Range 量每个字符边界的真实渲染宽度；
-       按下时量一次缓存，拖动全程用同一组边界，选区不偏移不跳。
-       （canvas measureText 量不到等宽数字，不可用。） */
-    const measureBounds = ()=>{
-      const cs=getComputedStyle(input);
-      let span=measureBounds.span;
-      if(!span){
-        span=measureBounds.span=document.createElement('span');
-        span.setAttribute('aria-hidden','true'); span.dataset.seeMeasure='1';
-        span.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
-        document.body.appendChild(span);
-      }
-      span.style.fontFamily=cs.fontFamily;
-      span.style.fontSize=cs.fontSize;
-      span.style.fontWeight=cs.fontWeight;
-      span.style.fontStyle=cs.fontStyle;
-      span.style.fontVariantNumeric=cs.fontVariantNumeric;
-      span.style.letterSpacing=cs.letterSpacing;
-      span.style.textTransform=cs.textTransform;
-      span.textContent=input.value;
-      const out=[0];
-      const node=span.firstChild;
-      if(node){
-        const range=document.createRange();
-        for(let i=1;i<=input.value.length;i++){
-          range.setStart(node,0); range.setEnd(node,i);
-          out.push(range.getBoundingClientRect().width);
-        }
-      }
-      return out;
-    };
-    const caretIndex = clientX=>{
-      const rect=input.getBoundingClientRect();
-      const cs=getComputedStyle(input);
-      const x=clientX-rect.left
-        -parseFloat(cs.borderLeftWidth||0)
-        -parseFloat(cs.paddingLeft||0)
-        +(input.scrollLeft||0);
-      let best=0, bestDist=Infinity;
-      for(let i=0;i<bounds.length;i++){
-        const d=Math.abs(bounds[i]-x);
-        if(d<bestDist){ bestDist=d; best=i; }
-      }
-      return best;
-    };
-    /* 松开时选区怎么定：'all' 全选 / 'caret' 落光标 / 'partial' 保留拖选高亮。
-       点击不交替：未进入（prevMode 为 null）→ 全选；
-       已进入（全选/局部高亮/只有光标）→ 落光标，之后再点还是光标。 */
-    const releaseAction = (moved, anchorPos, curPos, prevMode)=>{
-      if(moved > 4) return anchorPos === curPos ? 'all' : 'partial';
-      return prevMode === null ? 'all' : 'caret';
-    };
-    listen(ctx,input,'pointerdown', e=>{
-      if(e.button !== undefined && e.button !== 0) return;
-      suppressFocusSelect=true; /* 鼠标进入：focus 不全选，松开再按规则定 */
-      /* 按下前状态：是否已聚焦；看显式记账状态，未聚焦视为未进入 */
-      wasFocused = document.activeElement === input;
-      modeBefore = wasFocused ? selectionMode : null;
-      downX=e.clientX; downY=e.clientY;
-      /* 阻止原生拖选/拖字与自定义选区打架；手动聚焦并在落点放光标
-         （按下瞬间只出光标，松开才按规则全选/高亮） */
-      e.preventDefault();
-      if(!wasFocused) input.focus({preventScroll:true});
-      bounds=measureBounds();
-      anchor=caretIndex(e.clientX);
-      input.setSelectionRange(anchor, anchor);
-      try{ input.setPointerCapture(e.pointerId); }catch(_){}
-    });
-    listen(ctx,input,'pointermove', e=>{
-      if(downX===null) return;
-      if(Math.hypot(e.clientX-downX, e.clientY-downY)<=4) return;
-      const cur=caretIndex(e.clientX);
-      input.setSelectionRange(Math.min(anchor,cur), Math.max(anchor,cur),
-        cur<anchor?'backward':'forward');
-    });
-    const reset = ()=>{
-      downX=downY=anchor=bounds=null; wasFocused=false; modeBefore=null;
-      setTimeout(()=>{ suppressFocusSelect=false; },0);
-    };
-    listen(ctx,input,'pointerup', e=>{
-      if(downX===null) return;
-      const moved=Math.hypot(e.clientX-downX, e.clientY-downY);
-      const cur=caretIndex(e.clientX);
-      const action=releaseAction(moved, anchor, cur, modeBefore);
-      if(action==='all'){
-        input.select();
-        rememberSelection('all', 0, input.value.length);
-      } else if(action==='caret'){
-        input.setSelectionRange(anchor, anchor); /* 光标落到点的位置 */
-        rememberSelection('caret', anchor, anchor);
-      } else {
-        const a=Math.min(anchor,cur), b=Math.max(anchor,cur);
-        input.setSelectionRange(a, b, cur<anchor?'backward':'forward');
-        rememberSelection('partial', a, b); /* 高亮拖的那一块 */
-      }
-      reset();
-    });
-    listen(ctx,input,'pointercancel', ()=>{ reset(); syncSelectionMode(); });
-    /* 快速连点会触发双击：原生选词不许改掉记账结果，恢复记账选区 */
-    const restoreRecordedSelection = e=>{
-      if(selectionMode === null || !lastSelectionRange) return;
-      e.preventDefault();
-      const len=input.value.length;
-      input.setSelectionRange(Math.min(lastSelectionRange[0],len),
-        Math.min(lastSelectionRange[1],len));
-    };
-    listen(ctx,input,'dblclick', restoreRecordedSelection);
-    listen(ctx,input,'click', e=>{
-      if(e.detail > 1) restoreRecordedSelection(e);
-    });
-  }
-  listen(ctx,input,'focus', ()=>{
-    if(field.classList.contains('disabled')||input.disabled){input.blur();return;}
-    if(isPercent) show(parseNum(input.value));
-    if(!suppressFocusSelect){
-      input.select(); /* 键盘进入全选；鼠标进入松开时按规则定选区 */
-      rememberSelection('all', 0, input.value.length);
-    }
-  });
-  listen(ctx,input,'blur', ()=>{
-    selectionMode = null; lastSelectionRange = null; /* 离开后下次点进重新全选 */
-  });
-  /* 键盘选字（Shift+方向/Home/End、全选）后同步记账状态 */
-  listen(ctx,input,'keyup', e=>{
-    if(e.shiftKey || e.key==='Home' || e.key==='End'
-      || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='a'))
-      syncSelectionMode();
-  });
+  /* 百分比规则：% 一直显示（上下键/步进/拖动保留）；局部改一位 % 不消失，
+     只有全选重输输入中纯数字、完成补回 %。文字选择走 setupInputSelection
+     共用逻辑（点击全选/再点光标/拖选局部/Tab 全选，同 .addon）。 */
   if(isPercent){
     /* 改值后恢复选区（夹到新长度内），不把局部选区冲成全选 */
     const showKeepSelection = v=>{
@@ -7300,7 +7333,7 @@ function initField(field){
         const len = input.value.length;
         input.setSelectionRange(Math.min(s, len), Math.min(e, len));
       }
-      syncSelectionMode();
+      sel.sync();
     };
     /* 改字时 % 怎么处理（整块规则）：
        · 局部改一位/插入/删数字：% 没被删就不许消失，立刻保留
@@ -7342,7 +7375,7 @@ function initField(field){
           if(input.value !== digits + '%') setVal(digits + '%');
         }
       }
-      syncSelectionMode(); /* 打字后多为光标：下一次点击仍是光标 */
+      sel.sync(); /* 打字后多为光标：下一次点击仍是光标 */
     });
     /* 键盘上下键：调整数值且 % 一直显示，不进入纯数字输入状态，
        也不强制全选——原来选中的那一位还选中着 */
@@ -7754,7 +7787,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.60', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.65', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9463,7 +9496,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.60'};
+window.SeeMobile={init,destroy,version:'4.15.65'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
@@ -10488,7 +10521,7 @@ document.addEventListener('click', e=>{
   ['通用','General','cat-general',[['按钮 Button','按钮','button'],['图标 Icon','图标 Icon','icon'],['排版 Typography','排版 Typography'],['悬浮按钮 FloatButton','悬浮按钮'],['评论 Comment','评论 Comment'],['页头 PageHeader','页头 PageHeader'],['复合按钮 CompoundButton','复合按钮'],['设计令牌 Tokens','设计令牌','tokens']]],
   ['布局','Layout','cat-layout',[['布局 Layout','布局 Layout','layout'],['弹性 Flex','弹性','flex'],['栅格 Grid','栅格','grid'],['间距 Space','弹性','space'],['分割面板 Splitter','分割面板'],['瀑布流 Masonry','瀑布流'],['卡片 Card','卡片 Card']]],
   ['导航','Navigation','cat-navigation',[['顶部导航','顶部导航','top-nav'],['锚点 Anchor','顶部导航','anchor'],['回到顶部','顶部导航','backtop'],['面包屑 Breadcrumb','面包屑','breadcrumb'],['分割线 Divider','面包屑','divider'],['下拉菜单 Dropdown','下拉菜单'],['菜单 Menu','菜单 Menu'],['分页 Pagination','分页 Pagination'],['步骤条 Steps','步骤条'],['标签页 Tabs','标签页'],['侧边导航 Sidebar','侧边导航'],['固钉 Affix','固钉'],['应用栏 AppBar','应用栏','appbar'],['底部导航','底部导航','bottom-nav'],['菜单栏 Menubar','菜单栏','menubar'],['命令栏 CommandBar','菜单栏','command-bar']]],
-  ['数据录入','Data Entry','cat-entry',[['输入框 Input','输入框','input'],['数字输入 InputNumber','数值输入','input-number'],['输入组 Addon','输入组','addon'],['滑杆 Slider','滑杆型','slider'],['首页面型 FirstPageInput','首页面型','firstpage'],['标签位置 LabelPosition','标签位置','label-pos'],['搜索/密码/日期/颜色','常用类型','input-types'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['选择框 Select','选择框','select'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
+  ['数据录入','Data Entry','cat-entry',[['输入框与带下拉输入框 Input','输入框','input input-number addon slider firstpage label-pos input-types select'],['多行文本 Textarea','常用类型','textarea'],['表单 Form','表单 Form'],['自动完成 AutoComplete','自动完成','autocomplete'],['提及 Mentions','自动完成','mention'],['标签输入','标签输入'],['验证码 OTP','验证码'],['密码强度','密码强度','password-strength'],['时间选择 TimePicker','时间选择','time-picker'],['双滑杆/刻度','时间选择','dual-slider'],['颜色选择 ColorPicker','时间选择','color-picker'],['动态输入 DynamicInput','动态输入'],['可清除 Clearable','可清除','clearable'],['搜索按钮 Search','搜索按钮','search-button'],['数字范围 Range','数字范围','range'],['金额格式化 Amount','金额格式化','amount'],['日期时间 DateTime','日期时间'],['掩码 Mask','掩码','mask'],['自适应多行 AutoResize','自适应多行'],['勾选 Checkbox','选择框','checkbox'],['单选 Radio','选择框','radio'],['开关 Switch','选择框','switch'],['分段 Segmented','选择框','segmented'],['勾选组 CheckboxGroup','勾选组','checkbox-group'],['单选按钮组 RadioGroup','单选按钮组','radio-group'],['级联 Cascader','级联选择'],['树选择 TreeSelect','树选择'],['穿梭框 Transfer','穿梭框'],['日历/日期范围','日历 Calendar'],['评分 Rate','评分 Rate','rate'],['上传 Upload','评分 Rate','upload'],['文件列表','文件列表'],['人员选择 PeoplePicker','人员卡','people-picker'],['开关按钮组 ToggleGroup','开关按钮组','toggle-group']]],
   ['数据展示','Data Display','cat-display',[['表格 Table','主表格','table'],['表格尺寸 TableSize','表格尺寸','table-size'],['滑动表格 ScrollTable','滑动表格','scroll-table'],['表头下拉 HeaderBtn','表头下拉','header-btn'],['真尺寸预览 TrueSize','真尺寸预览','true-size'],['图表 Chart','指标卡','chart'],['列表 List','列表 List'],['头像 Avatar','头像 Avatar'],['徽标 Badge','徽标 Badge','badge'],['标签 Tag','徽标 Badge','tag'],['轮播 Carousel','轮播'],['图片画廊 Gallery','图片画廊'],['折叠面板 Collapse','折叠面板'],['描述列表 Descriptions','描述列表'],['图片 Image','图片 Image'],['文字提示 Tooltip','文字提示','tooltip'],['气泡卡片 Popover','文字提示','popover'],['二维码 QRCode','二维码'],['统计 Statistic','统计数值'],['时间轴 Timeline','时间轴'],['新手引导 Tour','新手引导'],['树形 Tree','树形 Tree'],['看板 Kanban','看板'],['虚拟列表','虚拟列表'],['数字动画','数字动画'],['跑马灯 Marquee','跑马灯'],['纵横比 AspectRatio','纵横比'],['结构列表','结构列表'],['文本省略 Ellipsis','文本省略']]],
   ['反馈','Feedback','cat-feedback',[['警告 Alert','警告提示'],['弹框 Modal','弹框 / 抽屉','modal'],['抽屉 Drawer','弹框 / 抽屉','drawer'],['轻提示 Toast','弹框 / 抽屉','toast'],['全局提示 Message','全局提示'],['通知 Notification','通知 Notification'],['气泡确认 Popconfirm','气泡确认'],['进度 Progress','进度条'],['结果 Result','结果页'],['骨架屏 Skeleton','骨架屏','skeleton'],['空状态 Empty','骨架屏','empty'],['加载 Spin','加载中 Spin'],['水印 Watermark','加载遮罩','watermark'],['倒计时','加载遮罩','countdown'],['异常页 403/404/500','异常页']]],
   ['其他进阶','Other','cat-other',[['命令面板','命令面板'],['代码块 Code','代码块','code'],['链接 Link','代码块','link'],['快捷键 kbd','代码块','kbd'],['主题配置 ConfigProvider','主题配置'],['边框光效 BorderBeam','边框光效','border-beam'],['应用外壳 App','边框光效','app-shell'],['日志 Log','日志 Log'],['无限滚动','无限滚动','infinite-scroll'],['右键菜单 ContextMenu','右键菜单'],['悬停卡 HoverCard','悬停卡']]]
@@ -10714,7 +10747,7 @@ document.addEventListener('click', e=>{
       输入/选择整区、移动整类页面卡都靠它拆开，绝不整卡整区带出）；
     - 无单元键的条目本身就是一张单组件卡，只搬那张卡；
     - 总览/Playground/说明是指南页，只搬它自己。 */
- function unitNodes(unit){return [...document.querySelectorAll('[data-demo-unit~="'+unit+'"]')];}
+ function unitNodes(unit){const seen=new Set(),out=[];String(unit).split(' ').forEach(u=>document.querySelectorAll('[data-demo-unit~="'+u+'"]').forEach(n=>{if(!seen.has(n)){seen.add(n);out.push(n);}}));return out;}
  function docCollect(page){
    const el=page.entry&&page.entry.el;
    if(page.mobileOverview)return {nodes:[el]};
@@ -10732,7 +10765,7 @@ document.addEventListener('click', e=>{
        if(nodes.length===1&&(nodes[0].classList.contains('btn-panel')||nodes[0].classList.contains('icon-system')))
          return {nodes};
        const rows=nodes.some(n=>n.classList.contains('rowlab'));
-       const wrap=page.unit==='label-pos'?'doc-only doc-only-rows-3'
+       const wrap=page.unit.includes(' ')?'doc-only doc-only-stack':page.unit==='label-pos'?'doc-only doc-only-rows-3'
          :page.unit==='input-number'?'doc-only doc-only-cols4'
          :rows?'doc-only doc-only-rows':'doc-only doc-only-stack';
        return {nodes,wrap};
@@ -10780,8 +10813,7 @@ document.addEventListener('click', e=>{
    collected.nodes.forEach(node=>{const ph=document.createComment('doc-ph');node.parentNode.insertBefore(ph,node);
      docMoved.push({node,ph});host.appendChild(node);
      if(hideKey){
-       const hideEls=[...(node.querySelectorAll?node.querySelectorAll('[data-demo-hide~="'+hideKey+'"]'):[])];
-       if(node.matches&&node.matches('[data-demo-hide~="'+hideKey+'"]'))hideEls.push(node);
+       const hideEls=[];String(hideKey).split(' ').forEach(k=>{if(node.querySelectorAll)hideEls.push(...node.querySelectorAll('[data-demo-hide~="'+k+'"]'));if(node.matches&&node.matches('[data-demo-hide~="'+k+'"]'))hideEls.push(node);});
        hideEls.forEach(h=>{if(!h.hidden){h.hidden=true;docHidden.push(h);}});
      }});
    const special=page.cat==='指南'&&!page.mobile;
@@ -10832,9 +10864,9 @@ document.addEventListener('click', e=>{
    sideItems.forEach(btn=>{
      const unit=btn.dataset.unit||null;
      const entry=findByTerm(btn.dataset.term)
-       ||(unit?{el:document.querySelector('[data-demo-unit~="'+unit+'"]')}:null);
+       ||(unit?{el:document.querySelector('[data-demo-unit~="'+unit.split(' ')[0]+'"]')}:null);
      if(entry&&entry.el)pages.push({name:btn.dataset.name,cat:btn.dataset.cat,entry,btn,unit,
-       hash:unit?'d-'+unit:(entry.el.id||undefined)});
+       hash:unit?'d-'+unit.split(' ')[0]:(entry.el.id||undefined)});
    });
    pages.forEach((pg,i)=>{if(!pg.hash){if(!pg.entry.el.id)pg.entry.el.id='find-'+i;pg.hash=pg.entry.el.id;}});
    docPages.cache=pages;return pages;

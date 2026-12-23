@@ -1097,9 +1097,133 @@ const physHeightUnit=value=>['inches','feet','yards','miles'].includes(value)
    上下步进（同 .field 几何，移入数字区/步进区才显示）；步长取 step 属性
    （缺省 1），守 min/max，小数位随步长，派发 input/change 让宿主联动照常。
    前置图标 .pre[data-drag] 走核心等差拖动（同 .field）；宿主旧把手 .sd-drag 仍由宿主承接。 */
+/* 文字选择（全输入类共用一套，.field 与 .addon 不得各写各的）：
+   第一次点进全选；再点光标落到点的位置，之后再点还是光标（不交替）；
+   拖选局部高亮那一块；拖动没选中任何东西松开全选；键盘 Tab 进入全选；
+   按下瞬间只出光标、松开按规则定选区。状态以显式记账为准，不看按下前
+   实际选区，双击原生选词恢复回记账选区。位移 ≤4px 算点击、>4px 算拖动。
+   type=number 不支持选区（selectionStart 为 null、setSelectionRange 抛错），
+   数字输入一律 text+inputmode=decimal（同首页面型/贴单位形式），
+   min/max/step 属性保留供步进/拖动逻辑读取。 */
+function setupInputSelection(input,ctx,opts){
+  opts=opts||{};
+  if(!input||input.dataset.seeSelection) return null;
+  input.dataset.seeSelection='1';
+  ctx.cleanups.push(()=>{delete input.dataset.seeSelection;});
+  if(input.type==='number'){
+    input.type='text';
+    if(!input.getAttribute('inputmode'))input.setAttribute('inputmode','decimal');
+    input.setAttribute('autocomplete','off');input.setAttribute('spellcheck','false');
+  }
+  const disabled=()=>input.disabled||(opts.disabled&&opts.disabled());
+  let suppressFocusSelect=false,selectionMode=null,lastSelectionRange=null;
+  const remember=(mode,start,end)=>{selectionMode=mode;lastSelectionRange=[start,end];};
+  const sync=()=>{
+    if(document.activeElement!==input){selectionMode=null;lastSelectionRange=null;return;}
+    const a=input.selectionStart,b=input.selectionEnd;
+    if(a===null||b===null){selectionMode=null;lastSelectionRange=null;return;}
+    remember(a===b?'caret':(a===0&&b===input.value.length?'all':'partial'),a,b);
+  };
+  let downX=null,downY=null,anchor=null,bounds=null,wasFocused=false,modeBefore=null;
+  /* 字符位置实测：镜像 span 复制全部字体样式（含等宽数字），Range 量每个
+     字符边界的真实渲染宽度；按下时量一次缓存，拖动全程同一组边界。 */
+  const measureBounds=()=>{
+    const cs=getComputedStyle(input);
+    let span=measureBounds.span;
+    if(!span){
+      span=measureBounds.span=document.createElement('span');
+      span.setAttribute('aria-hidden','true');span.dataset.seeMeasure='1';
+      span.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
+      document.body.appendChild(span);
+    }
+    span.style.fontFamily=cs.fontFamily;span.style.fontSize=cs.fontSize;
+    span.style.fontWeight=cs.fontWeight;span.style.fontStyle=cs.fontStyle;
+    span.style.fontVariantNumeric=cs.fontVariantNumeric;
+    span.style.letterSpacing=cs.letterSpacing;span.style.textTransform=cs.textTransform;
+    span.textContent=input.value;
+    const out=[0],node=span.firstChild;
+    if(node){
+      const range=document.createRange();
+      for(let i=1;i<=input.value.length;i++){
+        range.setStart(node,0);range.setEnd(node,i);
+        out.push(range.getBoundingClientRect().width);
+      }
+    }
+    return out;
+  };
+  const caretIndex=clientX=>{
+    const rect=input.getBoundingClientRect(),cs=getComputedStyle(input);
+    const x=clientX-rect.left-parseFloat(cs.borderLeftWidth||0)
+      -parseFloat(cs.paddingLeft||0)+(input.scrollLeft||0);
+    let best=0,bestDist=Infinity;
+    for(let i=0;i<bounds.length;i++){
+      const d=Math.abs(bounds[i]-x);
+      if(d<bestDist){bestDist=d;best=i;}
+    }
+    return best;
+  };
+  listen(ctx,input,'pointerdown',e=>{
+    if(disabled()||(e.button!==undefined&&e.button!==0))return;
+    suppressFocusSelect=true; /* 鼠标进入：focus 不全选，松开再按规则定 */
+    wasFocused=document.activeElement===input;
+    modeBefore=wasFocused?selectionMode:null;
+    downX=e.clientX;downY=e.clientY;
+    e.preventDefault(); /* 阻止原生拖选与自定义选区打架；按下瞬间只出光标 */
+    if(!wasFocused)input.focus({preventScroll:true});
+    bounds=measureBounds();anchor=caretIndex(e.clientX);
+    input.setSelectionRange(anchor,anchor);
+    try{input.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  listen(ctx,input,'pointermove',e=>{
+    if(downX===null||Math.hypot(e.clientX-downX,e.clientY-downY)<=4)return;
+    const cur=caretIndex(e.clientX);
+    input.setSelectionRange(Math.min(anchor,cur),Math.max(anchor,cur),
+      cur<anchor?'backward':'forward');
+  });
+  const reset=()=>{downX=downY=anchor=bounds=null;wasFocused=false;modeBefore=null;
+    setTimeout(()=>{suppressFocusSelect=false;},0);};
+  listen(ctx,input,'pointerup',e=>{
+    if(downX===null)return;
+    const moved=Math.hypot(e.clientX-downX,e.clientY-downY),cur=caretIndex(e.clientX);
+    const action=moved>4?(anchor===cur?'all':'partial'):(modeBefore===null?'all':'caret');
+    if(action==='all'){input.select();remember('all',0,input.value.length);}
+    else if(action==='caret'){input.setSelectionRange(anchor,anchor);remember('caret',anchor,anchor);}
+    else{const a=Math.min(anchor,cur),b=Math.max(anchor,cur);
+      input.setSelectionRange(a,b,cur<anchor?'backward':'forward');remember('partial',a,b);}
+    reset();
+  });
+  listen(ctx,input,'pointercancel',()=>{reset();sync();});
+  const restoreRecorded=e=>{
+    if(selectionMode===null||!lastSelectionRange)return;
+    e.preventDefault();
+    const len=input.value.length;
+    input.setSelectionRange(Math.min(lastSelectionRange[0],len),
+      Math.min(lastSelectionRange[1],len));
+  };
+  listen(ctx,input,'dblclick',restoreRecorded);
+  listen(ctx,input,'click',e=>{if(e.detail>1)restoreRecorded(e);});
+  listen(ctx,input,'focus',()=>{
+    if(disabled()){input.blur();return;}
+    if(opts.onFocus)opts.onFocus();
+    if(!suppressFocusSelect){input.select();remember('all',0,input.value.length);}
+  });
+  listen(ctx,input,'blur',()=>{selectionMode=null;lastSelectionRange=null;});
+  listen(ctx,input,'keyup',e=>{
+    if(e.shiftKey||e.key==='Home'||e.key==='End'
+      ||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'))sync();
+  });
+  return {remember,sync,
+    reset:()=>{selectionMode=null;lastSelectionRange=null;}};
+}
+/* 宿主旧式数字框（非 .field/.addon）调用同一套选择：SeeUI.inputSelection(el) */
+function bindInputSelection(input){
+  if(!input)return null;
+  return setupInputSelection(input,{listeners:[],cleanups:[]});
+}
 function setupAddon(field,ctx){
   const input=field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]');
   if(!input) return; /* 只读/禁用也照常绑定、各入口守卫：初始化时锁定、之后解锁的框拖动/步进不能缺席 */
+  setupInputSelection(input,ctx,{disabled:()=>field.classList.contains('disabled')});
   /* 单单位贴数字（data-attached-unit="′"：24.2′，单位紧贴数字不靠右）
      与比例合一（data-ratio：1.25:1，拖拽/步进只调前数；输入 1.2 完成
      自动 1.2:1，改后数如 1.25:0.9 完成自动归一 X:1）。同百分比形式：
@@ -1300,6 +1424,27 @@ function initField(field){
         ctx.cleanups.push(()=>mo.disconnect());
       }
     }
+    /* 尾部单位下拉（非整框、wrap 在尾段）与单位盒同形：CSS
+       field-sizing:content 按当前选中文字收宽，单位紧挨箭头；
+       不支持的浏览器在此实测选中文字宽兜底，change 时重测。 */
+    const host=wrap&&wrap.parentElement;
+    if(wrap&&host&&host.classList.contains('addon')&&!host.classList.contains('select-only')
+      &&wrap===host.lastElementChild
+      &&!(typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('field-sizing','content'))){
+      const fitUnit=()=>{
+        const opt=field.selectedOptions&&field.selectedOptions[0];
+        if(!opt||typeof document==='undefined')return;
+        const cs=getComputedStyle(field);
+        const cv=document.createElement('canvas').getContext('2d');
+        if(!cv)return;
+        cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+        field.style.width=(cv.measureText(opt.textContent.trim()).width
+          +parseFloat(cs.paddingRight)+0.5)+'px';
+      };
+      fitUnit();
+      listen(ctx,field,'change',fitUnit);
+      ctx.cleanups.push(()=>{field.style.width='';});
+    }
     /* 箭头区已由 CSS 让 select 伸到箭头底下承接点击；wrap 内边距区
        （箭头右/文字左的小条）点击同样打开，不留死区 */
     if(wrap) listen(ctx,wrap,'click',e=>{
@@ -1372,28 +1517,9 @@ function initField(field){
     if(sliderBubble){sliderBubble.textContent=Math.round(v)+'%';
       sliderBubble.style.setProperty('--pct',String(Math.min(100,Math.max(0,v))/100));}
   }
-  /* 选择状态记账（显式记录，不靠按下前实际选区推断）：
-     null 未进入 / 'all' 全选 / 'caret' 只有光标 / 'partial' 局部高亮。
-     不交替：未进入时点一下全选；已进入后点一下变光标，
-     之后再点还是光标（落到点的位置），不会又变全选。
-     显式状态不受快速连点时浏览器双击选词的影响，
-     双击的原生选词也在 dblclick 时恢复回记账的选区。 */
-  let suppressFocusSelect = false;
-  let selectionMode = null;
-  let lastSelectionRange = null;
-  const rememberSelection = (mode, start, end)=>{
-    selectionMode = mode;
-    lastSelectionRange = [start, end];
-  };
-  const syncSelectionMode = ()=>{
-    if(document.activeElement !== input){
-      selectionMode = null; lastSelectionRange = null; return;
-    }
-    const a = input.selectionStart, b = input.selectionEnd;
-    if(a === null || b === null){ selectionMode = null; lastSelectionRange = null; return; }
-    rememberSelection(a === b ? 'caret'
-      : (a === 0 && b === input.value.length ? 'all' : 'partial'), a, b);
-  };
+  const sel=setupInputSelection(input,ctx,{
+    disabled:()=>field.classList.contains('disabled'),
+    onFocus:()=>{if(isPercent)show(parseNum(input.value));}});
   function show(v){
     v = clamp(type === 'firstpage' ? Math.round(v*1000)/1000 : Math.round(v));
     input.value = isPercent ? v+'%' : String(v);
@@ -1402,8 +1528,8 @@ function initField(field){
        已进入时下一次点击仍是光标，不交替回全选；
        需要保留选区的调用方随后自行恢复并 sync */
     if(document.activeElement === input)
-      rememberSelection('caret', input.value.length, input.value.length);
-    else { selectionMode = null; lastSelectionRange = null; }
+      sel.remember('caret', input.value.length, input.value.length);
+    else sel.reset();
     return v;
   }
   if(sliderEl){
@@ -1415,149 +1541,9 @@ function initField(field){
     listen(ctx,sliderEl,'pointercancel', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointerup', ()=>{sliderBubble.classList.remove('on');releaseFieldFocus(field);}); /* 拖完松手气泡消失、退回 hover/default，键盘调保留焦点 */
   }
-  /* 百分比与文字选择（现行规则）：
-     · % 一直显示（上下键/步进/拖动都保留）；局部改一位 % 不消失
-       （34% 选 4 改 5 立刻 35%）；只有全选重输时输入中是纯数字，
-       完成（回车/失焦）自动补回 %；
-     · 第一次点进输入区全选；再点光标落到点的位置；之后再点还是
-       光标，不交替回全选；拖选到东西高亮那一块（如只选 160% 的 0），
-       之后点一下变光标；拖动没选中任何东西，松开全选；
-     · 按下瞬间只出光标，松开按规则定选区；键盘 Tab 进入全选；
-       上下键/回车改值保留原选区。位移 ≤4px 算点击，>4px 算拖动；
-     · 状态以显式 selectionMode 记账，不看按下前实际选区，
-       双击原生选词会被恢复回记账选区。 */
-  {
-    let downX=null, downY=null, anchor=null, bounds=null;
-    let wasFocused=false, modeBefore=null;
-    /* 字符位置实测：镜像 span 复制输入框全部字体样式（含等宽数字
-       tabular-nums/字距），用 Range 量每个字符边界的真实渲染宽度；
-       按下时量一次缓存，拖动全程用同一组边界，选区不偏移不跳。
-       （canvas measureText 量不到等宽数字，不可用。） */
-    const measureBounds = ()=>{
-      const cs=getComputedStyle(input);
-      let span=measureBounds.span;
-      if(!span){
-        span=measureBounds.span=document.createElement('span');
-        span.setAttribute('aria-hidden','true'); span.dataset.seeMeasure='1';
-        span.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;pointer-events:none;';
-        document.body.appendChild(span);
-      }
-      span.style.fontFamily=cs.fontFamily;
-      span.style.fontSize=cs.fontSize;
-      span.style.fontWeight=cs.fontWeight;
-      span.style.fontStyle=cs.fontStyle;
-      span.style.fontVariantNumeric=cs.fontVariantNumeric;
-      span.style.letterSpacing=cs.letterSpacing;
-      span.style.textTransform=cs.textTransform;
-      span.textContent=input.value;
-      const out=[0];
-      const node=span.firstChild;
-      if(node){
-        const range=document.createRange();
-        for(let i=1;i<=input.value.length;i++){
-          range.setStart(node,0); range.setEnd(node,i);
-          out.push(range.getBoundingClientRect().width);
-        }
-      }
-      return out;
-    };
-    const caretIndex = clientX=>{
-      const rect=input.getBoundingClientRect();
-      const cs=getComputedStyle(input);
-      const x=clientX-rect.left
-        -parseFloat(cs.borderLeftWidth||0)
-        -parseFloat(cs.paddingLeft||0)
-        +(input.scrollLeft||0);
-      let best=0, bestDist=Infinity;
-      for(let i=0;i<bounds.length;i++){
-        const d=Math.abs(bounds[i]-x);
-        if(d<bestDist){ bestDist=d; best=i; }
-      }
-      return best;
-    };
-    /* 松开时选区怎么定：'all' 全选 / 'caret' 落光标 / 'partial' 保留拖选高亮。
-       点击不交替：未进入（prevMode 为 null）→ 全选；
-       已进入（全选/局部高亮/只有光标）→ 落光标，之后再点还是光标。 */
-    const releaseAction = (moved, anchorPos, curPos, prevMode)=>{
-      if(moved > 4) return anchorPos === curPos ? 'all' : 'partial';
-      return prevMode === null ? 'all' : 'caret';
-    };
-    listen(ctx,input,'pointerdown', e=>{
-      if(e.button !== undefined && e.button !== 0) return;
-      suppressFocusSelect=true; /* 鼠标进入：focus 不全选，松开再按规则定 */
-      /* 按下前状态：是否已聚焦；看显式记账状态，未聚焦视为未进入 */
-      wasFocused = document.activeElement === input;
-      modeBefore = wasFocused ? selectionMode : null;
-      downX=e.clientX; downY=e.clientY;
-      /* 阻止原生拖选/拖字与自定义选区打架；手动聚焦并在落点放光标
-         （按下瞬间只出光标，松开才按规则全选/高亮） */
-      e.preventDefault();
-      if(!wasFocused) input.focus({preventScroll:true});
-      bounds=measureBounds();
-      anchor=caretIndex(e.clientX);
-      input.setSelectionRange(anchor, anchor);
-      try{ input.setPointerCapture(e.pointerId); }catch(_){}
-    });
-    listen(ctx,input,'pointermove', e=>{
-      if(downX===null) return;
-      if(Math.hypot(e.clientX-downX, e.clientY-downY)<=4) return;
-      const cur=caretIndex(e.clientX);
-      input.setSelectionRange(Math.min(anchor,cur), Math.max(anchor,cur),
-        cur<anchor?'backward':'forward');
-    });
-    const reset = ()=>{
-      downX=downY=anchor=bounds=null; wasFocused=false; modeBefore=null;
-      setTimeout(()=>{ suppressFocusSelect=false; },0);
-    };
-    listen(ctx,input,'pointerup', e=>{
-      if(downX===null) return;
-      const moved=Math.hypot(e.clientX-downX, e.clientY-downY);
-      const cur=caretIndex(e.clientX);
-      const action=releaseAction(moved, anchor, cur, modeBefore);
-      if(action==='all'){
-        input.select();
-        rememberSelection('all', 0, input.value.length);
-      } else if(action==='caret'){
-        input.setSelectionRange(anchor, anchor); /* 光标落到点的位置 */
-        rememberSelection('caret', anchor, anchor);
-      } else {
-        const a=Math.min(anchor,cur), b=Math.max(anchor,cur);
-        input.setSelectionRange(a, b, cur<anchor?'backward':'forward');
-        rememberSelection('partial', a, b); /* 高亮拖的那一块 */
-      }
-      reset();
-    });
-    listen(ctx,input,'pointercancel', ()=>{ reset(); syncSelectionMode(); });
-    /* 快速连点会触发双击：原生选词不许改掉记账结果，恢复记账选区 */
-    const restoreRecordedSelection = e=>{
-      if(selectionMode === null || !lastSelectionRange) return;
-      e.preventDefault();
-      const len=input.value.length;
-      input.setSelectionRange(Math.min(lastSelectionRange[0],len),
-        Math.min(lastSelectionRange[1],len));
-    };
-    listen(ctx,input,'dblclick', restoreRecordedSelection);
-    listen(ctx,input,'click', e=>{
-      if(e.detail > 1) restoreRecordedSelection(e);
-    });
-  }
-  listen(ctx,input,'focus', ()=>{
-    if(field.classList.contains('disabled')||input.disabled){input.blur();return;}
-    if(isPercent) show(parseNum(input.value));
-    if(!suppressFocusSelect){
-      input.select(); /* 键盘进入全选；鼠标进入松开时按规则定选区 */
-      rememberSelection('all', 0, input.value.length);
-    }
-  });
-  listen(ctx,input,'blur', ()=>{
-    selectionMode = null; lastSelectionRange = null; /* 离开后下次点进重新全选 */
-  });
-  /* 键盘选字（Shift+方向/Home/End、全选）后同步记账状态 */
-  listen(ctx,input,'keyup', e=>{
-    if(e.shiftKey || e.key==='Home' || e.key==='End'
-      || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='a'))
-      syncSelectionMode();
-  });
+  /* 百分比规则：% 一直显示（上下键/步进/拖动保留）；局部改一位 % 不消失，
+     只有全选重输输入中纯数字、完成补回 %。文字选择走 setupInputSelection
+     共用逻辑（点击全选/再点光标/拖选局部/Tab 全选，同 .addon）。 */
   if(isPercent){
     /* 改值后恢复选区（夹到新长度内），不把局部选区冲成全选 */
     const showKeepSelection = v=>{
@@ -1567,7 +1553,7 @@ function initField(field){
         const len = input.value.length;
         input.setSelectionRange(Math.min(s, len), Math.min(e, len));
       }
-      syncSelectionMode();
+      sel.sync();
     };
     /* 改字时 % 怎么处理（整块规则）：
        · 局部改一位/插入/删数字：% 没被删就不许消失，立刻保留
@@ -1609,7 +1595,7 @@ function initField(field){
           if(input.value !== digits + '%') setVal(digits + '%');
         }
       }
-      syncSelectionMode(); /* 打字后多为光标：下一次点击仍是光标 */
+      sel.sync(); /* 打字后多为光标：下一次点击仍是光标 */
     });
     /* 键盘上下键：调整数值且 % 一直显示，不进入纯数字输入状态，
        也不强制全选——原来选中的那一位还选中着 */
@@ -2021,7 +2007,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.60', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.65', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
