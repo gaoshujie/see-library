@@ -49,6 +49,11 @@ t('stepper not shown by unit/option menu focus (no field :focus-within)',
   css.includes(':is(.field,.addon):has(>input:focus) .stepper')&&
   css.includes(':is(.field,.addon) .stepper:focus-within')&&
   !css.includes(':focus-within .stepper{opacity:1'));
+t('stepper last-child overlays, no reserved width clipping digits (v4.15.91)',
+  css.includes(':is(.field,.addon):not(.label-drag)>.stepper:last-child{')&&
+  css.includes('position:absolute;right:0;top:0')&&
+  css.includes(':has(>.stepper:last-child)>:is(input,.adv-input){padding-right:var(--pad)}')&&
+  !read('dist/see-ui-compat.css').includes(':has(>.stepper:last-child)'));
 t('compat stepper sibling hover/focus, not whole-field',
   read('dist/see-ui-compat.css').includes(':is(.field,.addon)>input:focus~.stepper')&&
   !read('dist/see-ui-compat.css').includes('.field:hover .stepper'));
@@ -293,6 +298,12 @@ t('theme toggle in top nav',body.includes('data-top-theme="dark"')&&read('src/de
     css.includes('.otp.white-shadow input{')&&css.includes('.tbl-search.white{'));
   t('adv-input in field inherits tier font 13/14/15 (v4.15.87)',
     css.includes(':is(.field,.addon) .adv-input{--h:inherit;--r:inherit;--font:inherit;--pad:inherit}'));
+  t('em units do not inherit paragraph text-indent (v4.15.88)',
+    css.includes('.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;text-indent:0;')&&
+    css.includes('.em-space{display:inline-block;white-space:pre;text-indent:0;'));
+  t('em gap is margin between EM boxes, not letter-spacing (v4.15.89)',
+    css.includes('text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0);transform:translateY(var(--em-shift,0))}')&&
+    css.includes('.em-space{display:inline-block;white-space:pre;text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0)}'));
   t('adv-input default grey, disabled keeps own bg',
     css.includes('.adv-input{--h:var(--see-size-medium)')&&css.includes('width:100%;height:var(--h);border:1px solid transparent')&&
     css.includes('.adv-input.white-shadow:disabled{background:var(--see-surface);box-shadow:none}'));
@@ -1415,7 +1426,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.87');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.91');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2352,7 +2363,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.87'&&read('package.json').includes('"version": "4.15.87"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.91'&&read('package.json').includes('"version": "4.15.91"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2575,6 +2586,15 @@ t('v41553 margin input figma style (pair collapsed, expand four sides)',
   js.includes("'margin-horizontal'")&&js.includes("'margin-all'")&&
   body.includes('data-margin-input')&&body.includes('data-margin-side="left"')&&
   read('docs/API.md').includes('SeeUI.marginHTML'));
+t('v41590 margin unit dropdown (one unit per group, host conversion)',
+  css.includes('.margin-input.has-unit{grid-template-columns:1fr 1fr auto 26px}')&&
+  css.includes('.margin-input .margin-unit{grid-column:3;grid-row:1}')&&
+  css.includes('.margin-input.has-unit .margin-link{grid-column:4}')&&
+  css.includes('.margin-input .margin-right{grid-column:1;grid-row:2}')&&
+  js.includes("opts.units")&&js.includes('data-margin-unit')&&js.includes('margin-unit')&&
+  js.includes('unit:unitSel?unitSel.value')&&
+  body.includes('data-margin-unit')&&body.includes('电子默认 px、印刷默认 mm')&&
+  read('docs/API.md').includes('电子媒介默认 px、印刷默认 mm'));
 t('v41555 badge sizes small16/medium20/large26/xlarge32 weight400, true badge small',
   css.includes('.badge[data-size="small"]{height:16px;font-size:10px;padding:0 4px}')&&
   css.includes('.badge[data-size="large"]{height:26px;font-size:12px;padding:0 8px}')&&
