@@ -108,6 +108,9 @@ function compatCss(){
   out=out.replace(/:is\(\.field,\.addon\)\.white-shadow\.disabled:has\(\.drag\.dragging\)/g,':is(.field,.addon).white-shadow.disabled.dragging');
   out=out.replace(/:is\(\.field,\.addon\):has\(>input\[readonly\]\) \.stepper/g,':is(.field,.addon)>input[readonly]~.stepper');
   out=out.replace(/:is\(\.field,\.addon\):has\(>input\[readonly\]\) \.drag(:hover)?/g,':is(.field,.addon).readonly .drag$1');
+  // 步进悬浮时输入右内距靠 :has 判尾随步进，compat 无 :has 直接丢弃
+  // （数字仍全显，只是右缘无 --pad 内距）
+  out=out.replace(/:is\(\.field,\.addon\):not\(\.label-drag\):has\(>\.stepper:last-child\)[^{]*\{[^}]*\}/g,'');
   out=out.replace(/\.wh-pair\.locked:has\(>:is\(\.field,\.addon\)\.white\)::before,\s*\.wh-pair\.locked:has\(>:is\(\.field,\.addon\)\.white-shadow\)::before\{[^}]*\}/g,'');
   out=out.replace(/\.wh-pair\.locked:has\(>\.wh-lock\)::before\{[^}]*\}/g,'');
   // 文字+下拉箭头按钮 :has 降级为显式标记（data-dropdown/preset-btn 同几何）

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.87</title>
+<title>SEE 组件库 v4.15.91</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -327,6 +327,19 @@
 :is(.field,.addon) .stepper .up:focus-visible .ic::before{inset:-2px -2px 0 -2px}
 :is(.field,.addon) .stepper .down:hover .ic::before,
 :is(.field,.addon) .stepper .down:focus-visible .ic::before{inset:0 -2px -2px -2px}
+/* 步进在最右（无单位盒跟随）时悬浮覆盖、不占位（v4.15.91 用户
+   截图页边距 27.65 显示不齐：步进默认隐藏却仍占 20px，窄框里
+   数字被裁；不应该是鼠标滑入出现上下符号时才会被挡住吗）。
+   输入区伸到框右缘（右内距 --pad，同文字距边），平时数字全显；
+   移入/聚焦步进浮现、盖住末尾一截，是唯一遮挡时刻。步进几何
+   不变（宽=步进图标+距右+4、图标距右 --m）。标签拖的步进是
+   白框一段（整框描边连续），不悬浮；步进后跟单位盒时（输入|
+   步进|单位）步进仍占位，单位盒位置不动。 */
+:is(.field,.addon):not(.label-drag)>.stepper:last-child{
+  position:absolute;right:0;top:0;
+  width:calc(var(--step-w) + var(--m) + 4px);flex:none;margin-left:0;
+}
+:is(.field,.addon):not(.label-drag):has(>.stepper:last-child)>:is(input,.adv-input){padding-right:var(--pad)}
 
 /* ---------- 右侧操作区统一移入效果（用户参考图定版） ----------
    单位选择/下拉箭头/图标按钮/文字按钮/时间开关/前后缀下拉同理：
@@ -627,15 +640,28 @@
 .wh-pair .wh-lock:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 
 /* 边距 MarginInput（Figma 式）：收起左右/上下两框+联动钮，
-   展开左上/右下四框（钮蓝底）；间隔 8px 同 wh-pair。 */
+   展开左上/右下四框（钮蓝底）；间隔 8px 同 wh-pair。
+   可选单位下拉 .margin-unit（v4.15.90，同段间距尾部单位下拉形，
+   一组边距共一个单位，置于两框之后、联动钮之前）：框内数字是
+   当前单位的显示值，换算口径（% 基准、px 基准）由宿主定，库只
+   派发 unit 变化（detail.unit），宿主改写显示值、实际边距不变。 */
 .margin-input{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:start}
+.margin-input.has-unit{grid-template-columns:1fr 1fr auto 26px}
 .margin-input>:is(.field,.addon){min-width:0}
+.margin-input .margin-h{grid-column:1;grid-row:1}
+.margin-input .margin-v{grid-column:2;grid-row:1}
+.margin-input .margin-left{grid-column:1;grid-row:1}
+.margin-input .margin-top{grid-column:2;grid-row:1}
+.margin-input .margin-right{grid-column:1;grid-row:2}
+.margin-input .margin-bottom{grid-column:2;grid-row:2}
+.margin-input .margin-unit{grid-column:3;grid-row:1}
 .margin-input .margin-left,.margin-input .margin-top,.margin-input .margin-right,.margin-input .margin-bottom{display:none}
 .margin-input.expanded .margin-h,.margin-input.expanded .margin-v{display:none}
 .margin-input.expanded .margin-left,.margin-input.expanded .margin-top,.margin-input.expanded .margin-right,.margin-input.expanded .margin-bottom{display:flex}
 .margin-input .margin-link{grid-column:3;grid-row:1;width:26px;height:26px;padding:0;align-self:center;
   border:1.5px solid var(--see-border-hover);background:transparent;color:var(--see-muted);
   border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.margin-input.has-unit .margin-link{grid-column:4}
 .margin-input .margin-link svg{width:16px;height:16px;display:block}
 .margin-input .margin-link:hover{color:var(--see-ink)}
 .margin-input .margin-link.on{background:var(--see-blue-container);border-color:var(--see-blue);color:var(--see-blue)}
@@ -1549,9 +1575,22 @@ a.btn{text-decoration:none}
    （ideographic em box，基线应在 .88em），故整行字形按 --em-shift
    平移（SeeUI.emAlign 按当前字体实测写入，负值上移），框 ::before
    反向平移留在原位；拉丁/连字符同行同移，基线关系不变。 */
-.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;transform:translateY(var(--em-shift,0))}
+/* text-indent:0（v4.15.88）：段落首行缩进会被 inline-block 的 EM 单元继承，
+   每字字形在自己 1em 框内再被推走一遍（缩进 270% 时满篇错位）；
+   缩进只作用于段落首行，单元内恒 0。 */
+/* 字间距（v4.15.89）：letter-spacing 不作用于 inline-block 单元之间，
+   只会被单元内部继承——普通字间间距恒 0、标点 .em-word 宽被撑大
+   一份字间距，间距全堆在标点后（用户截图字间距 50% 问不是每个
+   EM 和每个 EM 之间的间距吗）。故单元恒 letter-spacing:0，字间距
+   改单元右外边距 margin-right:var(--em-gap,0)，每两个 EM 框之间
+   恒一份；宿主把字间距写成容器上的 --em-gap（长度，如字号×50% 的
+   px），容器排版宽另加一份 --em-gap 容纳行末单元的尾随边距，
+   否则恰好排满一行时末字被挤到下一行、与最大容纳口径（间距只在
+   框间）不一致。成对包 .em-keep（宿主）自身不加边距，包内单元的
+   边距即字间/标点后间距。 */
+.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0);transform:translateY(var(--em-shift,0))}
 .em-ch{width:1em}
-.em-space{display:inline-block;white-space:pre}
+.em-space{display:inline-block;white-space:pre;text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0)}
 .em-ch::before,.em-word::before{content:"";position:absolute;inset:0 -0.5px;z-index:-1;pointer-events:none;background-repeat:no-repeat;transform:translateY(calc(-1*var(--em-shift,0)));
   background-image:linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)));
   background-size:100% 0.5px,100% 0.5px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0}
@@ -5416,8 +5455,8 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="field" data-size="medium" style="width:150px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="percent" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（拖拽调前数，改后数自动归一）"></div>
   <div class="wh-pair locked" data-wh-pair="locked" data-size="small" style="width:260px" aria-label="宽高（长宽比锁死）"><span class="field" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1024" min="1" aria-label="宽（长宽比锁死）"></span><span class="field" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="1536" min="1" aria-label="高（长宽比锁死）"></span></div>
   <div class="wh-pair" data-wh-pair="toggle" data-size="small" style="width:260px" aria-label="宽高（可锁定长宽比）"><span class="field" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="w" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="37" min="1" aria-label="宽"></span><span class="field" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="h" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" value="35" min="1" aria-label="高"></span><button type="button" class="wh-lock" aria-pressed="false" aria-label="锁定长宽比" title="锁定长宽比"><span class="ic-unlock" data-see-icon="unlock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span><span class="ic-lock" data-see-icon="lock" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div>
-  <div style="width:300px"><div class="margin-input" data-margin-input data-size="small" role="group" aria-label="边距" data-left="32" data-top="29" data-right="32" data-bottom="29"><span class="field margin-fld margin-h" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-horizontal" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="h" value="32" min="0" step="1" aria-label="左右边距"></span><span class="field margin-fld margin-v" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-vertical" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="v" value="29" min="0" step="1" aria-label="上下边距"></span><span class="field margin-fld margin-left" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="left" value="32" min="0" step="1" aria-label="左边距"></span><span class="field margin-fld margin-top" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-top" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="top" value="29" min="0" step="1" aria-label="上边距"></span><span class="field margin-fld margin-right" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="right" value="32" min="0" step="1" aria-label="右边距"></span><span class="field margin-fld margin-bottom" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-bottom" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="bottom" value="29" min="0" step="1" aria-label="下边距"></span><button type="button" class="margin-link" aria-expanded="false" aria-label="展开四边边距" title="展开四边边距"><span data-see-icon="margin-all" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div></div>
-  <div class="form-help">边距 MarginInput（Figma 式）：收起左右/上下两框（改一对同步两边），点右侧联动钮展开左/上/右/下四边逐边改（钮蓝底），收起右=左、下=上。</div>
+  <div style="width:360px"><div class="margin-input has-unit" data-margin-input data-size="small" role="group" aria-label="边距" data-left="32" data-top="29" data-right="32" data-bottom="29" data-unit="px"><span class="field margin-fld margin-h" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-horizontal" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="h" value="32" min="0" step="1" aria-label="左右边距"></span><span class="field margin-fld margin-v" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-vertical" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="v" value="29" min="0" step="1" aria-label="上下边距"></span><span class="field margin-fld margin-left" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-left" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="left" value="32" min="0" step="1" aria-label="左边距"></span><span class="field margin-fld margin-top" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-top" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="top" value="29" min="0" step="1" aria-label="上边距"></span><span class="field margin-fld margin-right" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-right" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="right" value="32" min="0" step="1" aria-label="右边距"></span><span class="field margin-fld margin-bottom" data-size="small"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="margin-bottom" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="number" data-margin-side="bottom" value="29" min="0" step="1" aria-label="下边距"></span><span class="field select-only margin-unit" data-size="small"><select class="addon-select" data-margin-unit aria-label="边距单位" title="边距单位"><option value="mm">mm</option><option value="%">%</option><option value="px" selected>px</option></select></span><button type="button" class="margin-link" aria-expanded="false" aria-label="展开四边边距" title="展开四边边距"><span data-see-icon="margin-all" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></button></div></div>
+  <div class="form-help">边距 MarginInput（Figma 式）：收起左右/上下两框（改一对同步两边），点右侧联动钮展开左/上/右/下四边逐边改（钮蓝底），收起右=左、下=上。单位下拉一组共一个单位（同段间距尾部单位下拉形），框内是当前单位显示值，换算口径与默认单位由宿主定（字号页：电子默认 px、印刷默认 mm，% 按版面宽/高，切单位实际边距不变）。</div>
   <div class="form-help">连体宽高 Dimensions：上=锁死版（两框间隔8px+中间小块同色底连接、无按钮、改一值另一按比例联动）；下=可锁定版（未锁分离，点锁变小块连接+蓝色锁定态）。</div>
   <div class="field label-drag" data-size="small" style="width:230px"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">距离</span><input class="adv-input" type="number" value="500" min="50" step="10" aria-label="距离（标签拖拽，单位可切换）"><button type="button" class="unit-box" data-unit="millimeters" aria-label="选择距离单位" data-unit-groups='[{"label":"公制","options":[{"value":"millimeters","label":"毫米 mm","face":"mm","factor":1,"step":10,"dragStep":1,"decimals":0},{"value":"centimeters","label":"厘米 cm","face":"cm","factor":10,"step":1,"dragStep":0.1,"decimals":1},{"value":"meters","label":"米 m","face":"m","factor":1000,"step":0.01,"dragStep":0.001,"decimals":1},{"value":"kilometers","label":"千米 km","face":"km","factor":1000000,"step":0.00001,"dragStep":0.000001,"decimals":4}]},{"label":"英制","options":[{"value":"inches","label":"英寸 in","face":"in","factor":25.4,"step":0.5,"dragStep":0.05,"decimals":2},{"value":"feet","label":"英尺 ft","face":"ft","factor":304.8,"step":0.05,"dragStep":0.005,"decimals":2},{"value":"yards","label":"码 yd","face":"yd","factor":914.4,"step":0.01,"dragStep":0.001,"decimals":2},{"value":"miles","label":"英里 mi","face":"mi","factor":1609344,"step":0.00001,"dragStep":0.000001,"decimals":4}]}]'><span class="unit-label">mm</span></button></div>
   <div class="field label-drag" data-size="small" style="width:230px"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">高度</span><input class="adv-input" type="text" inputmode="decimal" value="40毫米" data-attached-unit="毫米" min="1" step="1" aria-label="高度（标签拖拽，单位毫米）"></div>
@@ -7741,23 +7780,34 @@ function initTrueFullButtons(root){
 /* 边距 MarginInput（Figma 式，v4.15.53）：收起=左右/上下两框
    （改左右同步左=右、改上下同步上=下）；右侧联动钮展开四边
    左/上/右/下逐边改，展开态钮蓝色；收起时右=左、下=上。
-   宿主听 root 的 input/change（detail={left,top,right,bottom}），
+   宿主听 root 的 input/change（detail={left,top,right,bottom,unit}），
    或读 data-left/top/right/bottom。marginHTML(size,values,opts)
-   生成标记，init 自动绑定 [data-margin-input]。 */
+   生成标记，init 自动绑定 [data-margin-input]。
+   可选单位下拉（v4.15.90，同段间距尾部单位下拉形）：opts.units
+   如 ['mm','%','px']、opts.unit 当前单位，一组边距共一个单位；
+   框内与 data-* 都是当前单位的显示值，换算口径（% 的基准、
+   px 的基准、默认单位）由宿主定——切单位时库只派发 root 的
+   input/change（detail.unit=新单位），宿主把显示值换算改写，
+   实际边距不变。无 units 时与旧版逐字同形。 */
 function marginHTML(size,values,opts){
   size=pick(size,['small','medium','large'],'small');
   values=values||{};opts=opts||{};
   const v=k=>{const n=parseFloat(values[k]);return isFinite(n)?n:0;};
   const min=opts.min!=null?' min="'+opts.min+'"':'', max=opts.max!=null?' max="'+opts.max+'"':'';
   const step=' step="'+(opts.step!=null?opts.step:1)+'"';
+  const units=Array.isArray(opts.units)?opts.units.filter(u=>typeof u==='string'&&u):[];
+  const unit=units.indexOf(opts.unit)>=0?opts.unit:units[0];
   const fld=(side,icon,label,val)=>'<span class="field margin-fld margin-'+side+'" data-size="'+size+'"><span class="pre" data-drag title="左右拖动调节">'+iconSVG(icon,{size:16,weight:400})+'</span><input class="adv-input" type="number" data-margin-side="'+side+'" value="'+val+'"'+min+max+step+' aria-label="'+label+'"></span>';
-  return '<div class="margin-input" data-margin-input data-size="'+size+'" role="group" aria-label="'+escHTML(opts.label||'边距')+'" data-left="'+v('left')+'" data-top="'+v('top')+'" data-right="'+v('right')+'" data-bottom="'+v('bottom')+'">'
+  const unitHTML=units.length?'<span class="field select-only margin-unit" data-size="'+size+'"><select class="addon-select" data-margin-unit aria-label="边距单位" title="边距单位">'
+    +units.map(u=>'<option value="'+escHTML(u)+'"'+(u===unit?' selected':'')+'>'+escHTML(u)+'</option>').join('')+'</select></span>':'';
+  return '<div class="margin-input'+(units.length?' has-unit':'')+'" data-margin-input data-size="'+size+'" role="group" aria-label="'+escHTML(opts.label||'边距')+'" data-left="'+v('left')+'" data-top="'+v('top')+'" data-right="'+v('right')+'" data-bottom="'+v('bottom')+'"'+(units.length?' data-unit="'+escHTML(unit)+'"':'')+'>'
     +fld('h','margin-horizontal','左右边距',v('left'))
     +fld('v','margin-vertical','上下边距',v('top'))
     +fld('left','margin-left','左边距',v('left'))
     +fld('top','margin-top','上边距',v('top'))
     +fld('right','margin-right','右边距',v('right'))
     +fld('bottom','margin-bottom','下边距',v('bottom'))
+    +unitHTML
     +'<button type="button" class="margin-link" aria-expanded="false" aria-label="展开四边边距" title="展开四边边距">'+iconSVG('margin-all',{size:16,weight:400})+'</button></div>';
 }
 const boundMargins=new Map();
@@ -7765,8 +7815,11 @@ function setupMarginInput(rootEl){
   if(boundMargins.has(rootEl))return;
   const inp={};rootEl.querySelectorAll('[data-margin-side]').forEach(i=>inp[i.dataset.marginSide]=i);
   const btn=rootEl.querySelector('.margin-link');if(!btn||!inp.left)return;
+  const unitSel=rootEl.querySelector('[data-margin-unit]');
+  if(unitSel)rootEl.classList.add('has-unit'); // 手写标记漏加类时补齐（不用 :has，兼容版 CSS 无 :has）
   const num=i=>{const n=parseFloat(i.value);return isFinite(n)?Math.max(parseFloat(i.min)||0,n):0;};
-  const vals=()=>({left:num(inp.left),top:num(inp.top),right:num(inp.right),bottom:num(inp.bottom)});
+  const vals=()=>({left:num(inp.left),top:num(inp.top),right:num(inp.right),bottom:num(inp.bottom),
+    unit:unitSel?unitSel.value:(rootEl.dataset.unit||undefined)});
   const emit=()=>{const d=vals();['left','top','right','bottom'].forEach(k=>rootEl.dataset[k]=d[k]);
     rootEl.dispatchEvent(new CustomEvent('input',{bubbles:true,detail:d}));
     rootEl.dispatchEvent(new CustomEvent('change',{bubbles:true,detail:d}));};
@@ -7783,8 +7836,12 @@ function setupMarginInput(rootEl){
     else{inp.right.value=num(inp.left);inp.bottom.value=num(inp.top);inp.h.value=num(inp.left);inp.v.value=num(inp.top);}
     emit();};
   btn.addEventListener('click',onBtn);
+  const onUnit=unitSel?()=>{rootEl.dataset.unit=unitSel.value;emit();}:null;
+  if(unitSel)unitSel.addEventListener('change',onUnit);
   boundMargins.set(rootEl,()=>{handlers.forEach(([k,fn])=>inp[k].removeEventListener('input',fn));
-    btn.removeEventListener('click',onBtn);boundMargins.delete(rootEl);});
+    btn.removeEventListener('click',onBtn);
+    if(unitSel)unitSel.removeEventListener('change',onUnit);
+    boundMargins.delete(rootEl);});
 }
 function initMarginInputs(root){const scope=root&&root.querySelectorAll?root:document;
   const els=[...scope.querySelectorAll('[data-margin-input]')];
@@ -7825,7 +7882,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.87', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.91', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9534,7 +9591,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.87'};
+window.SeeMobile={init,destroy,version:'4.15.91'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();

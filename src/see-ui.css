@@ -176,6 +176,19 @@
 :is(.field,.addon) .stepper .up:focus-visible .ic::before{inset:-2px -2px 0 -2px}
 :is(.field,.addon) .stepper .down:hover .ic::before,
 :is(.field,.addon) .stepper .down:focus-visible .ic::before{inset:0 -2px -2px -2px}
+/* 步进在最右（无单位盒跟随）时悬浮覆盖、不占位（v4.15.91 用户
+   截图页边距 27.65 显示不齐：步进默认隐藏却仍占 20px，窄框里
+   数字被裁；不应该是鼠标滑入出现上下符号时才会被挡住吗）。
+   输入区伸到框右缘（右内距 --pad，同文字距边），平时数字全显；
+   移入/聚焦步进浮现、盖住末尾一截，是唯一遮挡时刻。步进几何
+   不变（宽=步进图标+距右+4、图标距右 --m）。标签拖的步进是
+   白框一段（整框描边连续），不悬浮；步进后跟单位盒时（输入|
+   步进|单位）步进仍占位，单位盒位置不动。 */
+:is(.field,.addon):not(.label-drag)>.stepper:last-child{
+  position:absolute;right:0;top:0;
+  width:calc(var(--step-w) + var(--m) + 4px);flex:none;margin-left:0;
+}
+:is(.field,.addon):not(.label-drag):has(>.stepper:last-child)>:is(input,.adv-input){padding-right:var(--pad)}
 
 /* ---------- 右侧操作区统一移入效果（用户参考图定版） ----------
    单位选择/下拉箭头/图标按钮/文字按钮/时间开关/前后缀下拉同理：
@@ -476,15 +489,28 @@
 .wh-pair .wh-lock:focus-visible{outline:2px solid var(--see-blue);outline-offset:2px}
 
 /* 边距 MarginInput（Figma 式）：收起左右/上下两框+联动钮，
-   展开左上/右下四框（钮蓝底）；间隔 8px 同 wh-pair。 */
+   展开左上/右下四框（钮蓝底）；间隔 8px 同 wh-pair。
+   可选单位下拉 .margin-unit（v4.15.90，同段间距尾部单位下拉形，
+   一组边距共一个单位，置于两框之后、联动钮之前）：框内数字是
+   当前单位的显示值，换算口径（% 基准、px 基准）由宿主定，库只
+   派发 unit 变化（detail.unit），宿主改写显示值、实际边距不变。 */
 .margin-input{display:grid;grid-template-columns:1fr 1fr 26px;gap:8px;align-items:start}
+.margin-input.has-unit{grid-template-columns:1fr 1fr auto 26px}
 .margin-input>:is(.field,.addon){min-width:0}
+.margin-input .margin-h{grid-column:1;grid-row:1}
+.margin-input .margin-v{grid-column:2;grid-row:1}
+.margin-input .margin-left{grid-column:1;grid-row:1}
+.margin-input .margin-top{grid-column:2;grid-row:1}
+.margin-input .margin-right{grid-column:1;grid-row:2}
+.margin-input .margin-bottom{grid-column:2;grid-row:2}
+.margin-input .margin-unit{grid-column:3;grid-row:1}
 .margin-input .margin-left,.margin-input .margin-top,.margin-input .margin-right,.margin-input .margin-bottom{display:none}
 .margin-input.expanded .margin-h,.margin-input.expanded .margin-v{display:none}
 .margin-input.expanded .margin-left,.margin-input.expanded .margin-top,.margin-input.expanded .margin-right,.margin-input.expanded .margin-bottom{display:flex}
 .margin-input .margin-link{grid-column:3;grid-row:1;width:26px;height:26px;padding:0;align-self:center;
   border:1.5px solid var(--see-border-hover);background:transparent;color:var(--see-muted);
   border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.margin-input.has-unit .margin-link{grid-column:4}
 .margin-input .margin-link svg{width:16px;height:16px;display:block}
 .margin-input .margin-link:hover{color:var(--see-ink)}
 .margin-input .margin-link.on{background:var(--see-blue-container);border-color:var(--see-blue);color:var(--see-blue)}
@@ -1398,9 +1424,22 @@ a.btn{text-decoration:none}
    （ideographic em box，基线应在 .88em），故整行字形按 --em-shift
    平移（SeeUI.emAlign 按当前字体实测写入，负值上移），框 ::before
    反向平移留在原位；拉丁/连字符同行同移，基线关系不变。 */
-.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;transform:translateY(var(--em-shift,0))}
+/* text-indent:0（v4.15.88）：段落首行缩进会被 inline-block 的 EM 单元继承，
+   每字字形在自己 1em 框内再被推走一遍（缩进 270% 时满篇错位）；
+   缩进只作用于段落首行，单元内恒 0。 */
+/* 字间距（v4.15.89）：letter-spacing 不作用于 inline-block 单元之间，
+   只会被单元内部继承——普通字间间距恒 0、标点 .em-word 宽被撑大
+   一份字间距，间距全堆在标点后（用户截图字间距 50% 问不是每个
+   EM 和每个 EM 之间的间距吗）。故单元恒 letter-spacing:0，字间距
+   改单元右外边距 margin-right:var(--em-gap,0)，每两个 EM 框之间
+   恒一份；宿主把字间距写成容器上的 --em-gap（长度，如字号×50% 的
+   px），容器排版宽另加一份 --em-gap 容纳行末单元的尾随边距，
+   否则恰好排满一行时末字被挤到下一行、与最大容纳口径（间距只在
+   框间）不一致。成对包 .em-keep（宿主）自身不加边距，包内单元的
+   边距即字间/标点后间距。 */
+.em-ch,.em-word{position:relative;z-index:0;display:inline-block;height:1em;line-height:1;vertical-align:baseline;text-align:left;text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0);transform:translateY(var(--em-shift,0))}
 .em-ch{width:1em}
-.em-space{display:inline-block;white-space:pre}
+.em-space{display:inline-block;white-space:pre;text-indent:0;letter-spacing:0;margin-right:var(--em-gap,0)}
 .em-ch::before,.em-word::before{content:"";position:absolute;inset:0 -0.5px;z-index:-1;pointer-events:none;background-repeat:no-repeat;transform:translateY(calc(-1*var(--em-shift,0)));
   background-image:linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface))),linear-gradient(color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)),color-mix(in srgb,var(--see-pure-black) 10%,var(--see-surface)));
   background-size:100% 0.5px,100% 0.5px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0}
