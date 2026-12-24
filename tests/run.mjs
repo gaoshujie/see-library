@@ -54,6 +54,10 @@ t('stepper last-child overlays, no reserved width clipping digits (v4.15.91)',
   css.includes('position:absolute;right:0;top:0')&&
   css.includes(':has(>.stepper:last-child)>:is(input,.adv-input){padding-right:var(--pad)}')&&
   !read('dist/see-ui-compat.css').includes(':has(>.stepper:last-child)'));
+t('label-drag native unit select segment closes white frame (v4.15.92)',
+  css.includes(':is(.field,.addon).label-drag .addon-select-wrap:last-child{align-self:stretch;height:auto;margin:0;')&&
+  css.includes(':is(.field,.addon).label-drag:has(>.adv-input:focus) .addon-select-wrap:last-child{')&&
+  body.includes('数值（大号标签拖拽，原生单位下拉）'));
 t('compat stepper sibling hover/focus, not whole-field',
   read('dist/see-ui-compat.css').includes(':is(.field,.addon)>input:focus~.stepper')&&
   !read('dist/see-ui-compat.css').includes('.field:hover .stepper'));
@@ -947,7 +951,8 @@ t('segmented radio label variant same geometry as button',
 {
   t('addon numeric auto stepper, hover shows, step/min/max/decimals',
     js.includes('function setupInputGroup(field,ctx)')&&
-    js.includes(".adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]")&&
+    js.includes(".adv-input[type=number],.adv-input[data-see-numeric],.adv-input[data-attached-unit],.adv-input[data-ratio]")&&
+    js.includes("input.dataset.seeNumeric='1'")&&
     js.includes("model.input.insertAdjacentHTML('afterend',stepperHTML())")&&
     css.includes(':is(.field,.addon):has(>.adv-input:hover) .stepper')&&
     css.includes(':is(.field,.addon) .stepper:hover')&&
@@ -1426,7 +1431,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.91');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.93');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2363,7 +2368,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.91'&&read('package.json').includes('"version": "4.15.91"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.93'&&read('package.json').includes('"version": "4.15.93"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
@@ -2710,5 +2715,11 @@ t('v41584 unit gap 4/5/6 = pad/2 consecutive ladder (user 6/4/3 skips 5, ratio 1
   css.includes('padding:0 calc(var(--unit-chev-w,10px) + var(--unit-gap,5px)) 0 0')&&
   !css.includes('var(--unit-chev-w,10px) + 8px')&&
   read('docs/API.md').includes('小4/中5/大6'));
+t('v41593 native addon-select releases focus on mouse pick / outside pointerdown, keyboard keeps (article dropdown highlight stuck)',
+  js.includes("listen(ctx,field,'change',()=>{if(mousePick){mousePick=false;field.blur();}});")&&
+  js.includes("listen(ctx,document,'pointerdown',e=>{")&&
+  js.includes('if(document.activeElement!==field) return;')&&
+  js.includes("listen(ctx,field,'keydown',()=>{mousePick=false;});")&&
+  read('docs/API.md').includes('鼠标选完或点框外即释放焦点'));
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

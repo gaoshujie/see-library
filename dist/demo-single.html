@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.91</title>
+<title>SEE 组件库 v4.15.93</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -1913,6 +1913,19 @@ kbd{font-family:inherit;font-size:11px;background:var(--see-surface-subtle);bord
 :is(.field,.addon).label-drag .unit-box:is(:hover:not(:disabled),:focus-visible,[aria-expanded="true"]){
   background:linear-gradient(var(--see-unit-hover),var(--see-unit-hover)) center/calc(100% - 2*var(--unit-inset)) calc(100% - 2*var(--unit-inset)) no-repeat,var(--see-surface)}
 :is(.field,.addon).label-drag:has(>.adv-input:focus) .unit-box{
+  box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue),inset -1.5px 0 0 var(--see-blue)}
+/* 标签拖 + 原生单位下拉（v4.15.92，用户字号条：去掉前置图标、移到
+   「字号」文字上拖动，同字阶页 CPS视角标签拖；单位逻辑在宿主原生
+   select 上、按媒介增删选项）：尾部 addon-select-wrap 同单位盒段——
+   白底拼整框到右缘（整高、上下+右描边续上、右圆角），移入灰底
+   只占内缩区，分割线/箭头/单位文字同尾部单位下拉；聚焦蓝框
+   输入|步进|单位三段连续。无此段时单位区透明无框、白框右缘开口。 */
+:is(.field,.addon).label-drag .addon-select-wrap:last-child{align-self:stretch;height:auto;margin:0;
+  background:var(--see-surface);border-radius:0 var(--r) var(--r) 0;
+  box-shadow:inset 0 1px 0 var(--see-line-strong),inset 0 -1px 0 var(--see-line-strong),inset -1px 0 0 var(--see-line-strong)}
+:is(.field,.addon).label-drag .addon-select-wrap:last-child:is(:hover,:focus-within){
+  background:linear-gradient(var(--see-unit-hover),var(--see-unit-hover)) center/calc(100% - 2*var(--unit-inset)) calc(100% - 2*var(--unit-inset)) no-repeat,var(--see-surface)}
+:is(.field,.addon).label-drag:has(>.adv-input:focus) .addon-select-wrap:last-child{
   box-shadow:inset 0 1.5px 0 var(--see-blue),inset 0 -1.5px 0 var(--see-blue),inset -1.5px 0 0 var(--see-blue)}
 :is(.field,.addon).label-drag:has(>.adv-input:is([readonly],:disabled)) .drag-label:hover::before{background:transparent}
 /* 拖动中光标恒 ew-resize 把手：指针捕获下移到输入/框外
@@ -5462,6 +5475,7 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
   <div class="field label-drag" data-size="small" style="width:230px"><span class="drag-label" data-drag-step="1" title="按住左右拖动调节">高度</span><input class="adv-input" type="text" inputmode="decimal" value="40毫米" data-attached-unit="毫米" min="1" step="1" aria-label="高度（标签拖拽，单位毫米）"></div>
   <div class="field label-drag" data-size="large" style="width:230px"><span class="drag-label info-tip wide" tabindex="0" title="按住左右拖动调节">视角<span class="tb">悬停停留 500ms 后出现的介绍文字，无感叹号图标；文字本身既是拖动把手也是介绍触发区。</span></span><input class="adv-input" type="text" inputmode="decimal" value="24.2′" data-attached-unit="′" min="0.1" max="180" step="0.1" aria-label="视角（大号标签拖拽，单位贴数字）"></div>
   <div class="field label-drag" data-size="large" style="width:230px"><span class="drag-label" title="按住左右拖动调节">比例</span><input class="adv-input" type="text" inputmode="decimal" value="1.25:1" data-ratio min="0.1" max="4" step="0.001" aria-label="比例（大号标签拖拽，拖拽调前数）"></div>
+  <div class="field label-drag" data-size="large" style="width:252px"><span class="drag-label" data-drag-step="0.1" title="按住左右拖动调节">数值</span><input class="adv-input" type="number" value="21.112" min="0.1" step="0.1" aria-label="数值（大号标签拖拽，原生单位下拉）"><select class="addon-select" title="单位" aria-label="单位"><option value="millimeters">mm</option><option value="centimeters">cm</option><option value="points">pt</option><option value="pixels" selected>px</option></select></div>
   <div class="form-help">标签拖字段：标签在白输入框外、默认透明（演示不带色底，宿主页面背景与组件无关）；移到「距离/高度」文字上整块圆角状态层、光标变拖动把手，按住左右拖调值（1px=1毫米），也可直接输入/步进；距离带单位下拉（毫米/厘米/米/千米/英寸/英尺/码/英里，无点/皮卡），拖动增量随单位变大变小（毫米1/厘米0.1/米0.001/千米0.000001 每px，1px≈1mm），高度单位贴数字；大号两例（视角贴 ′/比例 1.25:1）标签文字拖调、无前置图标，视角文字悬停 500ms 出宽介绍（.info-tip.wide，无感叹号）。中性白/灰底移入叠 8% 黑。</div>
   <div class="form-help">单单位贴数字（24.2′ / 16px，同百分比形式，输入完成自动补单位）；比例合一 1.25:1（拖拽调前数，输 1.2 完成变 1.2:1，改成 1.25:0.9 完成自动归一）。</div>
   <div class="field select-only" data-size="medium"><select class="addon-select" aria-label="设备"><option>MacBook Pro 13″ (2017)</option><option>MacBook Air</option></select></div>
@@ -7138,6 +7152,7 @@ function setupInputSelection(input,ctx,opts){
   input.dataset.seeSelection='1';
   ctx.cleanups.push(()=>{delete input.dataset.seeSelection;});
   if(input.type==='number'){
+    input.dataset.seeNumeric='1'; /* 转 text 后仍认得出数字框：宿主先调 inputSelection、或 destroy 后重新 init，步进/拖动不缺席 */
     input.type='text';
     if(!input.getAttribute('inputmode'))input.setAttribute('inputmode','decimal');
     input.setAttribute('autocomplete','off');input.setAttribute('spellcheck','false');
@@ -7248,7 +7263,7 @@ function bindInputSelection(input){
   return setupInputSelection(input,{listeners:[],cleanups:[]});
 }
 function setupInputGroup(field,ctx){
-  const input=field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]');
+  const input=field.querySelector('.adv-input[type=number],.adv-input[data-see-numeric],.adv-input[data-attached-unit],.adv-input[data-ratio]');
   if(!input)return; /* 只读/禁用也照常绑定、各入口守卫：初始化时锁定、之后解锁不能缺席 */
   setupInputSelection(input,ctx,{disabled:()=>field.classList.contains('disabled')});
   const model=numericModel(input,{
@@ -7335,7 +7350,7 @@ function initField(field){
   /* 唯一输入组合：.field 规范形与 .addon 旧别名按槽位进同一逻辑；
      带 adv-input 数值槽位的 field 不再另走一套。 */
   if(field.classList.contains('addon')
-    ||field.querySelector('.adv-input[type=number],.adv-input[data-attached-unit],.adv-input[data-ratio]')){
+    ||field.querySelector('.adv-input[type=number],.adv-input[data-see-numeric],.adv-input[data-attached-unit],.adv-input[data-ratio]')){
     setupInputGroup(field,ctx);return;}
   if(field.classList.contains('addon-select')){
     const parent=field.parentElement;
@@ -7388,6 +7403,24 @@ function initField(field){
       field.focus();
       try{ if(field.showPicker) field.showPicker(); }catch(_){}
     });
+    /* 原生下拉蓝框释放（同自定义 select-field 点外部 releaseFieldFocus）：
+       原生 select 鼠标选完、或点框外空白后焦点常留在 select 上
+       （Safari 点非可聚焦处不失焦），:focus-within 蓝框一直挂着
+       （用户 2026-12-24 文章下拉点外部仍高亮）。鼠标选完（change
+       前有 pointerdown）即释放；点框外在 pointerdown 捕获阶段释放
+       （画布平移 preventDefault 也挡不住）；键盘 Tab/方向键改值无
+       pointerdown，焦点保留作键盘指示。 */
+    let mousePick=false;
+    listen(ctx,field,'pointerdown',e=>{if(!e.pointerType||e.pointerType==='mouse')mousePick=true;});
+    listen(ctx,field,'keydown',()=>{mousePick=false;});
+    listen(ctx,field,'blur',()=>{mousePick=false;});
+    listen(ctx,field,'change',()=>{if(mousePick){mousePick=false;field.blur();}});
+    listen(ctx,document,'pointerdown',e=>{
+      if(document.activeElement!==field) return;
+      const box=wrap||field;
+      if(box.contains&&box.contains(e.target)) return;
+      mousePick=false;field.blur();
+    },true);
     return;
   }
   const input = field.querySelector('input:not(.slider)');
@@ -7882,7 +7915,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.91', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.93', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9591,7 +9624,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.91'};
+window.SeeMobile={init,destroy,version:'4.15.93'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
