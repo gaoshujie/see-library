@@ -186,7 +186,9 @@ v4.15.24 等差阶梯（2/4/6/8/12/16/24/32）已废弃：设备块 6/8、卡片
 本体 padding/border/margin/min-width 库内清零，宿主同名旧规则（如
 `.field{padding:10px;border:1px}`）不得把图标推离定版左距（大号左 12、
 图标 24、图标→数字 8、拖动区 44）。覆盖率这类
-一位小数百分比用此型，不另写手写滑杆框。
+一位小数百分比用此型，不另写手写滑杆框。拖动气泡经传送根挂 body
+固定定位（v4.15.94），不被祖先卡片 overflow 裁切；宿主不得把气泡
+改回框内绝对定位。
 
 ## 颜色选择器 ColorPicker（v2.1.0）
 标记：`.field.color-field[data-color-picker]` 内含 `.color-trigger`（色块按钮）+

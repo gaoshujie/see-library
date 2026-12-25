@@ -815,6 +815,9 @@ t('white-shadow hover shadow extent unchanged 0 4px 14px',
     css.includes('.range2 .knob.dragging .slider-bubble')&&
     js.includes("sliderBubble.className='slider-bubble'")&&
     js.includes("sliderBubble.classList.remove('on');releaseFieldFocus")&&
+    css.includes(':scope.see-portal .slider-bubble{position:fixed')&&
+    js.includes('sliderBubblePortal=portalize(field,sliderBubble)')&&
+    js.includes('placeSliderBubble();sliderBubble.classList.add')&&
     demoJs.includes("b.className='slider-bubble'")&&demoJs.includes("classList.add('dragging')"));
 }
 // v2.0.11 时间选择自有面板：原生弹窗选中黑框改不到，改蓝底白字无黑框
@@ -1431,7 +1434,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.93');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.94');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2368,7 +2371,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.93'&&read('package.json').includes('"version": "4.15.93"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.94'&&read('package.json').includes('"version": "4.15.94"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
