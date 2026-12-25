@@ -1434,7 +1434,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.101');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.105');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2356,7 +2356,7 @@ t('v41527 metric columns unified token, demo repeat(4)',
   (body.match(/repeat\(4,var\(--see-tbl-metric-col\)\)/g)||[]).length===2);
 t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-inner{display:inline-flex;align-items:flex-start;gap:8px;white-space:nowrap;padding:3px}')&&
-  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)/2)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
+  css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)*2/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
 t('v41586 em box single 1px grid line centered on char boundary, solid color no double-dark',
   css.includes('.em-ch::before,.em-word::before{content:"";position:absolute;inset:0 -0.5px;')&&
   css.includes('background-size:100% 0.5px,100% 0.5px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0')&&
@@ -2377,7 +2377,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.101'&&read('package.json').includes('"version": "4.15.101"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.105'&&read('package.json').includes('"version": "4.15.105"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="settings"')&&!body.includes('data-preview-pop-btn="font"')&&!body.includes('data-preview-pop-btn="text"')&&
@@ -2412,8 +2412,10 @@ t('v41542 preview text confirm-only + switch gap4 + pop not bold',
   css.includes('.preview-pop-row>:is(.field,.addon,.field-with-preset){width:100%;font-weight:400}')&&
   !read('src/demo.js').includes("text.addEventListener('input',sync)")&&
   read('src/demo.js').includes('let committed=text.value'));
-t('v4112 em-text descender room: fits without spurious vertical scrollbar',
-  css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em;font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)}'));
+t('v415102 em-text descender room only with descenders: no font-proportional bottom blank',
+  css.includes('.em-text{display:inline-block;white-space:nowrap;line-height:1;overflow:hidden;font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)}')&&
+  css.includes('.em-text.has-descender{padding-bottom:.25em}')&&
+  js.includes("el.classList.toggle('has-descender',EM_DESCENDER.test(el.textContent||''))"));
 t('v411 demo units + catalogue entries',
   body.includes('data-demo-unit="header-btn"')&&body.includes('data-demo-unit="true-size"')&&
   read('src/demo.js').includes("'header-btn'")&&read('src/demo.js').includes("'true-size'"));
@@ -2464,7 +2466,7 @@ t('v4123 right-fixed header cell, empty body placeholder must not stick',
   css.includes('表体空占位格禁止 sticky+不透明'));
 t('v4120 fixed-columns + true-size contrast demo units',
   body.includes('data-demo-unit="scroll-table"')&&body.includes('data-true-demo')&&
-  body.includes('data-true-device-input')&&body.includes('封顶 = 900 ÷ 2 = 450px')&&
+  body.includes('data-true-device-input')&&body.includes('封顶 = 900 × 2/3 = 600px')&&
   read('src/demo.js').includes("'scroll-table'"));
 t('v4125 header divider + shadow segments must not overlap',
   css.includes('.fix-head-end::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px')&&
@@ -2658,8 +2660,8 @@ t('v41560 em glyph centering (emAlign measured shift, box counter-translate, dem
   js.includes('emTextHTML, emAlign, emShift,')&&
   js.includes("querySelectorAll('.em-text')")&&
   read('src/demo.js').includes('emAlign(el)')&&
-  read('src/demo.js').includes('方框边长 = ')&&
-  !read('src/demo.js').includes('方框边长=真实字号')&&
+  read('src/demo.js').includes("'字框 = '")&&read('src/demo.js').includes("'px(CSS)'")&&
+  !read('src/demo.js').includes('方框边长')&&!read('src/demo.js').includes('终端CSS')&&
   read('docs/API.md').includes('SeeUI.emAlign(el)'));
 t('v41561 form align right edge + op area (fa-field/fa-row/fa-op, demo sample)',
   css.includes('.form-align,:scope.form-align{--form-op-w:26px;--form-op-gap:8px}')&&

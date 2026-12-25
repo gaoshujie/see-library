@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.101</title>
+<title>SEE 组件库 v4.15.105</title>
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/see-ui.css">
 <link rel="stylesheet" href="../src/mobile-tokens.css">
@@ -410,7 +410,7 @@
  </div></div>
 
 <div class="lib-item wide" data-demo-unit="true-size"><p class="lib-lab">真尺寸预览 TrueSize · 参照方块 + EM 框（中文逐字方框、英文整词长框）</p>
- <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 1/2</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。徽标旁「全屏预览」全屏看该行真尺寸。</p>
+ <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 2/3</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。徽标旁「全屏预览」全屏看该行真尺寸。</p>
  <div data-true-demo style="--true-device-height:900px">
  <div class="preview-controls" data-preview-controls style="margin-bottom:10px">
   <span class="pop-wrap"><button type="button" class="btn text" data-preview-pop-btn="settings" aria-haspopup="true" aria-expanded="false">预览设置</button>
@@ -424,11 +424,11 @@
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
   <span class="field" data-size="medium" style="width:190px"><span class="pre" data-drag title="左右拖动调节"><span data-see-icon="height" data-icon-size="20" data-icon-weight="400" aria-hidden="true"></span></span><input class="adv-input" type="text" inputmode="decimal" value="900px" data-attached-unit="px" min="300" step="10" data-true-device-input aria-label="当前设备分辨率高 px"></span>
-  <b data-true-cap style="font-size:13px">封顶 = 900 ÷ 2 = 450px</b>
+  <b data-true-cap style="font-size:13px">封顶 = 900 × 2/3 = 600px</b>
  </div>
  <div class="true-preview" style="margin-top:10px"><span class="true-preview-badge" data-true-badge="28">真实 28px · 装得下 · 完整展示无滚动条</span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 28px"><span class="true-preview-inner"><span class="size-box" style="width:28px;height:28px" title="真实大小参照方框：边长 28px = 真实字号"></span><span class="em-text" style="font-size:28px" data-em-text="示例"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="210">真实 210px · 接近封顶 · 仍完整展示</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 210px"><span class="true-preview-inner"><span class="size-box" style="width:210px;height:210px" title="真实大小参照方框：边长 210px = 真实字号"></span><span class="em-text" style="font-size:210px" data-em-text="示例"></span></span></span></div>
- <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="420">真实 420px · 超封顶 · 格内滚动</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 420px"><span class="true-preview-inner"><span class="size-box" style="width:420px;height:420px" title="真实大小参照方框：边长 420px = 真实字号"></span><span class="em-text" style="font-size:420px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="560">真实 560px · 接近封顶 · 仍完整展示</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 560px"><span class="true-preview-inner"><span class="size-box" style="width:560px;height:560px" title="真实大小参照方框：边长 560px = 真实字号"></span><span class="em-text" style="font-size:560px" data-em-text="示例"></span></span></span></div>
+ <div class="true-preview" style="margin-top:10px"><span class="true-preview-head"><span class="true-preview-badge" data-true-badge="630">真实 630px · 超封顶 · 格内滚动</span><button type="button" class="true-preview-full-btn" data-true-full title="全屏看这一行真尺寸预览"><span data-see-icon="maximize" data-icon-size="16" aria-hidden="true"></span>全屏预览</button></span><span class="true-preview-view" tabindex="0" aria-label="真尺寸预览 630px"><span class="true-preview-inner"><span class="size-box" style="width:630px;height:630px" title="真实大小参照方框：边长 630px = 真实字号"></span><span class="em-text" style="font-size:630px" data-em-text="示例"></span></span></span></div>
  </div>
 </div>
 
