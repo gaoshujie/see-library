@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.93</title>
+<title>SEE 组件库 v4.15.94</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -525,7 +525,8 @@
 .field .slider-divider{flex:0 0 1px;width:1px;height:calc(var(--font)*.9);background:var(--see-line-strong)}
 .field .slider-wrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;padding:0 var(--m) 0 var(--icon-gap);height:var(--h)}
 /* 滑杆拖动气泡：旋钮上方小标签提示当前数字，拖动/键盘调节时显示，松手消失；
-   单滑杆位置按旋钮中心算（轨道宽减旋钮宽），边缘钳制不溢出；双滑杆挂旋钮内 */
+   单滑杆气泡经传送根挂 body 固定定位（框内绝对定位会被卡片 overflow 裁成黑边，
+   2026-12-24 覆盖率滑杆实测），位置按旋钮中心算、边缘钳制；双滑杆挂旋钮内 */
 .slider-bubble{position:absolute;z-index:var(--see-z-dropdown);pointer-events:none;white-space:nowrap;
   background:var(--see-inverse-bg);color:var(--see-on-inverse);font-size:11px;font-weight:600;line-height:1;
   font-variant-numeric:tabular-nums;padding:4px 6px;border-radius:4px;
@@ -534,6 +535,8 @@
 .slider-bubble::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);
   border:4px solid transparent;border-top-color:var(--see-inverse-bg);border-bottom:0}
 .slider-bubble.on{opacity:1;transform:translate(-50%,0)}
+:scope.see-portal .slider-bubble{position:fixed;transform:translate(-50%,calc(-100% + 2px))}
+:scope.see-portal .slider-bubble.on{transform:translate(-50%,-100%)}
 .field .slider-wrap .slider-bubble{--thumb:14px;bottom:calc(50% + var(--thumb)/2 + 7px);
   left:clamp(16px,calc(var(--icon-gap) + var(--thumb)/2 + var(--pct,0)*(100% - var(--icon-gap) - var(--m) - var(--thumb))),calc(100% - 16px))}
 .field[data-size="medium"] .slider-wrap .slider-bubble{--thumb:16px}
@@ -7481,12 +7484,23 @@ function initField(field){
   const sliderDec=(String(sliderStep).split('.')[1]||'').length;
   const fmtSlider=v=>v.toFixed(sliderDec)+'%';
   /* 拖动气泡：旋钮上方小标签显示当前百分比，拖动/键盘调节时出现、松手消失 */
-  let sliderBubble=null;
+  let sliderBubble=null,sliderBubblePortal=null;
+  const placeSliderBubble=()=>{
+    if(!sliderBubble||!sliderEl.getBoundingClientRect) return;
+    const r=sliderEl.getBoundingClientRect();
+    if(!r.width) return;
+    const thumb=field.dataset&&field.dataset.size==='large'?20:field.dataset&&field.dataset.size==='medium'?16:14;
+    const pct=parseFloat(sliderBubble.style.getPropertyValue('--pct'))||0;
+    const x=r.left+thumb/2+pct*(r.width-thumb);
+    sliderBubble.style.left=Math.min(Math.max(x,16),(window.innerWidth||x+16)-16)+'px';
+    sliderBubble.style.top=(r.top+r.height/2-thumb/2-7)+'px';
+  };
   if(sliderEl){
     sliderBubble=document.createElement('span');
     sliderBubble.className='slider-bubble';sliderBubble.setAttribute('aria-hidden','true');
     sliderEl.parentElement.appendChild(sliderBubble);
-    ctx.cleanups.push(()=>sliderBubble.remove());
+    sliderBubblePortal=portalize(field,sliderBubble);
+    ctx.cleanups.push(()=>{sliderBubblePortal();sliderBubble.remove();});
   }
   function syncSlider(v){
     if(!sliderEl) return;
@@ -7495,7 +7509,7 @@ function initField(field){
     sliderEl.style.background =
       'linear-gradient(to right,var(--see-blue) '+fill+'%,var(--see-line) '+fill+'%)';
     if(sliderBubble){sliderBubble.textContent=fmtSlider(v);
-      sliderBubble.style.setProperty('--pct',String(fill/100));}
+      sliderBubble.style.setProperty('--pct',String(fill/100));placeSliderBubble();}
   }
   const sel=setupInputSelection(input,ctx,{
     disabled:()=>field.classList.contains('disabled'),
@@ -7518,9 +7532,9 @@ function initField(field){
     disabled:()=>field.classList.contains('disabled')});
   if(sliderEl){
     syncSlider(parseNum(input.value));
-    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){model.setValue(parseFloat(sliderEl.value));sliderBubble.classList.add('on');} });
-    listen(ctx,sliderEl,'pointerdown', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled) sliderBubble.classList.add('on'); });
-    listen(ctx,sliderEl,'keydown', e=>{ if(e.key.startsWith('Arrow')) sliderBubble.classList.add('on'); });
+    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){model.setValue(parseFloat(sliderEl.value));placeSliderBubble();sliderBubble.classList.add('on');} });
+    listen(ctx,sliderEl,'pointerdown', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){placeSliderBubble();sliderBubble.classList.add('on');} });
+    listen(ctx,sliderEl,'keydown', e=>{ if(e.key.startsWith('Arrow')){placeSliderBubble();sliderBubble.classList.add('on');} });
     listen(ctx,sliderEl,'blur', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointercancel', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointerup', ()=>{sliderBubble.classList.remove('on');releaseFieldFocus(field);}); /* 拖完松手气泡消失、退回 hover/default，键盘调保留焦点 */
@@ -7915,7 +7929,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.93', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.94', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9624,7 +9638,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.93'};
+window.SeeMobile={init,destroy,version:'4.15.94'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();

@@ -1658,12 +1658,23 @@ function initField(field){
   const sliderDec=(String(sliderStep).split('.')[1]||'').length;
   const fmtSlider=v=>v.toFixed(sliderDec)+'%';
   /* 拖动气泡：旋钮上方小标签显示当前百分比，拖动/键盘调节时出现、松手消失 */
-  let sliderBubble=null;
+  let sliderBubble=null,sliderBubblePortal=null;
+  const placeSliderBubble=()=>{
+    if(!sliderBubble||!sliderEl.getBoundingClientRect) return;
+    const r=sliderEl.getBoundingClientRect();
+    if(!r.width) return;
+    const thumb=field.dataset&&field.dataset.size==='large'?20:field.dataset&&field.dataset.size==='medium'?16:14;
+    const pct=parseFloat(sliderBubble.style.getPropertyValue('--pct'))||0;
+    const x=r.left+thumb/2+pct*(r.width-thumb);
+    sliderBubble.style.left=Math.min(Math.max(x,16),(window.innerWidth||x+16)-16)+'px';
+    sliderBubble.style.top=(r.top+r.height/2-thumb/2-7)+'px';
+  };
   if(sliderEl){
     sliderBubble=document.createElement('span');
     sliderBubble.className='slider-bubble';sliderBubble.setAttribute('aria-hidden','true');
     sliderEl.parentElement.appendChild(sliderBubble);
-    ctx.cleanups.push(()=>sliderBubble.remove());
+    sliderBubblePortal=portalize(field,sliderBubble);
+    ctx.cleanups.push(()=>{sliderBubblePortal();sliderBubble.remove();});
   }
   function syncSlider(v){
     if(!sliderEl) return;
@@ -1672,7 +1683,7 @@ function initField(field){
     sliderEl.style.background =
       'linear-gradient(to right,var(--see-blue) '+fill+'%,var(--see-line) '+fill+'%)';
     if(sliderBubble){sliderBubble.textContent=fmtSlider(v);
-      sliderBubble.style.setProperty('--pct',String(fill/100));}
+      sliderBubble.style.setProperty('--pct',String(fill/100));placeSliderBubble();}
   }
   const sel=setupInputSelection(input,ctx,{
     disabled:()=>field.classList.contains('disabled'),
@@ -1695,9 +1706,9 @@ function initField(field){
     disabled:()=>field.classList.contains('disabled')});
   if(sliderEl){
     syncSlider(parseNum(input.value));
-    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){model.setValue(parseFloat(sliderEl.value));sliderBubble.classList.add('on');} });
-    listen(ctx,sliderEl,'pointerdown', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled) sliderBubble.classList.add('on'); });
-    listen(ctx,sliderEl,'keydown', e=>{ if(e.key.startsWith('Arrow')) sliderBubble.classList.add('on'); });
+    listen(ctx,sliderEl,'input', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){model.setValue(parseFloat(sliderEl.value));placeSliderBubble();sliderBubble.classList.add('on');} });
+    listen(ctx,sliderEl,'pointerdown', ()=>{ if(!field.classList.contains('disabled')&&!input.disabled){placeSliderBubble();sliderBubble.classList.add('on');} });
+    listen(ctx,sliderEl,'keydown', e=>{ if(e.key.startsWith('Arrow')){placeSliderBubble();sliderBubble.classList.add('on');} });
     listen(ctx,sliderEl,'blur', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointercancel', ()=>sliderBubble.classList.remove('on'));
     listen(ctx,sliderEl,'pointerup', ()=>{sliderBubble.classList.remove('on');releaseFieldFocus(field);}); /* 拖完松手气泡消失、退回 hover/default，键盘调保留焦点 */
@@ -2092,7 +2103,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.93', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.94', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
