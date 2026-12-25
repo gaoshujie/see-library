@@ -819,14 +819,14 @@ function setupUnitMenu(field,ctx,opts){
   listen(ctx,button,'keydown',e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open();
       const c=menu.querySelector('[data-unit].on')||menu.querySelector('[data-unit]');c&&c.focus();}
-    else if(e.key==='Escape'&&menu.classList.contains('open')){e.preventDefault();close();}});
+    else if(e.key==='Escape'&&menu.classList.contains('open')){e.preventDefault();e.stopPropagation();close();}});
   listen(ctx,menu,'keydown',e=>{
     const list=[...menu.querySelectorAll('[data-unit]')],i=list.indexOf(document.activeElement);
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
       const n=e.key==='ArrowDown'?list[Math.min(list.length-1,i+1)]:list[Math.max(0,i-1)];n&&n.focus();}
     else if(e.key==='Enter'||e.key===' '){const b=document.activeElement;
       if(b&&b.dataset&&b.dataset.unit){e.preventDefault();b.click();}}
-    else if(e.key==='Escape'){e.preventDefault();close();button.focus();}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();button.focus();}
     else if(e.key==='Tab')close();});
   listen(ctx,document,'click',e=>{
     if(field.contains(e.target)||menu.contains(e.target))return;
@@ -1504,13 +1504,13 @@ function setupInputGroup(field,ctx){
 }
 
 function setupPreset(field,ctx){
-  const btn=field.querySelector('.preset-btn'),input=field.querySelector('.field input');
+  const btn=field.querySelector('.preset-btn'),input=field.querySelector(':is(.field,.addon) input');
   if(!btn||!input)return;
   let options=[];
   try{options=JSON.parse(field.dataset.presets||'[]');}catch(_){options=[];}
   if(!Array.isArray(options)||!options.length)return;
   setupUnitMenu(field,ctx,{button:btn,input,
-    groups:[{label:'',options}],ariaLabel:'选择常用值',
+    groups:[{label:'',options}],ariaLabel:field.dataset.presetLabel||btn.getAttribute('aria-label')||'选择常用值',
     current:()=>input.value,
     onSelect:next=>{input.value=String(next.value);
       input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -2103,7 +2103,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.94', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.101', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
