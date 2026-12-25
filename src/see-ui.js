@@ -355,9 +355,14 @@ function emShift(fontFamily,fontWeight){
 }
 /* 给 .em-text 容器写入 --em-shift（按其计算字体/字重）；纯拉丁文本
    不校正（拉丁字形本就坐在基线上，EM 框只是参照）。宿主动态换字体/
-   文字后重调；init 自动处理页面已有 .em-text。 */
+   文字后重调；init 自动处理页面已有 .em-text。
+   含下伸字符（g/j/p/q/y/Q 及 ,;()[]{}_ 等墨迹探到基线下的）才加
+   .has-descender 留 .25em 底部空间（v4.15.102）；无下伸不留，免得
+   预留随字号放大、大字号行底部空白与字号成比例。 */
+const EM_DESCENDER=/[gjpqyQ,;()\[\]{}_]/;
 function emAlign(el){
   if(!el||!el.style||typeof el.style.setProperty!=='function')return;
+  if(el.classList)el.classList.toggle('has-descender',EM_DESCENDER.test(el.textContent||''));
   if(!/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(el.textContent||'')){
     el.style.removeProperty('--em-shift');return;
   }
@@ -2103,7 +2108,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.101', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.105', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());

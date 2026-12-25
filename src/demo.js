@@ -817,10 +817,10 @@ document.addEventListener('click', e=>{
    document.querySelectorAll('[data-true-demo]').forEach(host=>{
      const input=host.querySelector('[data-true-device-input]'),cap=host.querySelector('[data-true-cap]');
      const sync=()=>{const h=Math.max(300,+input.value||900);host.style.setProperty('--true-device-height',h+'px');
-       if(cap)cap.textContent='封顶 = '+h+' ÷ 2 = '+Math.round(h/2)+'px';
+       if(cap)cap.textContent='封顶 = '+h+' × 2/3 = '+Math.round(h*2/3)+'px';
        host.querySelectorAll('[data-true-badge]').forEach(b=>{const px=+b.dataset.trueBadge;
-         const over=1.25*px+33>h/2;
-         b.textContent='方框边长 = '+(px*25.4/96).toFixed(2)+' mm = '+(px*72/96).toFixed(2)+' pt = 终端CSS '+px+'px'+(over?' · 格内滚动':'');});};
+         const over=1.25*px+33>h*2/3;
+         b.textContent='字框 = '+(px*25.4/96).toFixed(2)+' mm = '+(px*72/96).toFixed(2)+' pt = '+px+'px(CSS)'+(over?' · 格内滚动':'');});};
      if(input)input.addEventListener('input',sync);sync();
    });
    document.querySelectorAll('[data-see-icon]').forEach(el=>{
