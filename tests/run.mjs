@@ -1434,7 +1434,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.94');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.101');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2267,20 +2267,26 @@ t('v411 th-btn hover pill token + expanded flip + disabled',
   css.includes('.th-btn:disabled'));
 t('v411 group head horizontal name with dot',
   css.includes('.tbl-group-head{display:grid')&&css.includes('.tbl-group-name i{width:8px'));
-t('v41521 group head model + outline tag first line, meta second line',
-  css.includes('.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;font-weight:700')&&
-  css.includes('.tbl-group-name .tbl-group-tag{flex:none;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent')&&
-  css.includes('.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;')&&
+t('v41599 group head model first line alone, outline tag at second line head before meta',
+  css.includes('.tbl-group-name .tbl-group-model{grid-area:model;flex:0 1 auto;font-size:12px;font-weight:700')&&
+  css.includes('.tbl-group-name .tbl-group-tag{grid-area:tag;flex:none;margin-right:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent')&&
+  css.includes('.tbl-group-name .tbl-group-meta{grid-area:meta;display:flex;align-items:center;min-height:18px;')&&
+  css.includes('grid-template-areas:"model model" "tag meta"')&&
+  css.includes('.tbl-group-name .tbl-group-tag{grid-area:tag;flex:none;margin-right:6px;')&&
   css.includes('flex-wrap:wrap;column-gap:6px;row-gap:1px'));
-t('v41522 group head pick button model row clickable with chevron',
-  css.includes('.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:minmax(0,max-content) auto;')&&
+t('v41522 group head pick button model row clickable, edit affordance v41597',
+  css.includes('.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"model model" "tag meta";')&&
   css.includes('.tbl-group-name .tbl-group-pick:hover,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{background:var(--see-group-pick-hover,var(--see-surface-muted))}')&&
-  css.includes('.tbl-group-name .tbl-group-chev{position:absolute;right:5px;top:50%;transform:translateY(-50%)')&&
-  css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev'));
-t('v41543 group pick two-row hot zone, chevron centered, sep divider not comma',
+  css.includes('.tbl-group-name .tbl-group-edit{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex;opacity:0')&&
+  css.includes('.tbl-group-pick:hover .tbl-group-edit')&&
+  css.includes('.tbl-group-pick:focus-visible .tbl-group-edit')&&
+  css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-edit{opacity:.75}')&&
+  !css.includes('.tbl-group-chev')&&
+  body.includes('<span class="tbl-group-edit"><span data-see-icon="edit" data-icon-size="16"'));
+t('v41543 group pick two-row hot zone, edit icon centered v41597, sep divider not comma',
   css.includes('.tbl-group-name .tbl-group-sep{flex:none;width:1px;height:.8em;margin:0 4px;background:currentColor;opacity:.5}')&&
-  css.includes('padding:2px 17px 2px 5px')&&
-  css.includes('.tbl-group-pick[aria-expanded="true"] .tbl-group-chev{transform:translateY(-50%) rotate(180deg)}')&&
+  css.includes('padding:2px 5px;')&&css.includes('.tbl-group-pick:hover,.tbl-group-name .tbl-group-pick:focus-visible,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{padding-right:27px}')&&
+  css.includes('.tbl-group-name .tbl-group-edit .ic,.tbl-group-name .tbl-group-edit svg{width:16px!important;height:16px!important')&&
   body.includes('2880×1800<span class="tbl-group-sep"></span>13.3″')&&
   body.includes('6.9″<span class="tbl-group-sep"></span>基准')&&
   !body.includes('2880×1800，')&&
@@ -2341,8 +2347,8 @@ t('v41533 label-drag white input stays visible on hover/focus (generic transpare
 t('v41534 table text unified size: th inherits tier font, group head 12 badge small 11',
   css.includes('.tbl th{background:var(--see-surface-subtle);color:var(--see-muted);font-weight:600}')&&
   !css.includes('.tbl[data-size="large"] th{font-size:13px}')&&
-  css.includes('.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;')&&
-  css.includes('.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;')&&
+  css.includes('.tbl-group-name .tbl-group-model{grid-area:model;flex:0 1 auto;font-size:12px;')&&
+  css.includes('.tbl-group-name .tbl-group-meta{grid-area:meta;display:flex;align-items:center;min-height:18px;')&&
   css.includes('.true-preview-badge{flex:none;align-self:flex-start;display:inline-flex;align-items:center;height:16px;font-size:10px;')&&
   read('docs/API.md').includes('表内字号统一'));
 t('v41527 metric columns unified token, demo repeat(4)',
@@ -2371,30 +2377,39 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.94'&&read('package.json').includes('"version": "4.15.94"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.101'&&read('package.json').includes('"version": "4.15.101"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
-  css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="font"')&&body.includes('data-preview-pop-btn="text"')&&
+  css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="settings"')&&!body.includes('data-preview-pop-btn="font"')&&!body.includes('data-preview-pop-btn="text"')&&
   css.includes('font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)')&&
   body.includes('data-preview-controls')&&body.includes('data-preview-font')&&
   body.includes('data-preview-weight')&&body.includes('data-preview-text')&&
   read('src/demo.js').includes("querySelectorAll('[data-preview-controls]')")&&
   read('docs/API.md').includes('预览控制 `.preview-controls`'));
-t('v41540 outline setting buttons + switch-btn EM toggle',
-  body.includes('class="btn outline" data-preview-pop-btn="font"')&&body.includes('>字体设置</button>')&&
-  body.includes('class="btn outline" data-preview-pop-btn="text"')&&body.includes('>预览文字设置</button>')&&
+t('v41595/v415101 unified blue-text preview-settings button + switch-btn EM toggle',
+  body.includes('class="btn text" data-preview-pop-btn="settings"')&&!body.includes('btn text neutral" data-preview-pop-btn="settings"')&&!body.includes('class="btn outline" data-preview-pop-btn="settings"')&&body.includes('>预览设置</button>')&&!body.includes('>设置</button>')&&css.includes('.btn.text{color:var(--see-blue);padding:0 6px;border-color:transparent}')&&css.includes('.btn.text:hover:not(:disabled):not(.loading){background:color-mix(in srgb,var(--see-blue) 8%,transparent);border-color:transparent}')&&
+  !body.includes('>字体设置</button>')&&!body.includes('>预览文字设置</button>')&&
   !body.includes('>字体<span data-see-icon="chevron-down-narrow"')&&
   body.includes('class="switch-btn on" data-preview-em')&&!body.includes('btn outline switch-btn')&&css.includes('.switch-btn.on .switch{background:var(--see-accent-bg)}')&&
   css.includes('.em-off .em-ch::before,.em-off .em-word::before{display:none}'));
-t('v41541 order EM switch then font then text, switch frameless',
-  body.indexOf('data-preview-em')<body.indexOf('data-preview-pop-btn="font"')&&
-  body.indexOf('data-preview-pop-btn="font"')<body.indexOf('data-preview-pop-btn="text"')&&
-  css.includes('.switch-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0;border:0;background:transparent')&&body.includes('>预览字框<span class="switch"')&&!body.includes('>EM框<span'));
+t('v41596 recommended example preset after text input + em switch inside settings pop',
+  body.includes('class="field-with-preset" data-size="small" data-preset-label="选择推荐示例文字"')&&
+  body.includes('class="btn outline preset-btn" data-size="small"')&&body.includes('>推荐</button>')&&
+  body.indexOf('data-preview-text')<body.indexOf('>推荐</button>')&&
+  body.indexOf('data-preview-pop="settings"')<body.indexOf('data-preview-em')&&
+  body.includes('>em框<span class="switch"')&&
+  css.includes('.preview-pop-row>:is(.field,.addon,.field-with-preset){width:100%;font-weight:400}')&&
+  css.includes('.field-with-preset>:is(.field,.addon){flex:1;min-width:0}')&&
+  js.includes("input=field.querySelector(':is(.field,.addon) input')")&&
+  js.includes('field.dataset.presetLabel||btn.getAttribute'));
+t('v41541 unified settings only, switch frameless inside pop',
+  body.indexOf('data-preview-pop-btn="settings"')<body.indexOf('data-preview-em')&&
+  css.includes('.switch-btn{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0;border:0;background:transparent')&&!body.includes('>EM框<span'));
 t('v41542 preview text confirm-only + switch gap4 + pop not bold',
   body.includes('data-preview-text-confirm>确定</button>')&&
   css.includes('.preview-pop-actions{display:flex;justify-content:flex-end;margin-top:10px}')&&
   css.includes('.preview-pop-row{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:400')&&
-  css.includes('.preview-pop-row :is(.field,.addon){width:100%;font-weight:400}')&&
+  css.includes('.preview-pop-row>:is(.field,.addon,.field-with-preset){width:100%;font-weight:400}')&&
   !read('src/demo.js').includes("text.addEventListener('input',sync)")&&
   read('src/demo.js').includes('let committed=text.value'));
 t('v4112 em-text descender room: fits without spurious vertical scrollbar',
@@ -2680,13 +2695,13 @@ t('v41572 demo-single self-contained utf8 bom (no external refs, no mojibake)',
   (()=>{const s=read('dist/demo-single.html');return s.charCodeAt(0)===0xFEFF&&
   s.includes('<meta charset="utf-8">')&&s.includes('SEE 组件库')&&
   !s.includes('<link ')&&!s.includes('<script src=')&&!s.includes('\uFFFD')})());
-t('v41573 chevron half-EM everywhere (8x16 canvas, tiers 8/10/12, btn/th/group half width)',
+t('v41573 chevron half-EM everywhere (8x16 canvas, tiers 8/10/12, btn/th half width; group head edit icon v41597)',
   js.includes("'[8,16]]")||js.includes(',[8,16]]')&&
   css.includes('--chev-w:8px; --chev-h:16px')&&css.includes('--chev-w:10px;--chev-h:20px')&&
   !css.includes('var(--chev-w)/5')&&css.includes('var(--chev-w)/16')&&js.includes('M.5 6.5l3.5 3.5 3.5-3.5')&&
   css.includes('.btn svg[data-icon-name="chevron-down-narrow"]{width:calc(var(--icon)/2)!important}')&&
   css.includes('.th-btn .ic,.th-btn svg{width:6px!important;height:12px!important;')&&
-  css.includes('padding:2px 17px 2px 5px')&&
+  css.includes('padding:2px 5px;')&&css.includes('.tbl-group-pick:hover,.tbl-group-name .tbl-group-pick:focus-visible,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{padding-right:27px}')&&
   js.includes('data-icon-name=')&&read('docs/API.md').includes('半 EM 宽'));
 t('v41575 select chevron tiers 12x24/10x20/8x16 gap4 left=ink-right (large 12/12)',
   css.includes('--chev-w:12px;--chev-h:24px')&&

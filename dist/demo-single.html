@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.94</title>
+<title>SEE 组件库 v4.15.101</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -983,8 +983,8 @@ a.btn{text-decoration:none}
 .btn.white-shadow.secondary:disabled{background:var(--see-surface);border-color:transparent;box-shadow:none;color:var(--see-disabled-text)}
 .btn-group .btn.white-shadow{box-shadow:none}
 /* 文字按钮 */
-.btn.text{color:var(--see-blue);padding:0 6px}
-.btn.text:hover:not(:disabled):not(.loading){background:color-mix(in srgb,var(--see-blue) 8%,transparent)}
+.btn.text{color:var(--see-blue);padding:0 6px;border-color:transparent} /* 文字按钮无框：边框恒透明，宿主旧 .btn:hover 蓝边不得漏入，悬停只出浅蓝底框 */
+.btn.text:hover:not(:disabled):not(.loading){background:color-mix(in srgb,var(--see-blue) 8%,transparent);border-color:transparent}
 .btn.text:active:not(:disabled):not(.loading){background:color-mix(in srgb,var(--see-blue) 14%,transparent)}
 .btn.text.neutral{color:var(--see-muted)}
 .btn.text.neutral:hover:not(:disabled):not(.loading){color:var(--see-ink);background:color-mix(in srgb,var(--see-muted) 10%,transparent)}
@@ -1453,30 +1453,41 @@ a.btn{text-decoration:none}
 .tbl-group-name{display:flex;align-items:center;flex-wrap:wrap;column-gap:6px;row-gap:1px;min-width:0;padding:var(--see-space-sm) var(--see-space-md);border-radius:7px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;color:var(--see-ink-soft)}
 .tbl-group-name i{width:8px;height:8px;border-radius:50%;flex:none}
 .tbl-group-name small{font-size:12px;font-weight:500;color:var(--see-muted)}
-/* 组头设备信息（字阶页 2026-12-22）：无圆点，两行——第一行型号+线形小标签
-   （当前设备/终端设备，描边随组色），第二行分辨率|尺寸（分隔线
-   .tbl-group-sep：1px 竖线、高=该行文字 0.8em、距左右文字各 4px，
-   不用逗号，用户 2026-12-22 截图）。不挤压列宽；型号过长省略、
+/* 组头设备信息（字阶页 2026-12-22，v4.15.99 标签下移）：无圆点，
+   两行——第一行型号独占整行（尽量完整显示），第二行头一个位置放
+   线形小标签（当前设备/终端设备，描边随组色），其后分辨率|尺寸
+   （分隔线 .tbl-group-sep：1px 竖线、高=该行文字 0.8em、距左右
+   文字各 4px，不用逗号，用户 2026-12-22 截图；标签与分辨率间隙
+   6）。自加设备无标签，分辨率从第二行头开始。meta 最小高 18
+   （=标签高）使有/无标签组头等高。不挤压列宽；型号过长省略、
    完整信息宿主放 title。 */
-.tbl-group-name .tbl-group-model{flex:0 1 auto;font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tbl-group-name .tbl-group-tag{flex:none;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent;font-size:12px;font-weight:600;line-height:16px}
-.tbl-group-name .tbl-group-meta{display:flex;align-items:center;grid-column:1/-1;min-width:0;font-size:12px;font-weight:500;color:var(--see-muted);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.tbl-group-name .tbl-group-model{grid-area:model;flex:0 1 auto;font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tbl-group-name .tbl-group-tag{grid-area:tag;flex:none;margin-right:6px;padding:0 5px;border:1px solid currentColor;border-radius:4px;background:transparent;font-size:12px;font-weight:600;line-height:16px}
+.tbl-group-name .tbl-group-meta{grid-area:meta;display:flex;align-items:center;min-height:18px;min-width:0;font-size:12px;font-weight:500;color:var(--see-muted);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
 .tbl-group-name .tbl-group-sep{flex:none;width:1px;height:.8em;margin:0 4px;background:currentColor;opacity:.5}
-/* 组头可点击选择（字阶页 2026-12-22）：两行（型号行+分辨率行）整块
-   是按钮热区，点击弹框选设备，免去右上角找入口；悬停/展开两行同时
-   灰底 pill（同 .th-btn，用户：只上一行太小）。下拉箭头在热区右侧
-   垂直居中两行（absolute top:50%），右 padding 预留箭头位防文字压箭头，
-   grid 两列（型号 minmax(0,max-content) 截断、标签 auto）防标签被挤下行；
+/* 组头可点击编辑（字阶页 2026-12-22，v4.15.97 改入口图标，
+   v4.15.98 默认不预留图标位，v4.15.99 标签移第二行头）：两行
+   （型号行+分辨率行）整块是按钮热区，点击弹框编辑/选择设备，免去
+   右上角找入口；悬停/展开两行同时灰底 pill（同 .th-btn，用户：
+   只上一行太小）。默认不显示下拉箭头，悬停/键盘聚焦/展开时在热区
+   右侧垂直居中两行显示编辑图标（iconSVG('edit') 16×16，absolute
+   top:50%，right:5）。默认图标隐藏且不预留位：右 padding 与左同为
+   5，型号独占第一行整宽尽量完整；悬停/聚焦/展开时右 padding 扩到
+   27=5+16+6 给图标让位（padding 过渡，型号/meta 相应截断），
+   图标距块右缘 8。
+   grid 区域 "model model" / "tag meta"（标签列 auto、meta 列
+   minmax(0,1fr) 截断；无标签时标签列宽 0，meta 仍从行头开始）；
    有色浅底宿主经 --see-group-pick-hover 传同色深一档（颜色规范），
    不传则中性灰底；
    负 margin 抵消 padding，文字位置不跳。弹框内容与选择逻辑由宿主
    承接（复用现有设备面板），库只给入口形式。 */
-.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:start;align-items:center;column-gap:6px;row-gap:1px;flex:1 1 100%;min-width:0;margin:-2px -5px;padding:2px 17px 2px 5px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .12s}
+.tbl-group-name .tbl-group-pick{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"model model" "tag meta";justify-content:start;align-items:center;column-gap:0;row-gap:1px;flex:1 1 100%;min-width:0;margin:-2px -5px;padding:2px 5px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .12s,padding-right .12s}
+.tbl-group-name .tbl-group-pick:hover,.tbl-group-name .tbl-group-pick:focus-visible,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{padding-right:27px}
 .tbl-group-name .tbl-group-pick:hover,.tbl-group-name .tbl-group-pick[aria-expanded="true"]{background:var(--see-group-pick-hover,var(--see-surface-muted))}
 .tbl-group-name .tbl-group-pick:focus-visible{outline:2px solid currentColor;outline-offset:1px}
-.tbl-group-name .tbl-group-chev{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex}
-.tbl-group-name .tbl-group-chev .ic,.tbl-group-name .tbl-group-chev svg{width:6px!important;height:12px!important;display:block;opacity:.65;transition:transform .12s}
-.tbl-group-name .tbl-group-pick[aria-expanded="true"] .tbl-group-chev{transform:translateY(-50%) rotate(180deg)}
+.tbl-group-name .tbl-group-edit{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:inline-flex;opacity:0;transition:opacity .12s .05s}
+.tbl-group-name .tbl-group-edit .ic,.tbl-group-name .tbl-group-edit svg{width:16px!important;height:16px!important;display:block}
+.tbl-group-name .tbl-group-pick:hover .tbl-group-edit,.tbl-group-name .tbl-group-pick:focus-visible .tbl-group-edit,.tbl-group-name .tbl-group-pick[aria-expanded="true"] .tbl-group-edit{opacity:.75}
 /* 组头块占满本组两整列（grid-column:span 2，左右边压两列外边，
    禁止 margin-left 内缩——2026-12-22 实查块只占一列多）。块内
    内边距按间距规范紧凑容器档：上下 --see-space-sm(6)、左右
@@ -1542,10 +1553,13 @@ a.btn{text-decoration:none}
 .switch-btn:hover:not(:disabled) .switch{background:var(--see-border-hover)}
 .switch-btn.on:hover:not(:disabled) .switch{background:var(--see-accent-bg-hover)}
 /* 预览控制（v4.15.38，v4.15.39 改小按钮+弹框不常驻占地，v4.15.40
-   两钮为小号线框按钮「字体设置」「预览文字设置」、无下拉箭头，
-   不是下拉选项卡样式；v4.15.41 列末尾顺序：先预览字框开关（无外框），
-   再字体设置，再预览文字设置，两钮在列最右侧）：点开 .pop 弹框在里面调整——字体/
-   字重下拉、示例文字输入均为小号 .addon/.addon.select-only 整行宽；
+   小号线框按钮、无下拉箭头，不是下拉选项卡样式；v4.15.41 列末尾
+   顺序：先预览字框开关（无外框），再设置钮，设置钮在列最右侧；
+   v4.15.95 设置统一：原「字体设置」「预览文字设置」两钮合为一个
+   「设置」钮、同一弹框；v4.15.96 示例文字后加「推荐」旁侧下拉
+   （.field-with-preset 选常用值填回输入框）、em 框开关同入弹框）：
+   点开 .pop 弹框在里面调整——字体/字重下拉、示例文字输入均为
+   小号 .addon/.addon.select-only 整行宽；
    选中字体/字重经 --preview-font/--preview-weight 传给 .em-text，
    示例文字输入不实时生效：弹框内「确定」按钮（.preview-pop-actions
    右对齐小号主按钮）点后宿主才以 emTextHTML 重渲染，Enter 同确定，
@@ -1557,7 +1571,7 @@ a.btn{text-decoration:none}
 .preview-controls .pop{left:auto;right:0;width:248px}
 .preview-pop-row{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:400;color:var(--see-ink)}
 .preview-pop-row+.preview-pop-row{margin-top:10px}
-.preview-pop-row :is(.field,.addon){width:100%;font-weight:400}
+.preview-pop-row>:is(.field,.addon,.field-with-preset){width:100%;font-weight:400}
 .preview-pop-actions{display:flex;justify-content:flex-end;margin-top:10px}
 .em-text{display:inline-block;white-space:nowrap;line-height:1;padding-bottom:.25em;font-family:var(--preview-font,inherit);font-weight:var(--preview-weight,400)}
 /* EM 框：方块字逐字 1em×1em 方框（.em-ch），拉丁等非方块字整词一个长框
@@ -2230,7 +2244,7 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 /* 旁单列常用值下拉：基础输入组合 + 框外独立钮，间隔 4（spacing 档）；
    菜单单列复用 unit-menu，选中填回输入框。 */
 .field-with-preset{display:flex;align-items:center;gap:4px;width:100%}
-.field-with-preset>.field{flex:1;min-width:0}
+.field-with-preset>:is(.field,.addon){flex:1;min-width:0}
 .field-with-preset>.preset-btn{flex:0 0 auto;gap:4px}
 .field-with-preset>.preset-btn svg{width:calc(var(--icon)/2)!important;height:var(--icon)!important} /* 旁侧下拉钮箭头半 EM，同按钮规则 */
 
@@ -4924,11 +4938,11 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <span style="font-size:12px">当前筛选条件下没有结果</span>
  <div style="margin-top:10px"><button type="button" class="btn outline" data-size="small" data-state-action="已清除筛选">清除筛选</button></div></div></div></div>
 
-<div class="lib-item wide" data-demo-unit="header-btn"><p class="lib-lab">表头下拉 HeaderBtn · 双行分组表头（两行整块可点击选设备，悬停两行同时灰底、箭头居中两行，分隔线代逗号）</p>
+<div class="lib-item wide" data-demo-unit="header-btn"><p class="lib-lab">表头下拉 HeaderBtn · 双行分组表头（两行整块可点击编辑设备，默认无下拉箭头，悬停两行同时灰底并在右侧居中两行显示编辑图标，分隔线代逗号）</p>
  <div class="tbl-group-head" style="grid-template-columns:90px 90px repeat(4,var(--see-tbl-metric-col))">
   <span></span><span></span>
-  <span class="tbl-group-name" style="grid-column:span 2;background:color-mix(in srgb,var(--see-danger) 8%,transparent);color:var(--see-danger);--see-group-pick-hover:var(--see-danger-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="false" title="点击选择当前设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">当前设备</span><span class="tbl-group-meta">2880×1800<span class="tbl-group-sep"></span>13.3″</span><span class="tbl-group-chev"><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></span></button></span>
-  <span class="tbl-group-name" style="grid-column:span 2;background:var(--see-blue-surface);color:var(--see-blue);--see-group-pick-hover:var(--see-blue-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="true" title="点击选择终端设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">终端设备</span><span class="tbl-group-meta">1320×2868<span class="tbl-group-sep"></span>6.9″<span class="tbl-group-sep"></span>基准</span><span class="tbl-group-chev"><span data-see-icon="chevron-down-narrow" data-icon-size="12" aria-hidden="true"></span></span></button></span></div>
+  <span class="tbl-group-name" style="grid-column:span 2;background:color-mix(in srgb,var(--see-danger) 8%,transparent);color:var(--see-danger);--see-group-pick-hover:var(--see-danger-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="false" title="点击编辑当前设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">当前设备</span><span class="tbl-group-meta">2880×1800<span class="tbl-group-sep"></span>13.3″</span><span class="tbl-group-edit"><span data-see-icon="edit" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></span>
+  <span class="tbl-group-name" style="grid-column:span 2;background:var(--see-blue-surface);color:var(--see-blue);--see-group-pick-hover:var(--see-blue-container)"><button type="button" class="tbl-group-pick" aria-haspopup="true" aria-expanded="true" title="点击编辑终端设备"><span class="tbl-group-model">型号名称</span><span class="tbl-group-tag">终端设备</span><span class="tbl-group-meta">1320×2868<span class="tbl-group-sep"></span>6.9″<span class="tbl-group-sep"></span>基准</span><span class="tbl-group-edit"><span data-see-icon="edit" data-icon-size="16" data-icon-weight="400" aria-hidden="true"></span></span></button></span></div>
  <div style="display:grid;grid-template-columns:90px 90px repeat(4,var(--see-tbl-metric-col));gap:4px;font-size:11.5px;padding:2px 0">
   <span></span><span></span><span class="tbl-col-center">物理字高</span><span class="tbl-col-center">CSS 字号</span><span class="tbl-col-center">物理字高</span><span class="tbl-col-center">CSS 字号</span>
   <span></span><span></span><span class="tbl-col-center">3.17 mm</span><span class="tbl-col-center"><b>15.9 px</b></span><span class="tbl-col-center">3.52 mm</span><span class="tbl-col-center"><b>17.7 px</b></span></div>
@@ -4944,15 +4958,13 @@ h2{font-size:20px;color:var(--see-ink);margin:36px 0 16px;font-weight:650;scroll
  <p class="tbl-note" style="margin:0 0 8px">规则：字号=真实 px 不缩小不封顶；整块（徽标+预览）高不超过<b>当前设备分辨率高的 1/2</b> 就完整展示、无滚动条，超过才在格内滚动。改下面设备高，封顶跟随，三行对照立刻变化。徽标旁「全屏预览」全屏看该行真尺寸。</p>
  <div data-true-demo style="--true-device-height:900px">
  <div class="preview-controls" data-preview-controls style="margin-bottom:10px">
-  <button type="button" class="switch-btn on" data-preview-em role="switch" aria-checked="true" title="显示/隐藏文字后面的预览字框">预览字框<span class="switch" aria-hidden="true"></span></button>
-  <span class="pop-wrap"><button type="button" class="btn outline" data-preview-pop-btn="font" aria-haspopup="true" aria-expanded="false">字体设置</button>
-   <span class="pop preview-pop" data-preview-pop="font">
+  <span class="pop-wrap"><button type="button" class="btn text" data-preview-pop-btn="settings" aria-haspopup="true" aria-expanded="false">预览设置</button>
+   <span class="pop preview-pop" data-preview-pop="settings">
     <label class="preview-pop-row">字体<span class="field select-only" data-size="small"><select class="addon-select" data-preview-font aria-label="预览字体"><option value="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif">系统黑体</option><option value="'PingFang SC','Hiragino Sans GB',sans-serif">苹方</option><option value="'Microsoft YaHei','PingFang SC',sans-serif">微软雅黑</option><option value="'Noto Sans SC','Source Han Sans SC',sans-serif">Noto Sans SC</option><option value="'Songti SC',SimSun,serif">宋体</option><option value="'Noto Serif SC','Songti SC',serif">Noto Serif SC</option><option value="'Kaiti SC',KaiTi,serif">楷体</option><option value="FangSong,'STFangsong',serif">仿宋</option></select></span></label>
     <label class="preview-pop-row">字重<span class="field select-only" data-size="small"><select class="addon-select" data-preview-weight aria-label="预览字重"><option value="400">常规 400</option><option value="500">中 500</option><option value="700">粗 700</option><option value="900">特粗 900</option></select></span></label>
-   </span></span>
-  <span class="pop-wrap"><button type="button" class="btn outline" data-preview-pop-btn="text" aria-haspopup="true" aria-expanded="false">预览文字设置</button>
-   <span class="pop preview-pop" data-preview-pop="text">
-    <label class="preview-pop-row">示例文字<span class="field" data-size="small"><input class="adv-input" type="text" value="示例" maxlength="20" placeholder="示例文字" data-preview-text aria-label="示例文字"></span></label><span class="preview-pop-actions"><button type="button" class="btn primary" data-preview-text-confirm>确定</button></span>
+    <label class="preview-pop-row">示例文字<span class="field-with-preset" data-size="small" data-preset-label="选择推荐示例文字" data-presets="[{&quot;value&quot;:&quot;示例&quot;},{&quot;value&quot;:&quot;静夜思-李白&quot;},{&quot;value&quot;:&quot;床前明月光，疑是地上霜&quot;},{&quot;value&quot;:&quot;天地玄黄，宇宙洪荒&quot;},{&quot;value&quot;:&quot;字形结构与笔画密度&quot;},{&quot;value&quot;:&quot;中文 English 123&quot;},{&quot;value&quot;:&quot;，。！？；：“”《》&quot;}]"><span class="field" data-size="small"><input class="adv-input" type="text" value="示例" maxlength="20" placeholder="示例文字" data-preview-text aria-label="示例文字"></span><button type="button" class="btn outline preset-btn" data-size="small" aria-haspopup="listbox" aria-expanded="false" aria-label="选择推荐示例文字" title="不想自己写时选推荐示例文字，选中填入后点确定生效">推荐</button></span></label>
+    <span class="preview-pop-row"><button type="button" class="switch-btn on" data-preview-em role="switch" aria-checked="true" title="显示/隐藏预览文字的 em 框（中文逐字方框、英文整词长框）">em框<span class="switch" aria-hidden="true"></span></button></span>
+    <span class="preview-pop-actions"><button type="button" class="btn primary" data-preview-text-confirm>确定</button></span>
    </span></span>
  </div>
  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -6645,14 +6657,14 @@ function setupUnitMenu(field,ctx,opts){
   listen(ctx,button,'keydown',e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open();
       const c=menu.querySelector('[data-unit].on')||menu.querySelector('[data-unit]');c&&c.focus();}
-    else if(e.key==='Escape'&&menu.classList.contains('open')){e.preventDefault();close();}});
+    else if(e.key==='Escape'&&menu.classList.contains('open')){e.preventDefault();e.stopPropagation();close();}});
   listen(ctx,menu,'keydown',e=>{
     const list=[...menu.querySelectorAll('[data-unit]')],i=list.indexOf(document.activeElement);
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
       const n=e.key==='ArrowDown'?list[Math.min(list.length-1,i+1)]:list[Math.max(0,i-1)];n&&n.focus();}
     else if(e.key==='Enter'||e.key===' '){const b=document.activeElement;
       if(b&&b.dataset&&b.dataset.unit){e.preventDefault();b.click();}}
-    else if(e.key==='Escape'){e.preventDefault();close();button.focus();}
+    else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();button.focus();}
     else if(e.key==='Tab')close();});
   listen(ctx,document,'click',e=>{
     if(field.contains(e.target)||menu.contains(e.target))return;
@@ -7330,13 +7342,13 @@ function setupInputGroup(field,ctx){
 }
 
 function setupPreset(field,ctx){
-  const btn=field.querySelector('.preset-btn'),input=field.querySelector('.field input');
+  const btn=field.querySelector('.preset-btn'),input=field.querySelector(':is(.field,.addon) input');
   if(!btn||!input)return;
   let options=[];
   try{options=JSON.parse(field.dataset.presets||'[]');}catch(_){options=[];}
   if(!Array.isArray(options)||!options.length)return;
   setupUnitMenu(field,ctx,{button:btn,input,
-    groups:[{label:'',options}],ariaLabel:'选择常用值',
+    groups:[{label:'',options}],ariaLabel:field.dataset.presetLabel||btn.getAttribute('aria-label')||'选择常用值',
     current:()=>input.value,
     onSelect:next=>{input.value=String(next.value);
       input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -7929,7 +7941,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.94', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.101', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9638,7 +9650,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.94'};
+window.SeeMobile={init,destroy,version:'4.15.101'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();
