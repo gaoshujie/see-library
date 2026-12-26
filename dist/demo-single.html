@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SEE 组件库 v4.15.105</title>
+<title>SEE 组件库 v4.15.106</title>
 <style>
 /* SEE UI 设计令牌 —— 唯一真源。改颜色/层级只改这里，组件 CSS 不硬编码颜色。
    作用域 .see-ui；宿主可覆盖任意 --see-* 变量换肤。 */
@@ -238,9 +238,11 @@
   pointer-events:none;cursor:default;
 }
 :is(.field,.addon).disabled:is(:hover,:focus-within,:has(.drag.dragging)){box-shadow:none}
+:is(.field,.addon).disabled input.adv-input,
 :is(.field,.addon).disabled input,
 :is(.field,.addon):has(>.adv-input:disabled) :is(.pre,.post){color:var(--see-disabled-text);-webkit-text-fill-color:var(--see-disabled-text)}
 :is(.field,.addon).disabled :is(.drag,.stepper .ic,.chev,.unit,.unit-box){color:var(--see-disabled-text)}
+:is(.field,.addon).disabled select.addon-select.fd-unit,:is(.field,.addon).disabled select.addon-select{color:var(--see-disabled-text);-webkit-text-fill-color:var(--see-disabled-text)}
 :is(.field,.addon).disabled .stepper{opacity:0;pointer-events:none}
 
 /* 前置槽位：宽=左距+图标+8，图标距左=左距，右边紧挨文字；
@@ -438,6 +440,7 @@
 :is(.field,.addon) .pre svg{display:block;width:var(--icon)!important;height:var(--icon)!important;vertical-align:0}
 .field input[type=datetime-local],.field input[type=month]{padding-right:var(--m)}
 
+/* 浮层规则（用户 2026-12-26）：有阴影就不加描边，加描边就不需要阴影，二选一。 */
 /* 单位弹框 */
 /* 选项左距红线（用户 2026-12-23）：选项文字距菜单左缘=--pad
    （小8/中10/大12，与字段文字左距同线），菜单边框1+内距4+
@@ -445,8 +448,8 @@
    data-size 承接（setupUnitMenu 写入）。 */
 .unit-menu{--pad:10px;
   position:fixed;left:0;top:0;z-index:var(--see-z-command);min-width:88px;
-  background:var(--see-surface);border:1px solid var(--see-line);border-radius:6px;
-  box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 12%,transparent);padding:4px;display:none;
+  background:var(--see-surface);border:0;border-radius:6px;
+  box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 12%,transparent);padding:5px;display:none;
 }
 .unit-menu[data-size="small"]{--pad:8px}
 .unit-menu[data-size="large"]{--pad:12px}
@@ -697,8 +700,8 @@
    与字段文字左线对齐；传送后档位变量由 data-size 承接。 */
 .select-menu{--h:var(--see-size-medium);--r:var(--see-radius-medium);--font:14px;--pad:10px;
   position:fixed;left:0;top:0;z-index:var(--see-z-command);
-  background:var(--see-surface);border:1px solid var(--see-line);border-radius:calc(var(--r) + 2px);
-  box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 14%,transparent);padding:4px;display:none}
+  background:var(--see-surface);border:0;border-radius:calc(var(--r) + 2px);
+  box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 14%,transparent);padding:5px;display:none}
 .select-menu[data-size="small"]{--h:var(--see-size-small);--r:var(--see-radius-small);--font:13px;--pad:8px}
 .select-menu[data-size="large"]{--h:var(--see-size-large);--r:var(--see-radius-large);--font:15px;--pad:12px}
 .field.select-field.open .select-menu,.select-menu.open{display:block} /* 传送到 body 后靠菜单自身 .open 显示 */
@@ -1185,8 +1188,8 @@ a.btn{text-decoration:none}
 .acc summary:hover{color:var(--see-blue)}.acc .acc-body{padding:0 12px 12px;font-size:13px;color:var(--see-muted);line-height:1.6}
 /* 选项左距红线：菜单项文字距菜单左缘 12（边框1+内距4+项内距7），
    与大号字段文字左距同线；data-size 可切 8/10/12。 */
-.menu{--pad:12px;background:var(--see-surface);border:1px solid var(--see-line);border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 12%,transparent);
-  padding:4px;min-width:180px}
+.menu{--pad:12px;background:var(--see-surface);border:0;border-radius:8px;box-shadow:0 8px 24px color-mix(in srgb,var(--see-shadow) 12%,transparent);
+  padding:5px;min-width:180px}
 .menu[data-size="small"]{--pad:8px}.menu[data-size="medium"]{--pad:10px}
 .menu button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;
   padding:7px calc(var(--pad,12px) - 5px);border-radius:5px;font:inherit;font-size:13px;color:var(--see-ink);cursor:pointer;text-align:left}
@@ -7951,7 +7954,7 @@ function destroySeeUI(root){
   }
   return n;
 }
-window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.105', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
+window.SeeUI = {init:initSeeUI, destroy:destroySeeUI, version:'4.15.106', iconSVG, icons:ICONS, iconWeights:ICON_WEIGHTS, iconGlyphStrokes:ICON_GLYPH_STROKES, fieldHTML, selectHTML, labeledHTML, emTextHTML, emAlign, emShift, setLocked:setFieldLocked, dragValue:bindDragValue, inputSelection:bindInputSelection, lengthUnitGroups:LENGTH_UNIT_GROUPS, physHeightUnit, trueFullscreen:openTrueFullscreen, marginHTML,
   color:{parse:parseColor,hsvToRgb,rgbToHsv,rgbToHsl,hslToRgb,rgbToHex}};
 if(document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', ()=>initSeeUI());
@@ -9660,7 +9663,7 @@ function destroy(root){
   });
   return n;
 }
-window.SeeMobile={init,destroy,version:'4.15.105'};
+window.SeeMobile={init,destroy,version:'4.15.106'};
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',()=>init());
 else init();

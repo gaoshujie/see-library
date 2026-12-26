@@ -1061,7 +1061,7 @@ t('segmented radio label variant same geometry as button',
     js.includes("inner.replace('class=\"field','class=\"field disabled is-locked')")&&
     js.includes("'<$1 disabled'"));
   t('firstpage disabled unit box greyed, demo lock syncs field',
-    css.includes(':is(.field,.addon).disabled :is(.drag,.stepper .ic,.chev,.unit,.unit-box)')&&
+    css.includes(':is(.field,.addon).disabled select.addon-select')&&
     read('src/demo.js').includes('setFieldLocked(field,on)'));
 }
 
@@ -1434,7 +1434,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.105');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.106');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2377,7 +2377,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.105'&&read('package.json').includes('"version": "4.15.105"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.106'&&read('package.json').includes('"version": "4.15.106"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="settings"')&&!body.includes('data-preview-pop-btn="font"')&&!body.includes('data-preview-pop-btn="text"')&&
