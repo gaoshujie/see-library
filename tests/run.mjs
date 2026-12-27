@@ -1434,7 +1434,7 @@ try{new vm.Script(mJs);t('mobile js syntax',true);}catch(e){t('mobile js syntax:
     window:{addEventListener(){},removeEventListener(){}},
     addEventListener(){},removeEventListener(){}};
   vm.createContext(ctx); new vm.Script(mJs).runInContext(ctx);
-  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.106');
+  t('SeeMobile namespace exposed',!!ctx.window.SeeMobile&&ctx.window.SeeMobile.version==='4.15.107');
   chip.listeners.click[0]();
   t('mobile chip toggles aria-pressed',chip.getAttribute('aria-pressed')==='true'&&chip.classes.has('on'));
   sw.listeners.click[0]({stopPropagation(){}});
@@ -2359,9 +2359,8 @@ t('v411 true preview inner padding keeps size-box corners unclipped',
   css.includes('.true-preview-view{display:block')&&css.includes('max-height:calc(var(--true-device-height,100vh)*2/3)')&&css.includes('.true-preview-view{display:block;min-width:0;min-height:0;max-width:100%;overflow:auto'));
 t('v41586 em box single 1px grid line centered on char boundary, solid color no double-dark',
   css.includes('.em-ch::before,.em-word::before{content:"";position:absolute;inset:0 -0.5px;')&&
-  css.includes('background-size:100% 0.5px,100% 0.5px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0')&&
-  css.includes('var(--see-pure-black) 10%,var(--see-surface)')&&
-  !css.includes('var(--see-pure-black) 10%,transparent')&&
+  css.includes('background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 0,0 100%,0 0,100% 0')&&
+  css.includes('linear-gradient(var(--see-danger),var(--see-danger))')&&
   !css.includes('.em-ch.em-end::before')&&!css.includes('.em-word.em-join::before'));
 { // v4.11.1 EM 分词真跑：方块字逐字方框、拉丁整词长框、空格自然宽
   const ctx={document:{readyState:'loading',addEventListener(){},removeEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,body:{appendChild(){}}},
@@ -2377,7 +2376,7 @@ t('v41586 em box single 1px grid line centered on char boundary, solid color no 
     em('字a<b').includes('class="em-word">a&lt;b</span>')&&
     em('a字').includes('class="em-ch">字</span>')&&
     !em('字字a字').includes('em-join')&&!em('字字a字').includes('em-end'));
-  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.106'&&read('package.json').includes('"version": "4.15.106"'));
+  t('v4140 version synced',ctx.window.SeeUI.version==='4.15.107'&&read('package.json').includes('"version": "4.15.107"'));
 }
 t('v41538 preview controls: font/weight/text bar + em-text vars + demo wiring',
   css.includes('.preview-controls{display:inline-flex;align-items:center;gap:8px;min-width:0}')&&css.includes('.preview-controls .pop{left:auto;right:0;width:248px}')&&body.includes('data-preview-pop-btn="settings"')&&!body.includes('data-preview-pop-btn="font"')&&!body.includes('data-preview-pop-btn="text"')&&
