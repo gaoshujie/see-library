@@ -161,7 +161,8 @@ let applyGlobalStyleSize=null;
      下次切全局尺寸时再统一。 */
   const SIZE_SEL='.field,.btn,.chk,.switch,.seg,.labeled,.pager,.tbl,.adv-input,.btn-group,.btn-split,[data-size]';
   function applySizeTo(rootEl){
-    q2(rootEl,SIZE_SEL).forEach(el=>{ if(el.dataset.size!==cur.size) el.dataset.size=cur.size; });
+    /* 超小号 xsmall 是按钮专有档，不随全局尺寸改档 */
+    q2(rootEl,SIZE_SEL).forEach(el=>{ if(el.dataset.size==='xsmall')return; if(el.dataset.size!==cur.size) el.dataset.size=cur.size; });
   }
   function q2(rootEl,sel){const out=[];if(rootEl.matches&&rootEl.matches(sel))out.push(rootEl);
     if(rootEl.querySelectorAll)out.push(...rootEl.querySelectorAll(sel));return out;}
@@ -341,6 +342,11 @@ document.addEventListener('click', e=>{
    +'</span>'
    +'<span class="btn-split">'+B('primary',size,'保存')+B('primary',size,chev,'aria-label="更多保存选项" aria-haspopup="menu"')+'</span>'
    +'<span class="btn-split">'+B('outline',size,'导出')+B('outline',size,chev,'aria-label="更多导出选项" aria-haspopup="menu"')+'</span>'
+   +'</div>';
+  out+='<div class="rowlab">超小号</div><div class="btn-row">'
+   +B('primary','xsmall','确定')+B('outline','xsmall','线框')+B('outline','xsmall',plus+'添加')
+   +B('icon-only outline','xsmall',plus,'aria-label="添加" title="添加"')
+   +B('secondary','xsmall','不可用','disabled')
    +'</div>';
   out+='<div class="rowlab">整行</div><div style="max-width:320px">'
    +B('primary block',size,'整行主按钮')+'</div>';
